@@ -9,6 +9,68 @@
 }
 
 @media (max-width: 767px) {
+  body.template-index {
+    --oud-mobile-h1: 34px;
+    --oud-mobile-h2: 28px;
+    --oud-mobile-h3: 22px;
+    --oud-mobile-h4: 18px;
+    --oud-mobile-h5: 16px;
+    --oud-mobile-h6: 14px;
+    --oud-mobile-body: 16px;
+    --oud-mobile-ui: 14px;
+    --oud-mobile-caption: 13px;
+  }
+
+  body.template-index #MainContent :is(h1, h2, h3, h4, h5, h6),
+  #MainContent .oud-nature .p-card__title {
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    word-spacing: normal;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  body.template-index #MainContent h1 { font-size: var(--oud-mobile-h1); }
+  body.template-index #MainContent h2 { font-size: var(--oud-mobile-h2); }
+  body.template-index #MainContent h3 { font-size: var(--oud-mobile-h3); }
+  body.template-index #MainContent h4 { font-size: var(--oud-mobile-h4); }
+  body.template-index #MainContent h5 { font-size: var(--oud-mobile-h5); }
+  body.template-index #MainContent h6 { font-size: var(--oud-mobile-h6); }
+
+  /* The Reelfy title has a theme-level desktop override. */
+  #MainContent h2.rf__title { font-size: var(--oud-mobile-h2) !important; }
+
+  body.template-index #MainContent p,
+  #MainContent .oud-tp .oud-tp__description,
+  #MainContent .oud-notes .oud-notes__detail,
+  #MainContent .oud-values__features .oud-values__description,
+  #MainContent .of-list .of-answer {
+    font-size: var(--oud-mobile-body);
+    line-height: 1.55;
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+  }
+
+  #MainContent .oud-hero .oud-hero__cta,
+  #MainContent .oud-notes .oud-notes__item,
+  #MainContent .oud-tp .oud-tp__tag,
+  #MainContent .of-list .of-question,
+  #MainContent .of-intro .of-button {
+    font-size: var(--oud-mobile-ui);
+  }
+
+  #MainContent .oud-tp .oud-tp__reviews {
+    font-size: var(--oud-mobile-caption) !important;
+  }
+
+  #MainContent .oud-nature .p-card__meta,
+  #MainContent .oud-nature .p-card__tag,
+  #MainContent .oud-nature .p-card__status {
+    font-size: var(--oud-mobile-caption);
+    line-height: 1.4;
+  }
+
   #MainContent .oud-hero.oud-hero--fullscreen .oud-hero__viewport {
     height: min(var(--oud-mobile-height), 58vh);
     height: min(var(--oud-mobile-height), 58svh);
@@ -33,10 +95,6 @@
     row-gap: 6px !important;
   }
 
-  #MainContent .oud-tp .oud-tp__title {
-    word-spacing: normal;
-  }
-
   #MainContent .oud-tp .oud-tp__reviews {
     justify-content: flex-start;
     width: auto !important;
@@ -55,7 +113,7 @@
     padding-block: 10px;
     background: #142c21;
     color: #fff;
-    font-size: 15px;
+    font-size: var(--oud-mobile-ui);
     text-align: center;
   }
 
@@ -87,12 +145,8 @@
   }
 
   #MainContent .oud-nature .p-card__title {
-    font-size: clamp(18px, 8cqw, 28px);
-    line-height: 1.12;
-    letter-spacing: -.02em;
-    word-spacing: normal;
+    font-size: var(--oud-mobile-h3);
     white-space: normal;
-    overflow-wrap: anywhere;
   }
 
   #MainContent .oud-nature .p-card__price-row {
