@@ -23,6 +23,7 @@
     --scent-editorial-overlay:{{ section.settings.overlay_color | color_modify: 'alpha', overlay_alpha }};
     --scent-editorial-img-ratio:{{ section.settings.image_ratio }};
     --scent-editorial-title-size:{{ section.settings.heading_size }}px;
+    --scent-editorial-group-size:clamp(17px, 1.5vw, 20px);
     --scent-editorial-note-size:{{ section.settings.note_size }}px;
     --scent-editorial-body-size:{{ section.settings.body_size }}px;
   "
@@ -407,7 +408,8 @@
   #{{ sid }} .oud-scent-editorial__group-title {
     margin: 0 0 8px;
     color: var(--scent-editorial-ink);
-    font-size: clamp(13px, 1.3vw, 18px);
+    font-size: var(--scent-editorial-group-size);
+    font-weight: 600;
     line-height: 1.3;
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -445,10 +447,10 @@
 
     font:
       400
-      var(--scent-editorial-note-size)/1.05
+      min(var(--scent-editorial-note-size), calc(var(--scent-editorial-group-size) - 3px))/1.4
       "Degular Mono";
 
-    letter-spacing: .16em;
+    letter-spacing: .08em;
     color: var(--scent-editorial-inactive);
     text-align: right;
     cursor: pointer;
@@ -540,10 +542,6 @@
       gap: min(var(--scent-editorial-copy-gap), 32px);
     }
 
-    #{{ sid }} .oud-scent-editorial__item {
-      font-size: min(var(--scent-editorial-note-size), 24px);
-    }
-
   }
 
   /* ==========================================
@@ -578,11 +576,6 @@
 
     #{{ sid }} .oud-scent-editorial__eyebrow {
       margin-bottom: 16px;
-    }
-
-    #{{ sid }} .oud-scent-editorial__item {
-      font-size: min(var(--scent-editorial-note-size), 24px);
-      line-height: 1.35;
     }
 
     #{{ sid }} .oud-scent-editorial__visual {
