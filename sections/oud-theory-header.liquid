@@ -78,13 +78,80 @@
     #oth-{{ sid }} .oth-actions { gap: 10px; }
     #oth-{{ sid }} .oth-brand img { max-width: {{ section.settings.mobile_logo_width }}px; max-height: calc(var(--oth-mheight) - 12px); }
     #oth-{{ sid }} .oth-brand-text { font-size: {{ section.settings.mobile_wordmark_size }}px; }
-    #oth-{{ sid }} .oth-drawer-backdrop[aria-hidden="false"] { position: fixed; inset: 0; background: #0007; display: block; z-index: 30; }
-    #oth-{{ sid }} .oth-mobile-drawer[aria-hidden="false"] { position: fixed; top: 0; bottom: 0; left: 0; width: min(360px, 88vw); background: var(--oth-bg); z-index: 31; display: flex; flex-direction: column; overflow-y: auto; padding: 22px; box-shadow: 7px 0 30px #0002; }
-    #oth-{{ sid }} .oth-mobile-drawer .oth-drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
-    #oth-{{ sid }} .oth-mobile-drawer nav { display: flex; flex-direction: column; gap: 20px; font-size: 16px; }
-    #oth-{{ sid }} .oth-mobile-drawer details summary { cursor: pointer; list-style: none; }
-    #oth-{{ sid }} .oth-mobile-drawer details summary::-webkit-details-marker { display: none; }
-    #oth-{{ sid }} .oth-mobile-drawer .oth-mobile-subnav { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 0 16px; opacity: .9; font-size: 14px; }
+    #oth-{{ sid }} .oth-menu-button { min-width: 44px; min-height: 44px; }
+    #oth-{{ sid }} .oth-menu-button svg { overflow: visible; }
+    #oth-{{ sid }} .oth-menu-button path {
+      transform-origin: center;
+      transform-box: view-box;
+      transition: transform 240ms ease, opacity 160ms ease;
+    }
+    #oth-{{ sid }} .oth-menu-button[aria-expanded="true"] path:first-child { transform: rotate(45deg) translateY(6px); }
+    #oth-{{ sid }} .oth-menu-button[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+    #oth-{{ sid }} .oth-menu-button[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-6px); }
+
+    #oth-{{ sid }} :is(.oth-drawer-backdrop, .oth-mobile-drawer) {
+      display: block;
+      position: fixed;
+      top: var(--oth-drawer-top, 100vh);
+      inset-inline: 0;
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 260ms ease, visibility 0s linear 320ms;
+    }
+    #oth-{{ sid }} .oth-drawer-backdrop { bottom: 0; background: rgb(20 44 33 / 35%); z-index: 30; }
+    #oth-{{ sid }} .oth-mobile-drawer {
+      z-index: 31;
+      max-height: max(0px, calc(100vh - var(--oth-drawer-top, 100vh)));
+      max-height: max(0px, calc(100dvh - var(--oth-drawer-top, 100vh)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 12px clamp(16px, 5vw, 32px) calc(20px + env(safe-area-inset-bottom));
+      background: #f8f5e9;
+      color: #142c21;
+      border-bottom: 1px solid #cbd8ca;
+      box-shadow: 0 16px 30px rgb(20 44 33 / 16%);
+      clip-path: inset(0 0 100% 0);
+      transition: clip-path 320ms cubic-bezier(.2,.75,.25,1), opacity 260ms ease, visibility 0s linear 320ms;
+    }
+    #oth-{{ sid }} :is(.oth-drawer-backdrop, .oth-mobile-drawer)[aria-hidden="false"] {
+      visibility: visible;
+      pointer-events: auto;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+    #oth-{{ sid }} .oth-mobile-drawer[aria-hidden="false"] { clip-path: inset(0); }
+    #oth-{{ sid }} .oth-drawer-nav > * { border-bottom: 1px solid #d7dfd2; }
+    #oth-{{ sid }} :is(.oth-drawer-nav > a, .oth-drawer-nav summary) {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 17px;
+      line-height: 1.3;
+      list-style: none;
+    }
+    #oth-{{ sid }} .oth-drawer-nav summary { cursor: pointer; }
+    #oth-{{ sid }} .oth-drawer-nav summary::-webkit-details-marker { display: none; }
+    #oth-{{ sid }} .oth-drawer-nav [aria-current="page"] { color: #347751; }
+    #oth-{{ sid }} .oth-mobile-subnav { display: grid; padding: 0 0 8px 16px; font-size: 15px; }
+    #oth-{{ sid }} .oth-mobile-subnav a { display: flex; align-items: center; min-height: 44px; }
+    #oth-{{ sid }} .oth-drawer-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+    #oth-{{ sid }} .oth-drawer-footer a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+    #oth-{{ sid }} .oth-drawer-profile { padding: 8px 14px; background: #e2ebdc; border-radius: 4px; }
+    #oth-{{ sid }} .oth-drawer-profile svg { width: 18px; height: 18px; }
+    #oth-{{ sid }} .oth-drawer-socials { display: flex; flex-wrap: wrap; gap: 4px; }
+    #oth-{{ sid }} .oth-drawer-socials a { width: 44px; border: 1px solid #d7dfd2; border-radius: 50%; }
+    #oth-{{ sid }} .oth-drawer-socials svg { width: 18px; height: 18px; fill: currentColor; }
+    #oth-{{ sid }} :is(.oth-menu-button, .oth-mobile-drawer a, .oth-mobile-drawer summary):focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #oth-{{ sid }} :is(.oth-menu-button path, .oth-drawer-backdrop, .oth-mobile-drawer) { transition: none; }
+    }
   }
 
   #oth-{{ sid }} .oth-search-modal { position:fixed; inset:0; margin:auto; width:min(960px,calc(100vw - 40px)); max-width:none; max-height:85dvh; padding:0; border:1px solid #e5e2dc; border-radius:18px; background:#fff; color:#161616; box-shadow:0 24px 90px #0004; overflow:auto; font-family:"Degular Mono",Arial,sans-serif; }
@@ -151,9 +218,9 @@
   {{ section.shopify_attributes }}
 >
   <div class="oth-shell">
-    <button type="button" class="oth-action oth-menu-button" data-oth-menu aria-label="Open menu" aria-expanded="false">
+    <button type="button" class="oth-action oth-menu-button" data-oth-menu aria-label="Open menu" aria-expanded="false" aria-controls="oth-menu-{{ sid }}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 6h18M3 12h18M3 18h18"/>
+        <path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h18"/>
       </svg>
     </button>
     <nav class="oth-nav" aria-label="Main navigation">
@@ -336,40 +403,66 @@
     </div>
   </dialog>
   <div class="oth-drawer-backdrop" data-oth-backdrop aria-hidden="true"></div>
-  <aside class="oth-mobile-drawer" data-oth-drawer aria-hidden="true" aria-label="Mobile navigation">
-    <div class="oth-drawer-top">
-      <strong>{{ brand_name | escape }}</strong
-      ><button type="button" class="oth-action" data-oth-close aria-label="Close menu">✕</button>
-    </div>
-    <nav aria-label="Mobile main navigation">
+  <div id="oth-menu-{{ sid }}" class="oth-mobile-drawer" data-oth-drawer aria-hidden="true" inert>
+    <nav class="oth-drawer-nav" aria-label="Mobile main navigation">
       {% for link in section.settings.main_menu.links %}
         {% if link.links != blank %}
           <details>
-            <summary>
-              {{ link.title | escape }}
-              <span aria-hidden="true">⌄</span>
-            </summary>
+            <summary>{{ link.title | escape }} <span aria-hidden="true">⌄</span></summary>
             <div class="oth-mobile-subnav">
               {% for child in link.links -%}
-                <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
                 {%- for grandchild in child.links -%}
-                  <a href="{{ grandchild.url }}">— {{ grandchild.title | escape }}</a>
+                  <a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>— {{ grandchild.title | escape }}</a>
                 {%- endfor -%}
               {%- endfor %}
             </div>
           </details>
         {% else -%}
-          <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
         {%- endif %}
       {% endfor %}
-      {% if section.settings.show_account -%}
-        <a href="{{ routes.account_url }}">My account</a>
-      {%- endif %}
-      {% if section.settings.show_wishlist -%}
-        <a href="{{ section.settings.wishlist_url | default: routes.root_url }}">Wishlist</a>
-      {%- endif %}
     </nav>
-  </aside>
+
+    {%- assign social_platforms = 'instagram,facebook,tiktok,youtube,pinterest,threads,twitter,linkedin,whatsapp' | split: ',' -%}
+    {%- assign sample_socials = 'instagram.com,facebook.com/shopify,tiktok.com/@shopify,pinterest.com/shopify,twitter.com/shopify' | split: ',' -%}
+    {%- capture drawer_socials -%}
+      {%- for platform in social_platforms -%}
+        {%- assign icon_name = platform | replace: 'linkedin', 'linked_in' -%}
+        {%- assign social_key = 'social_' | append: icon_name | append: '_link' -%}
+        {%- assign social_url = settings[social_key] | strip -%}
+        {%- assign social_path = social_url | downcase | remove_first: 'https://' | remove_first: 'http://' | remove_first: 'www.' | split: '?' | first -%}
+        {%- assign last_character = social_path | slice: -1, 1 -%}
+        {%- if last_character == '/' -%}
+          {%- assign path_length = social_path.size | minus: 1 -%}
+          {%- assign social_path = social_path | slice: 0, path_length -%}
+        {%- endif -%}
+        {%- if social_url != blank -%}
+          {%- unless sample_socials contains social_path -%}
+            <a href="{{ social_url | escape }}" aria-label="{{ 'general.social.links.' | append: icon_name | t | escape }}">
+              {%- render 'icon_socials', icon_name: icon_name -%}
+            </a>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if section.settings.show_account or section.settings.show_wishlist or drawer_socials != blank -%}
+      <div class="oth-drawer-footer">
+        {%- if section.settings.show_account -%}
+          <a class="oth-drawer-profile" href="{{ routes.account_url }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg>
+            My account
+          </a>
+        {%- endif -%}
+        {%- if section.settings.show_wishlist -%}
+          <a href="{{ section.settings.wishlist_url | default: routes.root_url }}">Wishlist</a>
+        {%- endif -%}
+        {%- if drawer_socials != blank -%}
+          <nav class="oth-drawer-socials" aria-label="Social media">{{ drawer_socials }}</nav>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
 </header>
 <script>
 (() => {
@@ -382,7 +475,6 @@
   const menu = root.querySelector('[data-oth-menu]');
   const drawer = root.querySelector('[data-oth-drawer]');
   const backdrop = root.querySelector('[data-oth-backdrop]');
-  const close = root.querySelector('[data-oth-close]');
   const search = root.querySelector('[data-oth-search]');
   const modal = root.querySelector('[data-oth-search-modal]');
   const input = root.querySelector('[data-oth-query]');
@@ -391,19 +483,47 @@
   const all = root.querySelector('[data-oth-all]');
   const initial = results.innerHTML;
   let timer, pending, sequence=0, oldOverflow=null;
-  const setMenu = value => {
-    drawer?.setAttribute('aria-hidden',String(!value));
-    backdrop?.setAttribute('aria-hidden',String(!value));
-    menu?.setAttribute('aria-expanded',String(value));
-    (value ? close : menu)?.focus();
+  let menuOverflow = null;
+  const mobileMenu = window.matchMedia('(max-width: {{ section.settings.mobile_breakpoint }}px)');
+  const isMenuOpen = () => menu?.getAttribute('aria-expanded') === 'true';
+  const positionMenu = () => {
+    if (!isMenuOpen()) return;
+    root.style.setProperty('--oth-drawer-top', `${Math.max(0, root.getBoundingClientRect().bottom)}px`);
   };
-  on(menu,'click',()=>setMenu(true));
-  on(close,'click',()=>setMenu(false));
-  on(backdrop,'click',()=>setMenu(false));
-  on(document,'keydown',event=>{if(event.key==='Escape' && drawer?.getAttribute('aria-hidden')==='false') setMenu(false);});
+  const setMenu = (open, restoreFocus = true) => {
+    if (!drawer || !menu || open === isMenuOpen()) return;
+    if (!open && restoreFocus) menu.focus({preventScroll: true});
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    drawer.toggleAttribute('inert', !open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    backdrop?.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      menuOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      positionMenu();
+    } else if (menuOverflow !== null) {
+      document.body.style.overflow = menuOverflow;
+      menuOverflow = null;
+    }
+  };
+  on(menu, 'click', () => setMenu(!isMenuOpen()));
+  on(backdrop, 'click', () => setMenu(false));
+  on(drawer, 'click', event => {
+    if (event.target.closest('a[href]')) setMenu(false);
+  });
+  on(document, 'keydown', event => {
+    if (event.key === 'Escape' && isMenuOpen()) setMenu(false);
+  });
+  on(document, 'focusin', event => {
+    if (isMenuOpen() && !root.contains(event.target)) setMenu(false, false);
+  });
+  on(mobileMenu, 'change', () => {
+    if (!mobileMenu.matches) setMenu(false, false);
+  });
   const unlock = () => {if(oldOverflow!==null){document.body.style.overflow=oldOverflow;oldOverflow=null;}search?.setAttribute('aria-expanded','false');};
   on(search,'click',()=>{
-    if(drawer?.getAttribute('aria-hidden')==='false') setMenu(false);
+    if (isMenuOpen()) setMenu(false, false);
     if(modal.open)return;
     oldOverflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
@@ -452,12 +572,13 @@
     const fixed=enabled && spacer.getBoundingClientRect().top<0;
     spacer.style.height=fixed?root.getBoundingClientRect().height+'px':'0px';
     root.classList.toggle('oth-fixed',fixed);
+    positionMenu();
   }
   on(window,'scroll',sticky);on(window,'resize',sticky);
   const resize=new ResizeObserver(sticky);resize.observe(root);sticky();
   on(document,'shopify:section:unload',event=>{
     if(event.detail.sectionId!==sectionId)return;
-    clearTimeout(timer);pending?.abort();sequence++;unlock();resize.disconnect();spacer.remove();lifecycle.abort();
+    clearTimeout(timer);pending?.abort();sequence++;setMenu(false, false);unlock();resize.disconnect();spacer.remove();lifecycle.abort();
   });
 })();
 </script>
