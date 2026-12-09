@@ -32,8 +32,13 @@
     endif
   endfor
 
+  assign use_product_copy = auto_mode
+  if section.settings.mode == 'manual' and section.settings.product == blank
+    assign use_product_copy = false
+  endif
+
   assign display_title = section.settings.manual_title
-  if auto_mode
+  if use_product_copy
     assign display_title = product_obj.title
   endif
 
@@ -229,7 +234,7 @@
         {% case block.type %}
           {% when 'description' %}
             <div class="oud-tp__description rte" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
-              {% if auto_mode %}
+              {% if use_product_copy %}
                 {{ product_obj.description | strip_html | truncatewords: section.settings.description_words }}
               {% else %}
                 {{ section.settings.manual_description }}
