@@ -1,0 +1,12 @@
+/* Brand book p.13: titles / subheadings / body. Keep these roles fixed. */
+:root{--font-body-family:'Degular Mono';--font-heading-family:'Alverata';--font-body-weight:400;--font-body-weight-bold:400;--font-heading-weight:400;--font-body-style:normal;--font-heading-style:normal}
+html body{font-family:'Degular Mono' !important;font-weight:400;font-synthesis:none}
+/* Inherit through rich text and dynamic cart/search fragments. */
+html body *{font-family:inherit !important;font-synthesis:none}
+html body :is(button,input,select,textarea,option){font-family:'Degular Mono' !important}
+html body :is(h1,h2,.hdt-h1,.hdt-h2,.hdt-heading,.hdt-section-title,.hdt-collection-heading,.hdt-product-title,.hdt-card-product__title,.hdt-product__title,.hdt-article-title,.p-card__title,.ot-tile-title,.ot-story-note,.ot-footer-slogan,.oth-brand-text,.oudcart__name,.ot-title){font-family:'Alverata' !important;font-weight:400 !important}
+html body :is(h3,h4,h5,h6,.hdt-h3,.hdt-h4,.hdt-h5,.hdt-h6,.hdt-subheading,.hdt-subtitle,.hdt-heading-f,.ot-eyebrow,.ot-subheading,.oud-hero__eyebrow,.oud-nature__eyebrow,.oud-tp__eyebrow,.oud-tp__subtitle,.oud-notes__eyebrow,.oud-notes__subtitle,.owf-title,[data-oud-type='subheading']){font-family:'Degular Mono' !important;font-weight:600 !important}
+/* Explicit roles can be used in custom Liquid without adding another font. */
+html body [data-oud-type='title']{font-family:'Alverata' !important;font-weight:400 !important}
+html body [data-oud-type='body']{font-family:'Degular Mono' !important;font-weight:400 !important}
+html body :is(h1,h2,h3,h4,h5,h6,[data-oud-type]) :is(span,a,strong,b,em,i){font-weight:inherit !important}

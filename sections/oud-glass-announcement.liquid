@@ -1,0 +1,369 @@
+{% liquid
+  assign announcement_id = 'oud-announcement-' | append: section.id
+%}
+
+{% if section.blocks.size > 0 %}
+  <div
+    id="{{ announcement_id }}"
+    class="oud-announcement"
+    data-oud-announcement
+    data-marquee-speed="{{ section.settings.marquee_speed | default: 45 }}"
+    data-pause-hover="{{ section.settings.pause_hover }}"
+    data-dismiss="{{ section.settings.dismissible }}"
+    style="
+      --oud-height: {{ section.settings.bar_height }}px;
+      --oud-mobile-height: {{ section.settings.mobile_height }}px;
+      --oud-yellow: {{ section.settings.text_color }};
+      --oud-close: {{ section.settings.close_color }};
+      --oud-base: {{ section.settings.background_color }};
+      --oud-glass: {{ section.settings.glass_color | color_to_rgb | replace: 'rgb(', 'rgba(' | replace: ')', '' }}, {{ section.settings.glass_opacity | divided_by: 100.0 }});
+      --oud-blur: {{ section.settings.blur }}px;
+      --oud-font-size: {{ section.settings.font_size }}px;
+      --oud-mobile-font-size: {{ section.settings.mobile_font_size }}px;
+      --oud-close-size: {{ section.settings.close_size }}px;
+      --oud-content-max: {{ section.settings.content_width }}px;
+      --oud-transition: {{ section.settings.transition_duration }}ms;
+      --oud-radius: {{ section.settings.border_radius }}px;
+      --oud-letter-spacing: {{ section.settings.letter_spacing | divided_by: 100.0 }}px;
+    "
+  >
+    <div
+      class="oud-announcement__background"
+      aria-hidden="true"
+      {% if section.settings.background_image != blank %}
+        style="background-image: url('{{ section.settings.background_image | image_url: width: 2400 }}'); background-position: {{ section.settings.background_image.presentation.focal_point | default: 'center' }};"
+      {% endif %}
+    ></div>
+    <div class="oud-announcement__glass" aria-hidden="true"></div>
+    <div class="oud-announcement__inner">
+      <div class="oud-announcement__slides" role="region" aria-label="Store announcements">
+        <div class="oud-announcement__track" data-oud-track>
+          <div class="oud-announcement__group" data-oud-group>
+            {% for block in section.blocks %}
+              {% if block.type == 'message' %}
+                <div class="oud-announcement__slide" data-oud-slide {{ block.shopify_attributes }}>
+                  {% if block.settings.link != blank %}
+                    <a class="oud-announcement__message" href="{{ block.settings.link }}">
+                  {% else %}
+                    <div class="oud-announcement__message">
+                  {% endif %}
+                    {% if block.settings.emphasis != blank %}<strong>{{ block.settings.emphasis | escape }}</strong>{% endif %}
+                    {% if block.settings.text != blank %}<span>{{ block.settings.text | escape }}</span>{% endif %}
+                  {% if block.settings.link != blank %}</a>{% else %}</div>{% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% if section.settings.dismissible %}
+        <button type="button" class="oud-announcement__close" aria-label="Close announcement" data-oud-close>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5 19 19M19 5 5 19"/>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+
+<style>
+  #{{ announcement_id }} { position: relative; isolation: isolate; height: var(--oud-height); min-height: 0; overflow: hidden; border-radius: var(--oud-radius); background: var(--oud-base); color: var(--oud-yellow); font-family: "Degular Mono"; }
+  #{{ announcement_id }} .oud-announcement__background { position: absolute; inset: 0; z-index: -2; background-size: cover; background-repeat: no-repeat; background-position: center; }
+  #{{ announcement_id }} .oud-announcement__glass { position: absolute; inset: 0; z-index: -1; background: #263B2CB3; -webkit-backdrop-filter: blur(var(--oud-blur)); backdrop-filter: blur(var(--oud-blur)); pointer-events: none; }
+  #{{ announcement_id }} .oud-announcement__inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; }
+  #{{ announcement_id }} .oud-announcement__slides { height: 100%; width: 100%; min-width: 0; display: flex; align-items: center; overflow: hidden; }
+  #{{ announcement_id }} .oud-announcement__track { display: flex; align-items: center; flex: none; width: max-content; animation: oud-marquee-{{ section.id | replace: '_', '-' }} var(--oud-marquee-duration, 30s) linear infinite; animation-direction: {{ section.settings.marquee_direction | default: 'normal' }}; will-change: transform; }
+  #{{ announcement_id }} .oud-announcement__group { display: flex; align-items: center; gap: var(--oud-gap); padding-right: var(--oud-gap); flex: none; width: max-content; }
+  #{{ announcement_id }} .oud-announcement__slide { display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; flex: none; }
+  #{{ announcement_id }} .oud-announcement__message { color: inherit; font-size: var(--oud-font-size); font-weight: 400; letter-spacing: var(--oud-letter-spacing); line-height: 1.2; text-decoration: none; display: block; width: max-content; text-transform: uppercase; }
+  #{{ announcement_id }} .oud-announcement__message strong { font-weight: 700; }
+  #{{ announcement_id }} .oud-announcement__message strong + span::before { content: ' – '; white-space: pre; }
+  #{{ announcement_id }} .oud-announcement__close { position: absolute; right: 23px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; padding: 3px; background: transparent; border: 0; color: var(--oud-close); cursor: pointer; z-index: 2; }
+  #{{ announcement_id }} .oud-announcement__close svg { height: var(--oud-close-size); width: var(--oud-close-size); display: block; }
+  {% if section.settings.dismissible %}
+    #{{ announcement_id }} .oud-announcement__slides { padding-right: 46px; }
+  {% endif %}
+  {% if section.settings.pause_hover %}
+    #{{ announcement_id }}:hover .oud-announcement__track,
+    #{{ announcement_id }}:focus-within .oud-announcement__track { animation-play-state: paused; }
+  {% endif %}
+  @keyframes oud-marquee-{{ section.id | replace: '_', '-' }} {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(calc(-1 * var(--oud-marquee-distance, 400px)), 0, 0); }
+  }
+  @media (max-width: 749px) {
+    #{{ announcement_id }} { height: var(--oud-mobile-height); }
+    #{{ announcement_id }} .oud-announcement__message { font-size: var(--oud-mobile-font-size); }
+    #{{ announcement_id }} .oud-announcement__close { right: 12px; }
+    #{{ announcement_id }} .oud-announcement__group { gap: {{ section.settings.marquee_mobile_gap | default: 30 }}px; padding-right: {{ section.settings.marquee_mobile_gap | default: 30 }}px; }
+    {% if section.settings.dismissible %}#{{ announcement_id }} .oud-announcement__slides { padding-right: 43px; }{% endif %}
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #{{ announcement_id }} .oud-announcement__track { animation: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const id = {{ announcement_id | json }};
+    const cleanClones = (root) => {
+      root.querySelectorAll('.oud-announcement__group--clone, .oud-announcement__slide--clone').forEach(el => el.remove());
+    };
+    const setup = () => {
+      const root = document.getElementById(id);
+      if (!root) return;
+      const track = root.querySelector('[data-oud-track]');
+      const group = root.querySelector('[data-oud-group]');
+      const viewport = root.querySelector('.oud-announcement__slides');
+      if (!track || !group || !viewport) return;
+      cleanClones(root);
+      const originals = Array.from(group.children);
+      if (!originals.length) return;
+      const addCopy = (element, parent, className) => {
+        const copy = element.cloneNode(true);
+        copy.classList.add(className);
+        copy.querySelectorAll('[id], [data-shopify-editor-block]').forEach(el => {
+          el.removeAttribute('id');
+          el.removeAttribute('data-shopify-editor-block');
+        });
+        copy.removeAttribute('id');
+        copy.removeAttribute('data-shopify-editor-block');
+        copy.setAttribute('aria-hidden', 'true');
+        copy.querySelectorAll('a, button').forEach(el => el.tabIndex = -1);
+        parent.appendChild(copy);
+      };
+      // Populate one sequence wide enough to cover the viewport even with one message.
+      let guard = 0;
+      while (group.getBoundingClientRect().width < viewport.clientWidth + 20 && guard++ < 100) {
+        originals.forEach(el => addCopy(el, group, 'oud-announcement__slide--clone'));
+      }
+      const second = group.cloneNode(true);
+      second.classList.add('oud-announcement__group--clone');
+      second.removeAttribute('data-oud-group');
+      second.setAttribute('aria-hidden', 'true');
+      second.querySelectorAll('[id], [data-shopify-editor-block]').forEach(el => {
+        el.removeAttribute('id');
+        el.removeAttribute('data-shopify-editor-block');
+      });
+      second.querySelectorAll('a, button').forEach(el => el.tabIndex = -1);
+      track.appendChild(second);
+      const distance = group.getBoundingClientRect().width;
+      const speed = Math.max(10, Number(root.dataset.marqueeSpeed) || 45);
+      track.style.setProperty('--oud-marquee-distance', distance + 'px');
+      track.style.setProperty('--oud-marquee-duration', distance / speed + 's');
+    };
+    const boot = () => {
+      const root = document.getElementById(id);
+      if (!root) return;
+      if (root._oudObserver) root._oudObserver.disconnect();
+      if (root._oudFallbackResize) window.removeEventListener('resize', root._oudFallbackResize);
+      if (root._oudResizeTimer) clearTimeout(root._oudResizeTimer);
+      setup();
+      const viewport = root.querySelector('.oud-announcement__slides');
+      const resized = () => {
+        clearTimeout(root._oudResizeTimer);
+        root._oudResizeTimer = setTimeout(setup, 100);
+      };
+      if ('ResizeObserver' in window && viewport) {
+        root._oudObserver = new ResizeObserver(resized);
+        root._oudObserver.observe(viewport);
+      } else {
+        root._oudFallbackResize = resized;
+        window.addEventListener('resize', resized);
+      }
+      const close = root.querySelector('[data-oud-close]');
+      if (close) close.onclick = () => {
+        if (root._oudObserver) root._oudObserver.disconnect();
+        if (root._oudFallbackResize) window.removeEventListener('resize', root._oudFallbackResize);
+        clearTimeout(root._oudResizeTimer);
+        root.remove();
+      };
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+    document.addEventListener('shopify:section:load', e => {
+      if (e.target && (e.target.id === id || e.target.querySelector('#' + id))) boot();
+    });
+    document.addEventListener('shopify:section:unload', e => {
+      const root = e.target && (e.target.id === id ? e.target : e.target.querySelector('#' + id));
+      if (!root) return;
+      if (root._oudObserver) root._oudObserver.disconnect();
+      if (root._oudFallbackResize) window.removeEventListener('resize', root._oudFallbackResize);
+      clearTimeout(root._oudResizeTimer);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OUD Glass announcement",
+  "tag": "section",
+  "class": "oud-glass-announcement-section",
+  "settings": [
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    { "type": "header", "content": "Appearance" },
+    { "type": "image_picker", "id": "background_image", "label": "Background image" },
+    { "type": "color", "id": "background_color", "label": "Fallback background color", "default": "#173A2C" },
+    { "type": "color", "id": "glass_color", "label": "Glass overlay color", "default": "#1A3D2D" },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass overlay opacity (%)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 62
+    },
+    {
+      "type": "range",
+      "id": "blur",
+      "label": "Glass backdrop blur",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    { "type": "color", "id": "text_color", "label": "Announcement text color", "default": "#FFE15B" },
+    { "type": "color", "id": "close_color", "label": "Close icon color", "default": "#FFFFFF" },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "label": "Desktop height",
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 31
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 30,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Maximum content width",
+      "min": 900,
+      "max": 1600,
+      "step": 10,
+      "unit": "px",
+      "default": 1340
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    { "type": "header", "content": "Typography" },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 9,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing (x0.01px)",
+      "min": -20,
+      "max": 80,
+      "step": 1,
+      "default": 0
+    },
+    { "type": "header", "content": "Marquee movement" },
+    { "type": "range", "id": "marquee_speed", "label": "Marquee speed (pixels / second)", "min": 10, "max": 120, "step": 5, "default": 45 },
+    { "type": "select", "id": "marquee_direction", "label": "Marquee direction", "options": [ { "value": "normal", "label": "Right to left" }, { "value": "reverse", "label": "Left to right" } ], "default": "normal" },
+    { "type": "range", "id": "marquee_gap", "label": "Desktop gap between announcements", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 60 },
+    { "type": "range", "id": "marquee_mobile_gap", "label": "Mobile gap between announcements", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 32 },
+    { "type": "header", "content": "Legacy slider settings (not used in marquee mode)" },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-slide messages", "default": true },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Time per message (seconds)",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "transition_duration",
+      "label": "Fade duration (ms)",
+      "min": 100,
+      "max": 1000,
+      "step": 50,
+      "unit": "ms",
+      "default": 400
+    },
+    { "type": "checkbox", "id": "pause_hover", "label": "Pause on hover", "default": true },
+    { "type": "checkbox", "id": "dismissible", "label": "Show close button", "default": true },
+    {
+      "type": "range",
+      "id": "close_size",
+      "label": "Close icon size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Sliding message",
+      "settings": [
+        { "type": "text", "id": "emphasis", "label": "Bold yellow text", "default": "Collection Studio" },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text after dash",
+          "default": "when textures of fashion inspire perfume"
+        },
+        { "type": "url", "id": "link", "label": "Optional link" }
+      ]
+    }
+  ],
+  "max_blocks": 15,
+  "presets": [{ "name": "OUD Glass announcement", "blocks": [{ "type": "message" }] }]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

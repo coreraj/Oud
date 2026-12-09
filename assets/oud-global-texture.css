@@ -1,0 +1,10 @@
+/* One page-sized layer, behind content. No overlay above text or hit targets. */
+body:has(> #OudGlobalTexture){position:relative;isolation:isolate;min-height:100vh;background:var(--oud-page-base)!important}
+#OudGlobalTexture{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none!important;user-select:none;opacity:var(--oud-texture-alpha,.15);background-image:var(--oud-texture-url);background-size:100% 100%;background-repeat:no-repeat}
+#OudGlobalTexture[data-mode="repeat"]{background-size:calc(var(--oud-texture-scale,100)*1%) auto;background-position:center top;background-repeat:repeat-y}
+#OudGlobalTexture.oud-texture-tiled{background-image:none}
+#OudGlobalTexture .oud-texture-tile{position:absolute;left:50%;background-image:var(--oud-texture-url);background-size:100% 100%;background-repeat:no-repeat;transform:translateX(-50%);transform-origin:center}
+#OudGlobalTexture .oud-texture-tile:nth-child(even){transform:translateX(-50%) scaleY(-1)}
+[data-oud-texture-surface="true"]{background-color:transparent!important;background-image:none!important}
+[data-oud-texture-local="true"]{visibility:hidden!important}
+@media(max-width:749px){#OudGlobalTexture[data-mode="repeat"]{background-size:calc(var(--oud-texture-mobile-scale,100)*1%) auto}}

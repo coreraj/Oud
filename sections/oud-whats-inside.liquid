@@ -1,0 +1,475 @@
+<style>
+#oud-inside-{{ section.id }}{position:relative;overflow:hidden;background:var(--oi-yellow);color:var(--oi-text);padding:var(--oi-top) 24px var(--oi-bottom)}
+#oud-inside-{{ section.id }} *{box-sizing:border-box}
+#oud-inside-{{ section.id }} .oi-shell{position:relative;z-index:1;width:100%;max-width:var(--oi-width);margin:auto}
+#oud-inside-{{ section.id }} .oi-heading{font-family:'Alverata',Georgia,serif;text-align:center;font-size:clamp(29px,3.3vw,35px);line-height:1.13;font-weight:400;margin:0 0 26px;color:inherit}
+#oud-inside-{{ section.id }} .oi-slider{position:relative}
+#oud-inside-{{ section.id }} .oi-slides{display:grid;grid-template-columns:minmax(0,1fr)}
+#oud-inside-{{ section.id }} .oi-slide{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s ease}
+#oud-inside-{{ section.id }} .oi-slide.is-active{opacity:1;visibility:visible;pointer-events:auto;z-index:1}
+#oud-inside-{{ section.id }} .oi-hero{position:relative;aspect-ratio:100 / var(--oi-hero-ratio);overflow:hidden;clip-path:polygon(0 0,calc(100% - var(--oi-cut)) 0,100% var(--oi-cut),100% 100%,0 100%);background:#243321}
+#oud-inside-{{ section.id }} .oi-hero img,#oud-inside-{{ section.id }} .oi-notes-image{width:100%;height:100%;display:block;object-fit:cover}
+#oud-inside-{{ section.id }} .oi-placeholder{width:100%;height:100%;background:#243321}
+#oud-inside-{{ section.id }} .oi-shade{position:absolute;inset:0;background:#000;pointer-events:none}
+#oud-inside-{{ section.id }} .oi-caption{position:absolute;left:5%;bottom:10%;color:white;font:normal clamp(19px,2.5vw,32px) Georgia,serif}
+#oud-inside-{{ section.id }} .oi-panel{position:relative;background:var(--oi-notes-bg);min-height:var(--oi-panel-height);overflow:hidden;color:var(--oi-text)}
+#oud-inside-{{ section.id }} .oi-panel>.oi-panel-heading,#oud-inside-{{ section.id }} .oi-panel>.oi-columns{position:relative;z-index:1}
+#oud-inside-{{ section.id }} .oi-panel.has-image{min-height:0;aspect-ratio:100 / var(--oi-info-ratio)}
+#oud-inside-{{ section.id }} .oi-panel-heading{text-align:center;font:normal clamp(22px,2.15vw,32px) 'Alverata',Georgia,serif;line-height:1.1;margin:17px 10px 10px}
+#oud-inside-{{ section.id }} .oi-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%;padding:7px 20px 18px}
+#oud-inside-{{ section.id }} .oi-group{text-align:center;min-width:0;padding:0 12px}
+#oud-inside-{{ section.id }} .oi-group+.oi-group{border-left:1px solid rgba(0,0,0,.16)}
+#oud-inside-{{ section.id }} .oi-group-label{font-family:'Degular Mono',monospace;font-size:9px;letter-spacing:.21em;text-transform:uppercase;line-height:1.25;margin-bottom:7px}
+#oud-inside-{{ section.id }} .oi-items{display:flex;align-items:start;justify-content:center;gap:clamp(5px,1.45vw,22px)}
+#oud-inside-{{ section.id }} .oi-item{min-width:0;flex:0 1 94px;text-align:center}
+#oud-inside-{{ section.id }} .oi-note-image{width:clamp(32px,4.7vw,65px);height:clamp(32px,4.7vw,65px);object-fit:contain;display:block;margin:0 auto 4px}
+#oud-inside-{{ section.id }} .oi-note-label{font:normal clamp(9px,.8vw,11px) 'Degular Mono',Arial,sans-serif;line-height:1.2;overflow-wrap:anywhere}
+#oud-inside-{{ section.id }} .oi-arrows{position:absolute;z-index:5;top:calc(var(--oi-hero-ratio) / (var(--oi-hero-ratio) + var(--oi-info-ratio)) * 50%);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;transform:translateY(-50%);pointer-events:none}
+#oud-inside-{{ section.id }} .oi-arrow{width:38px;height:38px;border:0;background:transparent;color:white;display:grid;place-items:center;cursor:pointer;pointer-events:auto;padding:0;font:normal 29px Arial,sans-serif;line-height:1;transition:transform .2s}
+#oud-inside-{{ section.id }} .oi-arrow:hover{transform:scale(1.15)}
+#oud-inside-{{ section.id }} .oi-arrow:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(min-width:1401px){#oud-inside-{{ section.id }}{padding-left:max(24px,calc((100vw - var(--oi-width))/2));padding-right:max(24px,calc((100vw - var(--oi-width))/2))}}
+@media(max-width:767px){#oud-inside-{{ section.id }}{padding:var(--oi-mobile-top) 16px var(--oi-mobile-bottom)}#oud-inside-{{ section.id }} .oi-heading{font-size:30px;margin-bottom:20px}#oud-inside-{{ section.id }} .oi-hero{aspect-ratio:100 / 58;clip-path:polygon(0 0,calc(100% - 28px) 0,100% 28px,100% 100%,0 100%)}#oud-inside-{{ section.id }} .oi-panel{min-height:175px}#oud-inside-{{ section.id }} .oi-panel.has-image{aspect-ratio:100 / 42;min-height:0}#oud-inside-{{ section.id }} .oi-panel-heading{font-size:21px;margin:13px 6px 10px}#oud-inside-{{ section.id }} .oi-columns{padding:4px 5px 14px}#oud-inside-{{ section.id }} .oi-group{padding:0 4px}#oud-inside-{{ section.id }} .oi-group-label{font-size:7px;letter-spacing:.12em}#oud-inside-{{ section.id }} .oi-items{gap:2px}#oud-inside-{{ section.id }} .oi-note-image{width:clamp(22px,7vw,37px);height:clamp(22px,7vw,37px)}#oud-inside-{{ section.id }} .oi-note-label{font-size:8px}#oud-inside-{{ section.id }} .oi-arrows{top:23%;padding:0 5px}}
+@media(prefers-reduced-motion:reduce){#oud-inside-{{ section.id }} .oi-slide{transition:none}}
+
+/* Opaque backgrounds, with the SAME theme texture reproduced at its existing page coordinates. */
+#oud-inside-{{ section.id }} .oi-texture-viewport{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#oud-inside-{{ section.id }} .oi-texture-canvas{position:absolute;pointer-events:none;max-width:none;opacity:var(--oud-texture-alpha,.15)}
+#oud-inside-{{ section.id }} .oi-panel>.oi-texture-viewport{z-index:0}
+#oud-inside-{{ section.id }} .oi-texture-tile{position:absolute;left:50%;background-repeat:no-repeat;background-size:100% 100%;transform:translateX(-50%)}
+#oud-inside-{{ section.id }} .oi-texture-tile:nth-child(even){transform:translateX(-50%) scaleY(-1)}
+#oud-inside-{{ section.id }} .oi-notes-image{position:relative;z-index:1}
+</style>
+<section id="oud-inside-{{ section.id }}" class="oud-inside" style="--oi-yellow:{{ section.settings.background_color }};--oi-notes-bg:{{ section.settings.notes_background }};--oi-text:{{ section.settings.text_color }};--oi-width:{{ section.settings.max_width }}px;--oi-top:{{ section.settings.padding_top }}px;--oi-bottom:{{ section.settings.padding_bottom }}px;--oi-mobile-top:{{ section.settings.mobile_padding_top }}px;--oi-mobile-bottom:{{ section.settings.mobile_padding_bottom }}px;--oi-cut:{{ section.settings.corner_cut }}px;--oi-hero-ratio:{{ section.settings.hero_ratio }};--oi-info-ratio:{{ section.settings.info_ratio }};--oi-panel-height:{{ section.settings.panel_min_height }}px;">
+  <div class="oi-texture-viewport" data-oi-texture-host aria-hidden="true"><div class="oi-texture-canvas"></div></div>
+  <div class="oi-shell">
+    {% if section.settings.heading != blank %}<h2 class="oi-heading">{{ section.settings.heading | escape }}</h2>{% endif %}
+    <div class="oi-slider" data-oi-slider>
+      <div class="oi-slides">
+        {% for block in section.blocks %}
+          {% if block.type == 'fragrance' %}
+            <article class="oi-slide{% if forloop.first %} is-active{% endif %}" data-oi-slide aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}" {{ block.shopify_attributes }}>
+              <div class="oi-hero">
+                {% if block.settings.hero_image != blank %}
+                  {{ block.settings.hero_image | image_url: width: 2200 | image_tag: loading: 'lazy', widths: '375,550,750,990,1200,1500,1800,2200', sizes: '(min-width: 1440px) 1392px, 100vw', class: 'oi-hero-image' }}
+                {% else %}
+                  <div class="oi-placeholder" aria-label="Upload a fragrance hero image"></div>
+                {% endif %}
+                {% if block.settings.overlay_opacity > 0 %}<div class="oi-shade" style="opacity:{{ block.settings.overlay_opacity | divided_by: 100.0 }}"></div>{% endif %}
+                {% if block.settings.hero_caption != blank %}<div class="oi-caption">{{ block.settings.hero_caption | escape }}</div>{% endif %}
+              </div>
+              <div class="oi-panel{% if block.settings.info_image != blank %} has-image{% endif %}">
+                <div class="oi-texture-viewport" data-oi-texture-host aria-hidden="true"><div class="oi-texture-canvas"></div></div>
+                {% if block.settings.info_image != blank %}
+                  {{ block.settings.info_image | image_url: width: 2200 | image_tag: loading: 'lazy', widths: '375,550,750,990,1200,1500,1800,2200', sizes: '(min-width: 1440px) 1392px, 100vw', class: 'oi-notes-image' }}
+                {% else %}
+                                  <h3 class="oi-panel-heading">{{ block.settings.title | escape }}</h3>
+                  <div class="oi-columns">
+                    {% for group_index in (1..3) %}
+                      {% case group_index %}{% when 1 %}{% assign group_label = 'HEAD NOTES' %}{% when 2 %}{% assign group_label = 'HEART NOTES' %}{% when 3 %}{% assign group_label = 'BASE NOTES' %}{% endcase %}
+                      <div class="oi-group"><div class="oi-group-label">{{ group_label }}</div><div class="oi-items">
+                        {% for item_index in (1..3) %}
+                          {% assign label_key = 'note_' | append: group_index | append: '_' | append: item_index | append: '_name' %}
+                          {% assign image_key = 'note_' | append: group_index | append: '_' | append: item_index | append: '_image' %}
+                          {% assign note_name = block.settings[label_key] %}
+                          {% assign note_image = block.settings[image_key] %}
+                          {% if note_name != blank or note_image != blank %}
+                            <div class="oi-item">
+                              {% if note_image != blank %}{{ note_image | image_url: width: 180 | image_tag: loading: 'lazy', class: 'oi-note-image', widths: '60,120,180', alt: note_name }}{% endif %}
+                              {% if note_name != blank %}<div class="oi-note-label">{{ note_name | escape }}</div>{% endif %}
+                            </div>
+                          {% endif %}
+                        {% endfor %}
+                      </div></div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if section.blocks.size > 1 %}
+        <div class="oi-arrows">
+          <button type="button" class="oi-arrow" data-oi-prev aria-label="Previous fragrance">←</button>
+          <button type="button" class="oi-arrow" data-oi-next aria-label="Next fragrance">→</button>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  function init(){
+    var root=document.getElementById('oud-inside-{{ section.id }}');
+    if(!root||root.dataset.oiReady==='true')return;
+    root.dataset.oiReady='true';
+    var slides=Array.from(root.querySelectorAll('[data-oi-slide]'));
+    var index=0;
+    function show(i){
+      if(!slides.length)return;
+      index=(i+slides.length)%slides.length;
+      slides.forEach(function(slide,j){var active=j===index;slide.classList.toggle('is-active',active);slide.setAttribute('aria-hidden',active?'false':'true');});
+    }
+    var prev=root.querySelector('[data-oi-prev]'),next=root.querySelector('[data-oi-next]');
+    if(prev)prev.addEventListener('click',function(){show(index-1)});
+    if(next)next.addEventListener('click',function(){show(index+1)});
+    document.addEventListener('shopify:block:select',function(ev){if(!root.contains(ev.target))return;var slide=ev.target.closest('[data-oi-slide]');if(slide)show(slides.indexOf(slide));});
+  }
+  init();
+  document.addEventListener('shopify:section:load',init);
+})();
+</script>
+
+
+<script>
+(function(){
+  var root=document.getElementById('oud-inside-{{ section.id }}');
+  if(!root || root.dataset.oiTextureReady)return;
+  root.dataset.oiTextureReady='1';
+  var source=document.getElementById('OudGlobalTexture');
+  var hosts=Array.from(root.querySelectorAll('[data-oi-texture-host]'));
+  if(!source)return;
+  var last='';
+  function sync(){
+    if(!root.isConnected)return;
+    var src=source.getBoundingClientRect();
+    var cs=getComputedStyle(source);
+    var mirrored=source.classList.contains('oud-texture-tiled');
+    var url=cs.getPropertyValue('--oud-texture-url').trim() || cs.backgroundImage;
+    var tileNodes=mirrored?Array.from(source.querySelectorAll('.oud-texture-tile')):[];
+    var sig=[src.width,src.height,src.top,cs.backgroundSize,cs.backgroundPosition,cs.backgroundRepeat,url,mirrored,tileNodes.length,window.innerWidth].join('|');
+    hosts.forEach(function(host){
+      var rect=host.getBoundingClientRect(),canvas=host.firstElementChild;
+      canvas.style.left=(src.left-rect.left)+'px';
+      canvas.style.top=(src.top-rect.top)+'px';
+      canvas.style.width=src.width+'px';
+      canvas.style.height=src.height+'px';
+      canvas.style.opacity=cs.opacity;
+      if(mirrored){
+        canvas.style.backgroundImage='none';
+        var tileSig=tileNodes.map(function(t){return t.style.cssText}).join('|');
+        if(canvas.dataset.tilesSig!==tileSig){
+          canvas.dataset.tilesSig=tileSig;
+          canvas.replaceChildren();
+          tileNodes.forEach(function(tile){
+            var copy=document.createElement('div');
+            copy.className='oi-texture-tile';
+            copy.style.cssText=tile.style.cssText;
+            copy.style.backgroundImage=url;
+            canvas.appendChild(copy);
+          });
+        }
+      }else{
+        if(canvas.childElementCount)canvas.replaceChildren();
+        canvas.style.backgroundImage=url;
+        canvas.style.backgroundSize=cs.backgroundSize;
+        canvas.style.backgroundPosition=cs.backgroundPosition;
+        canvas.style.backgroundRepeat=cs.backgroundRepeat;
+      }
+    });
+  }
+  var queued=false;
+  function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;sync()})}
+  schedule();
+  window.addEventListener('load',schedule,{once:true});
+  window.addEventListener('resize',schedule);
+  document.addEventListener('shopify:section:reorder',schedule);
+  document.addEventListener('shopify:section:load',schedule);
+  if('ResizeObserver' in window)new ResizeObserver(schedule).observe(root);
+  // Detect global mirror tile updates without changing the theme's own texture.
+  new MutationObserver(schedule).observe(source,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Oud - What's Inside",
+  "tag": "section",
+  "class": "oud-inside-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Whats Inside:"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Yellow section background",
+      "default": "#FFF08D"
+    },
+    {
+      "type": "color",
+      "id": "notes_background",
+      "label": "Notes panel background",
+      "default": "#F8F5E9"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#171812"
+    },
+    {
+      "type": "paragraph",
+      "content": "The theme global texture is overlaid onto the solid yellow background and the solid notes panel in the same page position. Uses the theme global texture image and aligns the overlay with the original page-level texture. Yellow and notes backgrounds are fully opaque. No separate image upload."
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 800,
+      "max": 1800,
+      "step": 20,
+      "default": 1400,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "hero_ratio",
+      "label": "Hero height (% of width)",
+      "min": 15,
+      "max": 70,
+      "step": 1,
+      "default": 24,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "info_ratio",
+      "label": "Notes image height (% of width)",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "default": 16,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "corner_cut",
+      "label": "Top-right clipped corner",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 54,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "panel_min_height",
+      "label": "Minimum notes panel height",
+      "min": 150,
+      "max": 400,
+      "step": 10,
+      "default": 210,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 38,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 30,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "fragrance",
+      "name": "Fragrance slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "hero_image",
+          "label": "Main landscape image"
+        },
+        {
+          "type": "image_picker",
+          "id": "info_image",
+          "label": "Optional complete notes artwork (overrides editable notes)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Fragrance name",
+          "default": "FIRST BLUSH"
+        },
+        {
+          "type": "text",
+          "id": "hero_caption",
+          "label": "Optional hero caption"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Hero dark overlay",
+          "min": 0,
+          "max": 70,
+          "step": 5,
+          "default": 0,
+          "unit": "%"
+        },
+        {
+          "type": "header",
+          "content": "Head notes"
+        },
+        {
+          "type": "text",
+          "id": "note_1_1_name",
+          "label": "Head note 1 name",
+          "default": "Bergamot"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_1_1_image",
+          "label": "Head note 1 image"
+        },
+        {
+          "type": "text",
+          "id": "note_1_2_name",
+          "label": "Head note 2 name",
+          "default": "Mint"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_1_2_image",
+          "label": "Head note 2 image"
+        },
+        {
+          "type": "text",
+          "id": "note_1_3_name",
+          "label": "Head note 3 name",
+          "default": "Aquatic"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_1_3_image",
+          "label": "Head note 3 image"
+        },
+        {
+          "type": "header",
+          "content": "Heart notes"
+        },
+        {
+          "type": "text",
+          "id": "note_2_1_name",
+          "label": "Heart note 1 name",
+          "default": "Geranium"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_2_1_image",
+          "label": "Heart note 1 image"
+        },
+        {
+          "type": "text",
+          "id": "note_2_2_name",
+          "label": "Heart note 2 name",
+          "default": "Rosemary"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_2_2_image",
+          "label": "Heart note 2 image"
+        },
+        {
+          "type": "text",
+          "id": "note_2_3_name",
+          "label": "Heart note 3 name",
+          "default": "Lavender"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_2_3_image",
+          "label": "Heart note 3 image"
+        },
+        {
+          "type": "header",
+          "content": "Base notes"
+        },
+        {
+          "type": "text",
+          "id": "note_3_1_name",
+          "label": "Base note 1 name",
+          "default": "Cedarwood"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_3_1_image",
+          "label": "Base note 1 image"
+        },
+        {
+          "type": "text",
+          "id": "note_3_2_name",
+          "label": "Base note 2 name",
+          "default": "Amber"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_3_2_image",
+          "label": "Base note 2 image"
+        },
+        {
+          "type": "text",
+          "id": "note_3_3_name",
+          "label": "Base note 3 name",
+          "default": "Oakmoss"
+        },
+        {
+          "type": "image_picker",
+          "id": "note_3_3_image",
+          "label": "Base note 3 image"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Oud - What's Inside",
+      "blocks": [
+        {
+          "type": "fragrance"
+        },
+        {
+          "type": "fragrance"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

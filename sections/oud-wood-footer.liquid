@@ -1,0 +1,738 @@
+{% liquid
+  assign footer_id = 'oud-wood-footer-' | append: section.id
+  assign bg_alpha = section.settings.overlay_opacity | divided_by: 100.0
+  assign texture_alpha = section.settings.texture_opacity | divided_by: 100.0
+  assign glass_alpha = section.settings.glass_opacity | divided_by: 100.0
+  assign use_shared_texture = false
+  if settings.oud_texture_enabled and settings.oud_texture_image != blank and section.settings.oud_texture_independent != true
+    assign use_shared_texture = true
+  endif
+%}
+<footer
+  id="{{ footer_id }}"
+  class="oud-wood-footer{% if use_shared_texture %} owf-shared-texture{% endif %}"
+  style="--owf-bg:{{ section.settings.background_color }};--owf-color:{{ section.settings.text_color }};--owf-muted:{{ section.settings.muted_color }};--owf-overlay:{{ section.settings.overlay_color | color_modify: 'alpha', bg_alpha }};--owf-texture-opacity:{{ texture_alpha }};--owf-glass:{{ section.settings.glass_color | color_modify: 'alpha', glass_alpha }};--owf-blur:{{ section.settings.glass_blur }}px;--owf-max:{{ section.settings.max_width }}px;--owf-top:{{ section.settings.padding_top }}px;--owf-bottom:{{ section.settings.padding_bottom }}px;--owf-radius:{{ section.settings.radius }}px;--owf-heading:{{ section.settings.heading_size }}px;--owf-link-size:{{ section.settings.link_size }}px;--owf-col-gap:{{ section.settings.column_gap }}px;"
+>
+  <div class="owf-background" aria-hidden="true">
+    {% if section.settings.background_image != blank %}
+      <picture>
+        {% if section.settings.mobile_background_image != blank %}
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ section.settings.mobile_background_image | image_url: width: 1000 }}"
+          >
+        {% endif %}
+        {{
+          section.settings.background_image
+          | image_url: width: 2800
+          | image_tag: loading: 'lazy', widths: '750, 1100, 1500, 2000, 2800', sizes: '100vw', alt: ''
+        }}
+      </picture>
+    {% endif %}
+  </div>
+  {% if section.settings.texture_image != blank and use_shared_texture == false %}
+    <div
+      class="owf-texture"
+      aria-hidden="true"
+      style="background-image:url('{{ section.settings.texture_image | image_url: width: 2400 }}')"
+    ></div>
+  {% endif %}
+  <div class="owf-overlay" aria-hidden="true"></div>
+  <div class="owf-inner">
+    <div class="owf-brand">
+      <div
+        class="owf-slogan"
+        aria-label="{{ section.settings.slogan_top | escape }} {{ section.settings.slogan_main | escape }} {{ section.settings.slogan_bottom_small | escape }} {{ section.settings.slogan_bottom_big | escape }}"
+      >
+        <span class="owf-slogan-top">{{ section.settings.slogan_top | escape }}</span>
+        <strong class="owf-slogan-main">{{ section.settings.slogan_main | escape }}</strong>
+        <span class="owf-slogan-bottom"
+          ><span>{{ section.settings.slogan_bottom_small | escape }}</span
+          ><strong>{{ section.settings.slogan_bottom_big | escape }}</strong></span
+        >
+      </div>
+      {% if section.settings.copyright_text != blank %}
+        <div class="owf-copyright">
+          {{ section.settings.copyright_text | escape }}
+          <span class="owf-year">{{ 'now' | date: '%Y' }}</span> {{ shop.name | escape }}
+        </div>
+      {% endif %}
+    </div>
+    <div class="owf-columns">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'menu' %}
+            <div class="owf-column owf-menu" {{ block.shopify_attributes }}>
+              {% if block.settings.title != blank %}
+                <h2 class="owf-title">{{ block.settings.title | escape }}</h2>
+              {% endif %}
+              {% if block.settings.menu != blank %}
+                <ul>
+                  {% for link in block.settings.menu.links %}
+                    <li>
+                      <a href="{{ link.url }}">{{ link.title | escape }}</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+            </div>
+          {% when 'links' %}
+            <div class="owf-column owf-menu" {{ block.shopify_attributes }}>
+              {% if block.settings.title != blank %}
+                <h2 class="owf-title">{{ block.settings.title | escape }}</h2>
+              {% endif %}
+              <ul>
+                {% if block.settings.text_1 != blank %}
+                  <li>
+                    <a href="{{ block.settings.url_1 | default: '#' }}">{{ block.settings.text_1 | escape }}</a>
+                  </li>
+                {% endif -%}
+                {%- if block.settings.text_2 != blank %}
+                  <li>
+                    <a href="{{ block.settings.url_2 | default: '#' }}">{{ block.settings.text_2 | escape }}</a>
+                  </li>
+                {% endif -%}
+                {%- if block.settings.text_3 != blank %}
+                  <li>
+                    <a href="{{ block.settings.url_3 | default: '#' }}">{{ block.settings.text_3 | escape }}</a>
+                  </li>
+                {% endif -%}
+                {%- if block.settings.text_4 != blank %}
+                  <li>
+                    <a href="{{ block.settings.url_4 | default: '#' }}">{{ block.settings.text_4 | escape }}</a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+          {% when 'newsletter' %}
+            <div class="owf-column owf-newsletter" {{ block.shopify_attributes }}>
+              {% if block.settings.title != blank %}
+                <h2 class="owf-title">{{ block.settings.title | escape }}</h2>
+              {% endif %}
+              {% if block.settings.description != blank %}
+                <p>{{ block.settings.description | escape }}</p>
+              {% endif %}
+              {% assign newsletter_id = 'OudFooterNewsletter-' | append: section.id | append: '-' | append: block.id %}
+              {% form 'customer', id: newsletter_id, class: 'owf-newsletter-form' %}
+                <div class="owf-email-row">
+                  <input type="hidden" name="contact[tags]" value="newsletter">
+                  <label class="visually-hidden" for="owf-email-{{ section.id }}-{{ block.id }}">Email address</label>
+                  <input
+                    id="owf-email-{{ section.id }}-{{ block.id }}"
+                    type="email"
+                    name="contact[email]"
+                    placeholder="{{ block.settings.placeholder | escape }}"
+                    autocomplete="email"
+                    required
+                    aria-label="Email address"
+                  >
+                  <button type="submit">
+                    {{ block.settings.button_label | escape }}
+                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
+                      <path d="M1 5h11M8 1l4 4-4 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                {% if form.posted_successfully? %}
+                  <p class="owf-feedback" role="status">{{ block.settings.success_text | escape }}</p>
+                {% endif %}
+                {% if form.errors %}
+                  <div class="owf-feedback" role="alert">{{ form.errors | default_errors }}</div>
+                {% endif %}
+              {% endform %}
+              {% if block.settings.social_heading != blank %}
+                <h2 class="owf-title owf-social-heading">{{ block.settings.social_heading | escape }}</h2>
+              {% endif %}
+              <div class="owf-socials">
+                {% if block.settings.youtube != blank -%}
+                  <a href="{{ block.settings.youtube }}" aria-label="YouTube" target="_blank" rel="noopener noreferrer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3" y="6" width="18" height="12" rx="4" stroke="currentColor"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>
+                    </svg>
+                  </a>
+                {%- endif %}
+                {% if block.settings.facebook != blank -%}
+                  <a
+                    href="{{ block.settings.facebook }}"
+                    aria-label="Facebook"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M14 22v-9h3l.5-4H14V7c0-1.2.3-2 2-2h2V1.4A25 25 0 0 0 15 1c-3 0-5 1.8-5 5v3H7v4h3v9z"/>
+                    </svg>
+                  </a>
+                {%- endif %}
+                {% if block.settings.x != blank -%}
+                  <a href="{{ block.settings.x }}" aria-label="X" target="_blank" rel="noopener noreferrer">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 3h4l12 18h-4L4 3zM20 3 4 21" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                  </a>
+                {%- endif %}
+                {% if block.settings.instagram != blank -%}
+                  <a
+                    href="{{ block.settings.instagram }}"
+                    aria-label="Instagram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+                    </svg>
+                  </a>
+                {%- endif %}
+              </div>
+            </div>
+          {% when 'text' %}
+            <div class="owf-column" {{ block.shopify_attributes }}>
+              {% if block.settings.title != blank %}
+                <h2 class="owf-title">{{ block.settings.title | escape }}</h2>
+              {% endif %}
+              <div class="owf-richtext">{{ block.settings.content }}</div>
+            </div>
+        {% endcase %}
+      {% endfor %}
+    </div>
+  </div>
+</footer>
+<style>
+  #{{ footer_id }}{position:relative;isolation:isolate;width:100%;overflow:hidden;box-sizing:border-box;background:var(--owf-bg);color:var(--owf-color);border-radius:var(--owf-radius);font-family:'Degular Mono'!important;min-height:0;padding:0}
+  #{{ footer_id }} *,#{{ footer_id }} *::before,#{{ footer_id }} *::after{box-sizing:border-box}
+  #{{ footer_id }} .owf-background,#{{ footer_id }} .owf-texture,#{{ footer_id }} .owf-overlay{position:absolute;inset:0;pointer-events:none}
+  #{{ footer_id }} .owf-texture{z-index:0;opacity:var(--owf-texture-opacity);background-size:cover;background-position:center top;background-repeat:no-repeat}
+  #{{ footer_id }} .owf-background{z-index:1}
+  {% if use_shared_texture %}
+    /* Keep the original global layer visible through this footer. A separate
+       stacking context here would prevent the wood from blending with it. */
+    #shopify-section-{{ section.id }}{background-color:transparent!important;background-image:none!important}
+    #{{ footer_id }}.owf-shared-texture{background:transparent!important;isolation:auto;z-index:auto}
+    #{{ footer_id }}.owf-shared-texture .owf-background{mix-blend-mode:multiply}
+    #{{ footer_id }}.owf-shared-texture .owf-texture{display:none}
+  {% endif %}
+
+  #{{ footer_id }} .owf-background picture{display:block;width:100%;height:100%}
+  #{{ footer_id }} .owf-background img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% {{ section.settings.wood_position }}%;transform:scale({{ section.settings.wood_scale | divided_by: 100.0 }});transform-origin:center top}
+  #{{ footer_id }} .owf-overlay{z-index:2;background:linear-gradient(to bottom,transparent 20%,var(--owf-overlay) 65%)}
+  #{{ footer_id }} .owf-inner{position:relative;z-index:3;width:calc(100% - 50px);max-width:var(--owf-max);margin-inline:auto;padding-top:calc(clamp(200px,34vw,560px) + var(--owf-top) - 175px);padding-bottom:var(--owf-bottom);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:clamp(40px,7vw,130px);align-items:stretch}
+  #{{ footer_id }} .owf-brand{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;container-type:inline-size}
+  #{{ footer_id }} .owf-slogan{display:flex;flex-direction:column;width:max-content;max-width:100%;line-height:1;letter-spacing:-.045em;color:var(--owf-color)}
+  #{{ footer_id }} .owf-slogan{font-family:'Alverata',Georgia,serif!important;font-weight:400;text-transform:none;font-style:normal}
+  #{{ footer_id }} .owf-slogan-top,
+  #{{ footer_id }} .owf-slogan-bottom,
+  #{{ footer_id }} .owf-slogan-bottom>span,
+  #{{ footer_id }} .owf-slogan-bottom>strong{font-family:'Alverata',Georgia,serif!important;font-weight:400!important;font-style:normal;text-transform:none}
+  #{{ footer_id }} .owf-slogan-main{font-family:'Degular Mono',monospace!important;font-weight:600!important;font-style:normal;text-transform:uppercase}
+  #{{ footer_id }} .owf-slogan-main,#{{ footer_id }} .owf-slogan-bottom>strong{
+    font-size:min(var(--owf-heading),18cqw);
+    line-height:.98;
+    white-space:nowrap;
+    letter-spacing:-.045em;
+    word-spacing: -30px;
+    margin-bottom: -20px;
+  }
+  #{{ footer_id }} .owf-slogan-top{font-size:min(calc(var(--owf-heading)*.52),9.4cqw);line-height:1.1;margin-bottom:-12px}
+  #{{ footer_id }} .owf-slogan-bottom{
+    display:flex;
+    justify-content:flex-end;
+    align-self:flex-end;
+    align-items:flex-start;
+    gap:.28em;
+    margin-top:7px;
+    
+  }
+  #{{ footer_id }} .owf-slogan-bottom>span{font-size:min(calc(var(--owf-heading)*.50),9cqw);line-height:1}
+  #{{ footer_id }} .owf-copyright{font-family:'Degular Mono'!important;font-size:12px;line-height:1.6;color:var(--owf-muted);margin-top:52px;overflow-wrap:anywhere}
+  #{{ footer_id }} .owf-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px var(--owf-col-gap);align-content:start}
+  #{{ footer_id }} .owf-column{min-width:0}
+  #{{ footer_id }} .owf-title{font-family:'Degular Mono'!important;font-weight:600!important;font-size:18px;line-height:1.35;margin:0 0 12px;color:var(--owf-color);letter-spacing:0;text-transform:none}
+  #{{ footer_id }} .owf-menu ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+  #{{ footer_id }} .owf-menu li{margin:0;padding:0;line-height:1.5}
+  #{{ footer_id }} .owf-menu a,#{{ footer_id }} .owf-richtext{font-family:'Degular Mono'!important;font-weight:400!important;font-size:var(--owf-link-size);line-height:1.5;color:var(--owf-muted);overflow-wrap:anywhere}
+  #{{ footer_id }} .owf-menu a{display:inline-block;text-decoration:none}#{{ footer_id }} .owf-menu a:hover{text-decoration:underline;text-underline-offset:4px}
+  #{{ footer_id }} .owf-richtext a{color:inherit}#{{ footer_id }} .owf-newsletter>p{font-size:var(--owf-link-size);line-height:1.5;margin:0 0 12px}
+  #{{ footer_id }} .owf-newsletter-form{display:block;width:100%;max-width:380px;margin:0}
+  #{{ footer_id }} .owf-email-row{display:flex;align-items:center;gap:3px;width:100%;padding:3px;background:#fff;border-radius:30px}
+  #{{ footer_id }} .owf-email-row input{flex:1 1 0;min-width:0;width:0;min-height:38px;border:0;border-radius:25px;background:transparent;color:#172e20;padding:8px 9px;font-family:'Degular Mono'!important;font-weight:400!important;font-size:11px;line-height:1.3;box-shadow:none}
+  #{{ footer_id }} .owf-email-row button{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;min-height:38px;max-width:60%;padding:8px 10px;border:0;border-radius:25px;background:{{ section.settings.button_color }};color:{{ section.settings.button_text_color }};cursor:pointer;font-family:'Degular Mono'!important;font-weight:400!important;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+  #{{ footer_id }} .owf-email-row button svg{flex:none}
+  #{{ footer_id }} .owf-feedback{color:var(--owf-color)!important;font-size:12px!important;line-height:1.5;margin:10px 0 0}
+  #{{ footer_id }} .owf-social-heading{margin:18px 0 10px}
+  #{{ footer_id }} .owf-socials{display:flex;flex-wrap:wrap;gap:9px}
+  #{{ footer_id }} .owf-socials a{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #ffffff45;border-radius:50%;color:var(--owf-color);background:var(--owf-glass);backdrop-filter:blur(var(--owf-blur));text-decoration:none}
+  #{{ footer_id }} .owf-socials a:hover{background:#ffffff30}
+  #{{ footer_id }} .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #{{ footer_id }} :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:4px}
+  #{{ footer_id }} input:focus-visible{outline:2px solid #347751;outline-offset:-2px}
+  @media(max-width:1300px){#{{ footer_id }} .owf-inner{column-gap:35px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}#{{ footer_id }} .owf-columns{column-gap:22px;row-gap:26px}#{{ footer_id }} .owf-title{font-size:16px}#{{ footer_id }} .owf-menu a{font-size:min(var(--owf-link-size),13px)}}
+  @media(min-width:750px) and (max-width:1000px){#{{ footer_id }} .owf-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 16px}#{{ footer_id }} .owf-email-row{flex-wrap:wrap;border-radius:12px;padding:5px}#{{ footer_id }} .owf-email-row input{width:100%;flex-basis:100%;min-height:32px}#{{ footer_id }} .owf-email-row button{width:100%;max-width:100%;min-height:32px}#{{ footer_id }} .owf-inner{padding-bottom:50px}#{{ footer_id }} .owf-socials{gap:6px}}
+  @media(max-width:749px){#{{ footer_id }} .owf-inner{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:calc({{ section.settings.mobile_padding_top }}px + 28vw);padding-bottom:{{ section.settings.mobile_padding_bottom }}px}#{{ footer_id }} .owf-background img{object-position:{{ section.settings.mobile_wood_position }}% top}#{{ footer_id }} .owf-brand{display:contents}#{{ footer_id }} .owf-slogan{grid-row:1;max-width:100%;width:min(100%,440px)}#{{ footer_id }} .owf-slogan-main,#{{ footer_id }} .owf-slogan-bottom>strong{font-size:clamp(30px,9vw,64px)}#{{ footer_id }} .owf-slogan-top,#{{ footer_id }} .owf-slogan-bottom>span{font-size:clamp(20px,4.8vw,34px)}#{{ footer_id }} .owf-copyright{grid-row:3;margin-top:0;font-size:11px}#{{ footer_id }} .owf-columns{grid-row:2;gap:28px 20px;grid-template-columns:repeat(2,minmax(0,1fr))}#{{ footer_id }} .owf-newsletter{grid-column:1 / -1}#{{ footer_id }} .owf-title{font-size:16px}#{{ footer_id }} .owf-menu a{font-size:13px}#{{ footer_id }} .owf-email-row input{font-size:16px;min-height:42px}#{{ footer_id }} .owf-email-row button{min-height:42px;font-size:11px}#{{ footer_id }} .owf-socials a{width:40px;height:40px;flex-basis:40px}}
+  .owf-slogan-bottom span {
+      padding-top: 9px;
+      padding-right: 10px;
+  }
+</style>
+{% schema %}
+{
+  "name": "OUD Wood footer",
+  "tag": "section",
+  "class": "oud-wood-footer-section",
+  "settings": [
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Leave off to continue the global page texture behind the wood. Turn on to use only this footer’s own background and texture.", "default": false},
+    {
+      "type": "header",
+      "content": "Background and texture"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Wood background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_background_image",
+      "label": "Mobile wood image (optional)"
+    },
+    {
+      "type": "image_picker",
+      "id": "texture_image",
+      "label": "Contour texture behind wood"
+    },
+    {
+      "type": "range",
+      "id": "texture_opacity",
+      "label": "Texture opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Fallback background",
+      "default": "#f2f0e7"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Typography and colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Main text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Links and copyright color",
+      "default": "#F7F2EB"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Newsletter button background",
+      "default": "#357A59"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Newsletter button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Large slogan size",
+      "min": 40,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "link_size",
+      "label": "Link font size",
+      "min": 11,
+      "max": 21,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "text",
+      "id": "slogan_top",
+      "label": "Slogan first line",
+      "default": "For"
+    },
+    {
+      "type": "text",
+      "id": "slogan_main",
+      "label": "Slogan main line",
+      "default": "THE LOVE"
+    },
+    {
+      "type": "text",
+      "id": "slogan_bottom_small",
+      "label": "Slogan final small text",
+      "default": "Of"
+    },
+    {
+      "type": "text",
+      "id": "slogan_bottom_big",
+      "label": "Slogan final large text",
+      "default": "OUD"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Copyright prefix",
+      "default": "\u00a9"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max content width",
+      "min": 1000,
+      "max": 1500,
+      "step": 10,
+      "unit": "px",
+      "default": 1340
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top padding",
+      "min": 20,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 175
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 40,
+      "max": 180,
+      "step": 5,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 30,
+      "max": 180,
+      "step": 5,
+      "unit": "px",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 20,
+      "max": 120,
+      "step": 5,
+      "unit": "px",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Glass social buttons"
+    },
+    {
+      "type": "color",
+      "id": "glass_color",
+      "label": "Glass background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "glass_blur",
+      "label": "Glass blur",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "wood_position",
+      "label": "Wood vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "mobile_wood_position",
+      "label": "Mobile horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 50,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "wood_scale",
+      "label": "Wood image scale",
+      "min": 100,
+      "max": 140,
+      "step": 1,
+      "default": 100,
+      "unit": "%"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Navigation menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Other"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "links",
+      "name": "Manual links",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Help"
+        },
+        {
+          "type": "text",
+          "id": "text_1",
+          "label": "Link 1 label",
+          "default": "Privacy Policy"
+        },
+        {
+          "type": "url",
+          "id": "url_1",
+          "label": "Link 1 URL"
+        },
+        {
+          "type": "text",
+          "id": "text_2",
+          "label": "Link 2 label",
+          "default": "Terms of Service"
+        },
+        {
+          "type": "url",
+          "id": "url_2",
+          "label": "Link 2 URL"
+        },
+        {
+          "type": "text",
+          "id": "text_3",
+          "label": "Link 3 label",
+          "default": "Refund Policy"
+        },
+        {
+          "type": "url",
+          "id": "url_3",
+          "label": "Link 3 URL"
+        },
+        {
+          "type": "text",
+          "id": "text_4",
+          "label": "Link 4 label",
+          "default": "Shipping Policy"
+        },
+        {
+          "type": "url",
+          "id": "url_4",
+          "label": "Link 4 URL"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter and social",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Newsletter heading",
+          "default": "Subscribe Now"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description"
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "Email placeholder",
+          "default": "Enter Your Email Here"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Subscribe"
+        },
+        {
+          "type": "text",
+          "id": "success_text",
+          "label": "Success message",
+          "default": "Thank you for subscribing!"
+        },
+        {
+          "type": "text",
+          "id": "social_heading",
+          "label": "Social heading",
+          "default": "Social Media"
+        },
+        {
+          "type": "url",
+          "id": "youtube",
+          "label": "YouTube URL"
+        },
+        {
+          "type": "url",
+          "id": "facebook",
+          "label": "Facebook URL"
+        },
+        {
+          "type": "url",
+          "id": "x",
+          "label": "X URL"
+        },
+        {
+          "type": "url",
+          "id": "instagram",
+          "label": "Instagram URL"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Custom text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Heading",
+          "default": "Our story"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Text",
+          "default": "<p>Tell your brand story.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "OUD Wood footer",
+      "blocks": [
+        {
+          "type": "links",
+          "settings": {
+            "title": "Other",
+            "text_1": "About Us",
+            "text_2": "Contact",
+            "text_3": "Our Story",
+            "text_4": ""
+          }
+        },
+        {
+          "type": "links"
+        },
+        {
+          "type": "links",
+          "settings": {
+            "title": "Shop",
+            "text_1": "Black Leather",
+            "text_2": "White Jasmine",
+            "text_3": "Amber Resin",
+            "text_4": ""
+          }
+        },
+        {
+          "type": "newsletter"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

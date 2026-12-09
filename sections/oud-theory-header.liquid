@@ -1,0 +1,726 @@
+{% comment %}
+  OUD THEORY inspired responsive header. Add under sections/oud-theory-header.liquid.
+  To use as site header: disable the theme's existing header in theme editor if supported,
+  or add this section to the header group (sections/header-group.json).
+{% endcomment %}
+{%- liquid
+  assign sid = section.id | replace: '_', '' | downcase
+  assign home_sticky = false
+  if request.page_type == 'index' and section.settings.sticky
+    assign home_sticky = true
+  endif
+  assign brand_name = section.settings.brand_text | default: shop.name
+-%}
+<style>
+  #oth-{{ sid }} { --oth-bg: {{ section.settings.background }}; --oth-ink: {{ section.settings.text_color }}; --oth-max: {{ section.settings.max_width }}px; --oth-side: {{ section.settings.side_space }}px; --oth-height: {{ section.settings.desktop_height }}px; --oth-mheight: {{ section.settings.mobile_height }}px; --oth-icon: {{ section.settings.icon_size }}px; background: var(--oth-bg); color: var(--oth-ink); width: 100%; position: relative; z-index: {{ section.settings.z_index }}; font-family: "Degular Mono"; }
+  #oth-{{ sid }}.oth-fixed { position: fixed; top: 0; left: 0; right: 0; }
+  #shopify-section-{{ section.id }} { position: relative !important; top: auto !important; }
+  #oth-{{ sid }} * { box-sizing: border-box; }
+  #oth-{{ sid }} a { color: inherit; text-decoration: none; }
+  #oth-{{ sid }} button { font: inherit; color: inherit; cursor: pointer; }
+  #oth-{{ sid }} .oth-shell { max-width: var(--oth-max); padding: 0 var(--oth-side); margin: auto; height: var(--oth-height); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+  #oth-{{ sid }} .oth-nav { display: flex; align-items: center; gap: {{ section.settings.menu_gap }}px; min-width: 0; }
+  #oth-{{ sid }} .oth-nav a { 
+    font-size: {{ section.settings.menu_font_size }}px; 
+    white-space: nowrap; 
+    line-height: 1.3; 
+    opacity: .98; 
+    transition: opacity .2s; 
+    text-transform: uppercase; 
+    font-weight: 400;
+    letter-spacing: 1px;
+ }
+  #oth-{{ sid }} .oth-nav a:hover { opacity: .68; }
+  #oth-{{ sid }} .oth-brand { display: flex; align-items: center; justify-content: center; text-align: center; min-width: 0; }
+  #oth-{{ sid }} .oth-brand img { 
+    display: block; 
+    width: auto; 
+    height: auto; 
+    max-width: {{ section.settings.logo_width }}px; 
+    max-height: {{ section.settings.logo_height }}px; 
+    object-fit: contain; 
+  }
+  #oth-{{ sid }} .oth-brand-text { font-family: "Alverata"; font-weight: 400; line-height: .78; font-size: {{ section.settings.wordmark_size }}px; letter-spacing: -.07em; }
+  #oth-{{ sid }} .oth-brand-text span { display: block; }
+  #oth-{{ sid }} .oth-actions { display: flex; justify-content: flex-end; align-items: center; gap: {{ section.settings.action_gap }}px; }
+  #oth-{{ sid }} .oth-action { display: inline-flex; align-items: center; justify-content: center; border: 0; padding: 3px; background: transparent; position: relative; min-width: 18px; min-height: 25px; }
+  #oth-{{ sid }} .oth-action svg { height: var(--oth-icon); width: var(--oth-icon); display: block; stroke: currentColor; fill: none; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+  #oth-{{ sid }} .oth-count { 
+    position: absolute; 
+    top: -2px; 
+    right: -5px; 
+    font-size: 9px; 
+    line-height: 1; 
+    background: #347751;
+    padding: 3px 5px;
+    border-radius: 50%;
+    color: #ffffff;
+  }
+  #oth-{{ sid }} .oth-menu-button { display: none; }
+  #oth-{{ sid }} .oth-search-panel { display: none; background: var(--oth-bg); padding: 13px max(16px, var(--oth-side)) 18px; border-top: 1px solid currentColor; }
+  #oth-{{ sid }} .oth-search-panel[open] { display: block; }
+  #oth-{{ sid }} .oth-search-form { display: flex; max-width: 650px; margin: 0 auto; border: 1px solid currentColor; }
+  #oth-{{ sid }} .oth-search-form input { background: transparent; color: inherit; border: none; min-width: 0; flex: 1; padding: 11px 13px; font: inherit; }
+  #oth-{{ sid }} .oth-search-form input::placeholder { color: inherit; opacity: .7; }
+  #oth-{{ sid }} .oth-search-form button { background: transparent; border: none; padding: 0 16px; }
+  #oth-{{ sid }} .oth-mobile-drawer { display: none; }
+  #oth-{{ sid }} .oth-drawer-backdrop { display: none; }
+  #oth-{{ sid }} .oth-dropdown { position: relative; display: flex; align-items: center; }
+  #oth-{{ sid }} .oth-dropdown > details > summary { list-style: none; display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: {{ section.settings.menu_font_size }}px; white-space: nowrap; }
+  #oth-{{ sid }} .oth-dropdown > details > summary::-webkit-details-marker { display: none; }
+  #oth-{{ sid }} .oth-dropdown .oth-submenu { background: var(--oth-bg); position: absolute; top: 100%; left: 0; min-width: 175px; padding: 13px; box-shadow: 0 10px 25px #0002; display: grid; gap: 12px; }
+  #oth-{{ sid }} .oth-locale select { background: transparent; color: inherit; border: 0; width: 48px; font-size: 10px; cursor: pointer; }
+  #oth-{{ sid }} .oth-locale option { color: #222; }
+  @media (max-width: {{ section.settings.mobile_breakpoint }}px) {
+    #oth-{{ sid }} .oth-shell { height: var(--oth-mheight); padding: 0 16px; grid-template-columns: 1fr auto 1fr; }
+    #oth-{{ sid }} .oth-nav, #oth-{{ sid }} .oth-action--desktop, #oth-{{ sid }} .oth-locale { display: none; }
+    #oth-{{ sid }} .oth-menu-button { display: inline-flex; justify-self: start; }
+    #oth-{{ sid }} .oth-actions { gap: 10px; }
+    #oth-{{ sid }} .oth-brand img { max-width: {{ section.settings.mobile_logo_width }}px; max-height: calc(var(--oth-mheight) - 12px); }
+    #oth-{{ sid }} .oth-brand-text { font-size: {{ section.settings.mobile_wordmark_size }}px; }
+    #oth-{{ sid }} .oth-drawer-backdrop[aria-hidden="false"] { position: fixed; inset: 0; background: #0007; display: block; z-index: 30; }
+    #oth-{{ sid }} .oth-mobile-drawer[aria-hidden="false"] { position: fixed; top: 0; bottom: 0; left: 0; width: min(360px, 88vw); background: var(--oth-bg); z-index: 31; display: flex; flex-direction: column; overflow-y: auto; padding: 22px; box-shadow: 7px 0 30px #0002; }
+    #oth-{{ sid }} .oth-mobile-drawer .oth-drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+    #oth-{{ sid }} .oth-mobile-drawer nav { display: flex; flex-direction: column; gap: 20px; font-size: 16px; }
+    #oth-{{ sid }} .oth-mobile-drawer details summary { cursor: pointer; list-style: none; }
+    #oth-{{ sid }} .oth-mobile-drawer details summary::-webkit-details-marker { display: none; }
+    #oth-{{ sid }} .oth-mobile-drawer .oth-mobile-subnav { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 0 16px; opacity: .9; font-size: 14px; }
+  }
+
+  #oth-{{ sid }} .oth-search-modal { position:fixed; inset:0; margin:auto; width:min(960px,calc(100vw - 40px)); max-width:none; max-height:85dvh; padding:0; border:1px solid #e5e2dc; border-radius:18px; background:#fff; color:#161616; box-shadow:0 24px 90px #0004; overflow:auto; font-family:"Degular Mono",Arial,sans-serif; }
+  #oth-{{ sid }} .oth-search-modal::backdrop { background:rgba(25,20,15,.45); backdrop-filter:blur(4px); }
+  #oth-{{ sid }} .oth-search-modal[open] { animation:oth-search-in .2s ease-out; }
+  #oth-{{ sid }} .oth-popup-form { display:flex; align-items:center; gap:10px; padding:12px 18px; margin:0; border-bottom:1px solid #ddd; position:sticky; top:0; background:#fff; z-index:1; }
+  #oth-{{ sid }} .oth-popup-form input { flex:1; min-width:0; border:0; box-shadow:none; outline:none; background:transparent; color:#171717; font:inherit; font-size:18px; padding:8px 0; height:auto; }
+  #oth-{{ sid }} .oth-popup-form input::placeholder { color:#626262; opacity:1; }
+  #oth-{{ sid }} .oth-search-submit,#oth-{{ sid }} .oth-search-close { display:grid; place-items:center; flex:0 0 36px; height:36px; padding:0; border:0; background:none; color:#333; }
+  #oth-{{ sid }} .oth-search-submit svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.5; }
+  #oth-{{ sid }} .oth-search-close { font-size:26px; }
+  #oth-{{ sid }} .oth-search-content { padding:22px 26px 28px; }
+  #oth-{{ sid }} .oth-results-heading { margin:0 0 14px; font-family:"Alverata",Georgia,serif; font-size:18px; color:#151515; }
+  #oth-{{ sid }} .oth-result-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  #oth-{{ sid }} .oth-result-card { display:block; min-width:0; color:#161616; }
+  #oth-{{ sid }} .oth-result-image { aspect-ratio:4/5; background:#fff; overflow:hidden; }
+  #oth-{{ sid }} .oth-result-image img,#oth-{{ sid }} .oth-result-image svg { width:100%; height:100%; object-fit:contain; display:block; transition:transform .2s; }
+  #oth-{{ sid }} .oth-result-card:hover img { transform:scale(1.035); }
+  #oth-{{ sid }} .oth-result-card h3 { font:inherit; font-size:15px; line-height:1.35; margin:10px 0 5px; letter-spacing:0; text-transform:none; color:#171717; }
+  #oth-{{ sid }} .oth-result-prices { display:flex; flex-direction:column; gap:3px; font-size:15px; line-height:1.4; letter-spacing:0; word-spacing:normal; }
+  #oth-{{ sid }} .oth-result-prices s { color:#777; }
+  #oth-{{ sid }} .oth-search-status { font-size:14px; margin:0 0 15px; color:#666; }
+  #oth-{{ sid }} .oth-search-status:empty { display:none; }
+  #oth-{{ sid }} .oth-all-results { display:block; text-align:center; margin-top:24px; padding:12px; border-top:1px solid #eee; font-size:14px; }
+  #oth-{{ sid }} [hidden] { display:none!important; }
+  #oth-{{ sid }} .oth-search-modal :focus-visible { outline:2px solid #347a53; outline-offset:3px; }
+  @keyframes oth-search-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  @media(max-width:600px) {
+    #oth-{{ sid }} .oth-search-modal { width:calc(100vw - 24px); max-height:88dvh; border-radius:14px; }
+    #oth-{{ sid }} .oth-search-content { padding:18px 16px 22px; }
+    #oth-{{ sid }} .oth-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; }
+    #oth-{{ sid }} .oth-popup-form { padding:10px; gap:4px; }
+    #oth-{{ sid }} .oth-popup-form input { font-size:16px; }
+    #oth-{{ sid }} .oth-result-card h3,#oth-{{ sid }} .oth-result-prices { font-size:14px; }
+  }
+  @media(prefers-reduced-motion:reduce) { #oth-{{ sid }} .oth-search-modal[open] { animation:none; } #oth-{{ sid }} .oth-result-image img { transition:none; } }
+</style>
+<header
+  id="oth-{{ sid }}"
+  data-home-sticky="{{ home_sticky }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="oth-shell">
+    <button type="button" class="oth-action oth-menu-button" data-oth-menu aria-label="Open menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6h18M3 12h18M3 18h18"/>
+      </svg>
+    </button>
+    <nav class="oth-nav" aria-label="Main navigation">
+      {%- for link in section.settings.main_menu.links -%}
+        {%- if link.links != blank -%}
+          <div class="oth-dropdown">
+            <details>
+              <summary>
+                {{ link.title | escape }}
+                <span aria-hidden="true">⌄</span>
+              </summary>
+              <div class="oth-submenu">
+                {%- for child in link.links -%}
+                  <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                {%- endfor -%}
+              </div>
+            </details>
+          </div>
+        {%- else -%}
+          <a
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+    <a class="oth-brand" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+      {% if section.settings.logo != blank %}
+        {%- assign logo_alt = section.settings.logo.alt | default: shop.name -%}
+        {{
+          section.settings.logo
+          | image_url: width: 600
+          | image_tag: loading: 'eager', widths: '100,150,200,300,400,600', alt: logo_alt
+        }}
+      {% else %}
+        <span class="oth-brand-text">
+          {%- if section.settings.wordmark_two_lines %}
+            {%- assign words = brand_name | split: ' ' -%}
+            {%- for word in words -%}
+              <span>{{ word | escape }}</span>
+            {%- endfor -%}
+          {% else -%}
+            {{- brand_name | escape -}}
+          {%- endif -%}
+        </span>
+      {% endif %}
+    </a>
+    <div class="oth-actions">
+      {% comment %} search {% endcomment %}
+      {% if section.settings.show_search -%}
+        <button type="button" class="oth-action" data-oth-search aria-label="Open product search" aria-haspopup="dialog" aria-controls="oth-search-{{ sid }}" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>
+          </svg>
+        </button>
+      {%- endif %}
+      {% comment %} Account {% endcomment %}
+      {% if section.settings.show_account -%}
+        <a class="oth-action oth-action--desktop" href="{{ routes.account_url }}" aria-label="Account">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.3-4.2 2.6-6.2 6.2-6.2s5.9 2 6.2 6.2"/>
+          </svg>
+        </a>
+      {%- endif %}
+      {% if section.settings.show_custom_icon -%}
+        <a
+          class="oth-action oth-action--desktop"
+          href="{{ section.settings.custom_icon_link | default: routes.root_url }}"
+          aria-label="{{ section.settings.custom_icon_label | escape }}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="7" width="14" height="14" rx="2"/><path d="M9 9V6a3 3 0 0 1 6 0"/>
+          </svg>
+        </a>
+      {%- endif %}
+      {% comment %} whislist {% endcomment %}
+      {% if section.settings.show_wishlist -%}
+        <a
+          class="oth-action oth-action--desktop"
+          href="{{ section.settings.wishlist_url | default: routes.root_url }}"
+          aria-label="Wishlist"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 8c0 4-8.5 10-8.5 10S3.5 12 3.5 8a4.2 4.2 0 0 1 8.5-.5A4.2 4.2 0 0 1 20.5 8Z"/>
+          </svg>
+        </a>
+      {%- endif %}
+      {% comment %} cart  {% endcomment %}
+      {% if section.settings.show_cart -%}
+        <a class="oth-action" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} items">
+          {% comment %} <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 8h16l-1.4 12H5.4L4 8ZM9 9V6a3 3 0 0 1 6 0v3"/>
+          </svg> {% endcomment %}
+          {% comment %} <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="64"
+            height="64"
+            viewBox="0 0 64 64"
+            fill="none"
+            aria-label="Perfume bottle icon"
+          >
+            <g  stroke-width="3.55" stroke-linecap="round" stroke-linejoin="round">
+                <!-- marble cube cap -->
+                <path d="M22 9h20v11l-4 5H26l-4-5V9Z"/>
+                <path d="M22 14h20" stroke-width="1.2" opacity=".55"/>
+                <!-- square glass body -->
+                <path d="M19 27h26a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V32a5 5 0 0 1 5-5Z"/>
+                {% comment %} <path d="M19 29v24" stroke-width="1.2" opacity=".5"/> {% endcomment %}
+                {% comment %} <path d="M45 29v24" stroke-width="1.2" opacity=".5"/> {% endcomment %}
+            </g>
+            {% comment %} <path d="M32 34v13"  stroke-width="1.3" stroke-linecap="round" opacity=".65"/> {% endcomment %}
+            {% comment %} <path d="M25 41h14"  stroke-width="1.3" stroke-linecap="round" opacity=".65"/> {% endcomment %}
+          </svg> {% endcomment %}
+
+        {% comment %} <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none" stroke="#FFF" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <title>Minimal outlined perfume bottle</title>
+          <!-- Plain angular cap -->
+          <path d="M172 63 L256 42 L340 63 L340 160 L256 184 L172 160 Z"/>
+          <path d="M172 63 L256 85 L340 63"/>
+          <path d="M256 85 V184"/>
+          <!-- Bottle top shoulder and rectangular body -->
+          <path d="M85 190 L172 166 M340 166 L427 190"/>
+          <path d="M85 190 L256 237 L427 190 L427 407 L256 465 L85 407 Z"/>
+          <path d="M256 237 V465"/>
+        </svg> {% endcomment %}
+        <svg xmlns="http://www.w3.org/2000/svg" width="1254" height="1254" viewBox="0 0 1254 1254" role="img" aria-label="White outlined isometric perfume bottle icon" style="stroke-width: 23.55px;">
+        <path fill="#FFFFFF" fill-rule="evenodd" d="M397 177 L392 182 L390 187 L390 467 L387 469 L379 471 L375 471 L336 481 L322 483 L243 502 L235 506 L228 512 L225 516 L221 526 L221 1026 L225 1036 L232 1043 L243 1048 L407 1093 L441 1104 L462 1109 L469 1112 L479 1114 L496 1120 L527 1128 L537 1132 L544 1133 L551 1136 L634 1160 L638 1160 L744 1126 L761 1122 L840 1097 L897 1081 L903 1078 L927 1072 L953 1063 L971 1059 L988 1053 L1008 1048 L1022 1042 L1030 1032 L1033 1019 L1033 1009 L1032 1008 L1032 988 L1033 987 L1032 981 L1033 974 L1033 632 L1032 631 L1033 628 L1033 606 L1032 605 L1033 555 L1032 554 L1032 547 L1033 546 L1033 535 L1032 534 L1032 525 L1026 512 L1021 507 L1010 501 L954 489 L945 486 L922 482 L900 476 L891 475 L873 470 L865 469 L863 467 L863 187 L859 179 L852 175 L837 172 L833 170 L811 166 L798 162 L780 159 L726 146 L532 146 L518 150 L509 151 L458 163 L435 167 L426 170 L417 171 L413 173 L404 174 Z M239 526 L323 546 L332 547 L358 554 L362 554 L422 569 L426 569 L455 577 L473 580 L477 582 L507 588 L528 594 L545 597 L553 600 L557 600 L590 609 L623 616 L628 619 L628 1141 L627 1142 L543 1118 L526 1112 L505 1107 L485 1100 L457 1093 L413 1079 L406 1078 L360 1064 L324 1055 L299 1047 L280 1043 L270 1039 L248 1034 L243 1032 L238 1027 L236 1021 L236 531 Z M1015 525 L1017 529 L1017 1022 L1015 1027 L1012 1030 L1002 1034 L951 1048 L911 1061 L904 1062 L878 1071 L854 1077 L804 1093 L797 1094 L784 1099 L738 1112 L719 1119 L686 1128 L680 1131 L647 1141 L646 1140 L646 618 L662 613 L705 603 L709 601 L713 601 L725 597 L788 582 L792 580 L813 576 L832 570 L844 568 L873 560 L877 560 L892 555 L908 552 L941 543 L945 543 L949 541 Z M258 514 L275 509 L279 509 L288 506 L305 503 L309 501 L323 499 L385 484 L390 485 L390 500 L392 505 L398 511 L402 513 L417 516 L480 534 L494 536 L755 536 L756 535 L766 536 L788 529 L800 527 L824 519 L853 512 L862 503 L863 485 L864 484 L877 486 L926 498 L949 502 L994 513 L993 515 L986 516 L938 529 L921 532 L894 540 L870 545 L866 547 L853 549 L834 555 L782 567 L771 571 L719 583 L715 585 L652 600 L640 604 L634 604 L626 601 L588 593 L556 584 L521 577 L492 569 L488 569 L462 562 L457 562 L445 558 L428 555 L407 549 L403 549 L399 547 L389 546 L369 540 L325 531 L270 517 L261 516 Z M496 216 L758 216 L759 217 L759 519 L754 521 L736 521 L735 520 L728 520 L727 521 L673 521 L672 520 L644 520 L643 521 L603 521 L602 520 L520 521 L515 520 L514 521 L506 521 L494 519 L494 218 Z M847 197 L848 198 L848 496 L845 499 L776 517 L774 505 L774 360 L775 359 L775 344 L774 343 L774 234 L775 233 L775 225 L774 220 L775 215 Z M406 197 L432 203 L440 206 L461 210 L465 212 L473 213 L479 216 L478 217 L479 221 L479 307 L478 308 L479 312 L479 387 L478 388 L479 392 L479 400 L478 401 L478 410 L479 411 L479 434 L478 435 L479 441 L479 452 L478 453 L479 456 L479 513 L477 517 L454 512 L444 508 L440 508 L429 504 L411 500 L405 497 L405 198 Z M423 186 L426 184 L477 174 L533 161 L726 161 L828 185 L827 187 L770 201 L703 201 L702 202 L691 202 L690 201 L618 201 L617 202 L606 202 L605 201 L563 201 L562 202 L554 202 L553 201 L526 201 L525 202 L483 201 L479 199 L453 194 Z"/>
+        </svg>
+          {% if section.settings.show_cart_count -%}
+            <span class="oth-count">{{ cart.item_count }}</span>
+          {%- endif -%}
+        </a>
+      {%- endif %}
+      {% if section.settings.show_localization and localization.available_languages.size > 1 %}
+        {% form 'localization', class: 'oth-locale' %}
+          <select name="locale_code" aria-label="Language" onchange="this.form.submit()">
+            {% for language in localization.available_languages %}
+              <option
+                value="{{ language.iso_code }}"
+                {% if language.iso_code == localization.language.iso_code %}
+                  selected
+                {% endif %}
+              >
+                {{ language.iso_code | upcase }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endform %}
+      {% endif %}
+    </div>
+  </div>
+  <dialog id="oth-search-{{ sid }}" class="oth-search-modal" aria-label="Search products" data-oth-search-modal>
+    <form class="oth-popup-form" action="{{ routes.search_url }}" method="get" role="search">
+      <button type="submit" aria-label="Search products" class="oth-search-submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+      <input type="search" name="q" autocomplete="off" placeholder="{{ section.settings.search_placeholder | escape }}" aria-label="Search products" data-oth-query required>
+      <input type="hidden" name="type" value="product">
+      <button type="button" class="oth-search-close" data-oth-search-close aria-label="Close search">×</button>
+    </form>
+    <div class="oth-search-content">
+      <h2 class="oth-results-heading">Products</h2>
+      <p class="oth-search-status" data-oth-status role="status" aria-live="polite"></p>
+      <div class="oth-result-grid" data-oth-results>
+        {% assign search_collection = section.settings.search_collection | default: collections.all %}
+        {% for item in search_collection.products limit: 4 %}
+          <a class="oth-result-card" href="{{ item.url }}">
+            <div class="oth-result-image">{% if item.featured_image %}{{ item.featured_image | image_url: width: 600 | image_tag: loading: 'lazy', alt: item.title }}{% else %}{{ 'product-1' | placeholder_svg_tag }}{% endif %}</div>
+            <h3>{{ item.title | escape }}</h3>
+            <div class="oth-result-prices">
+              {% if item.compare_at_price > item.price %}<s>{{ item.compare_at_price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | remove: ' ' }}</s>{% endif %}
+              <span>{{ item.price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | remove: ' ' }}</span>
+            </div>
+          </a>
+        {% else %}<p>Type a product name to start searching.</p>{% endfor %}
+      </div>
+      <a class="oth-all-results" data-oth-all hidden>View all results →</a>
+    </div>
+  </dialog>
+  <div class="oth-drawer-backdrop" data-oth-backdrop aria-hidden="true"></div>
+  <aside class="oth-mobile-drawer" data-oth-drawer aria-hidden="true" aria-label="Mobile navigation">
+    <div class="oth-drawer-top">
+      <strong>{{ brand_name | escape }}</strong
+      ><button type="button" class="oth-action" data-oth-close aria-label="Close menu">✕</button>
+    </div>
+    <nav aria-label="Mobile main navigation">
+      {% for link in section.settings.main_menu.links %}
+        {% if link.links != blank %}
+          <details>
+            <summary>
+              {{ link.title | escape }}
+              <span aria-hidden="true">⌄</span>
+            </summary>
+            <div class="oth-mobile-subnav">
+              {% for child in link.links -%}
+                <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                {%- for grandchild in child.links -%}
+                  <a href="{{ grandchild.url }}">— {{ grandchild.title | escape }}</a>
+                {%- endfor -%}
+              {%- endfor %}
+            </div>
+          </details>
+        {% else -%}
+          <a href="{{ link.url }}">{{ link.title | escape }}</a>
+        {%- endif %}
+      {% endfor %}
+      {% if section.settings.show_account -%}
+        <a href="{{ routes.account_url }}">My account</a>
+      {%- endif %}
+      {% if section.settings.show_wishlist -%}
+        <a href="{{ section.settings.wishlist_url | default: routes.root_url }}">Wishlist</a>
+      {%- endif %}
+    </nav>
+  </aside>
+</header>
+<script>
+(() => {
+  const sectionId = {{ section.id | json }};
+  const root = document.getElementById('oth-{{ sid }}');
+  if (!root || root.dataset.othInit) return;
+  root.dataset.othInit = 'true';
+  const lifecycle = new AbortController();
+  const on = (node,event,fn) => node?.addEventListener(event,fn,{signal:lifecycle.signal});
+  const menu = root.querySelector('[data-oth-menu]');
+  const drawer = root.querySelector('[data-oth-drawer]');
+  const backdrop = root.querySelector('[data-oth-backdrop]');
+  const close = root.querySelector('[data-oth-close]');
+  const search = root.querySelector('[data-oth-search]');
+  const modal = root.querySelector('[data-oth-search-modal]');
+  const input = root.querySelector('[data-oth-query]');
+  const results = root.querySelector('[data-oth-results]');
+  const status = root.querySelector('[data-oth-status]');
+  const all = root.querySelector('[data-oth-all]');
+  const initial = results.innerHTML;
+  let timer, pending, sequence=0, oldOverflow=null;
+  const setMenu = value => {
+    drawer?.setAttribute('aria-hidden',String(!value));
+    backdrop?.setAttribute('aria-hidden',String(!value));
+    menu?.setAttribute('aria-expanded',String(value));
+    (value ? close : menu)?.focus();
+  };
+  on(menu,'click',()=>setMenu(true));
+  on(close,'click',()=>setMenu(false));
+  on(backdrop,'click',()=>setMenu(false));
+  on(document,'keydown',event=>{if(event.key==='Escape' && drawer?.getAttribute('aria-hidden')==='false') setMenu(false);});
+  const unlock = () => {if(oldOverflow!==null){document.body.style.overflow=oldOverflow;oldOverflow=null;}search?.setAttribute('aria-expanded','false');};
+  on(search,'click',()=>{
+    if(drawer?.getAttribute('aria-hidden')==='false') setMenu(false);
+    if(modal.open)return;
+    oldOverflow=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    modal.showModal(); search.setAttribute('aria-expanded','true'); input.focus();
+  });
+  on(root.querySelector('[data-oth-search-close]'),'click',()=>modal.close());
+  on(modal,'click',event=>{if(event.target===modal){const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();}});
+  on(modal,'close',()=>{unlock();search?.focus();});
+  const currency = {{ localization.country.currency.iso_code | default: shop.currency | json }};
+  const money = value => new Intl.NumberFormat(currency==='INR'?'en-IN':document.documentElement.lang || 'en', {style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value)).replace(/[\s\u00a0\u202f]/g,'');
+  function card(product){
+    const a=document.createElement('a');a.className='oth-result-card';a.href=product.url;
+    const frame=document.createElement('div');frame.className='oth-result-image';
+    const src=product.featured_image?.url || product.image;
+    if(src){const img=document.createElement('img');img.src=src;img.alt=product.title;img.loading='lazy';frame.append(img);}
+    const title=document.createElement('h3');title.textContent=product.title;
+    const prices=document.createElement('div');prices.className='oth-result-prices';
+    const compare=Number(product.compare_at_price_min);
+    if(compare>Number(product.price)){const old=document.createElement('s');old.textContent=money(compare);prices.append(old);}
+    const amount=document.createElement('span');amount.textContent=money(product.price);prices.append(amount);
+    a.append(frame,title,prices);return a;
+  }
+  on(input,'input',()=>{
+    clearTimeout(timer);pending?.abort();const request=++sequence;const q=input.value.trim();
+    results.setAttribute('aria-busy','false');all.hidden=true;
+    if(!q){results.innerHTML=initial;status.textContent='';return;}
+    results.replaceChildren();status.textContent='Searching…';results.setAttribute('aria-busy','true');
+    all.href={{ routes.search_url | json }}+'?type=product&q='+encodeURIComponent(q);
+    timer=setTimeout(async()=>{
+      pending=new AbortController();
+      try{
+        const params=new URLSearchParams({q,'resources[type]':'product','resources[limit]':'4','resources[options][unavailable_products]':'last'});
+        const response=await fetch((window.Shopify?.routes?.root || '/')+'search/suggest.json?'+params,{signal:pending.signal});
+        if(!response.ok)throw new Error('search');
+        const data=await response.json();if(request!==sequence)return;
+        const products=data.resources?.results?.products || [];
+        results.replaceChildren(...products.map(card));status.textContent=products.length?'':'No products found. Try another search.';all.hidden=false;
+      }catch(error){if(error.name!=='AbortError' && request===sequence){status.textContent='Live search is unavailable. Press Enter or view all results.';all.hidden=false;}}
+      finally{if(request===sequence)results.setAttribute('aria-busy','false');}
+    },240);
+  });
+  // Fixed positioning with a spacer avoids short header-group wrappers limiting sticky travel.
+  const spacer=document.createElement('div');spacer.setAttribute('aria-hidden','true');root.before(spacer);
+  function sticky(){
+    const enabled=root.dataset.homeSticky==='true';
+    const fixed=enabled && spacer.getBoundingClientRect().top<0;
+    spacer.style.height=fixed?root.getBoundingClientRect().height+'px':'0px';
+    root.classList.toggle('oth-fixed',fixed);
+  }
+  on(window,'scroll',sticky);on(window,'resize',sticky);
+  const resize=new ResizeObserver(sticky);resize.observe(root);sticky();
+  on(document,'shopify:section:unload',event=>{
+    if(event.detail.sectionId!==sectionId)return;
+    clearTimeout(timer);pending?.abort();sequence++;unlock();resize.disconnect();spacer.remove();lifecycle.abort();
+  });
+})();
+</script>
+{% schema %}{
+  "name": "OUD style dynamic header",
+  "tag": "section",
+  "class": "oud-header-section",
+  "settings": [
+    {"type":"collection","id":"search_collection","label":"Search popup featured collection","info":"Shows four products before typing. Leave blank to use all products."},
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    {
+      "type": "header",
+      "content": "Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image (recommended white transparent PNG/SVG)"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Fallback wordmark",
+      "default": "OUD THEORY"
+    },
+    {
+      "type": "checkbox",
+      "id": "wordmark_two_lines",
+      "label": "Stack fallback wordmark words",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Desktop logo maximum width",
+      "min": 40,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 95
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Desktop logo maximum height",
+      "min": 20,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "label": "Mobile logo maximum width",
+      "min": 40,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "wordmark_size",
+      "label": "Fallback desktop wordmark size",
+      "min": 12,
+      "max": 45,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_wordmark_size",
+      "label": "Fallback mobile wordmark size",
+      "min": 12,
+      "max": 35,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "main_menu",
+      "label": "Main menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "label": "Menu text size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "menu_gap",
+      "label": "Menu item gap",
+      "min": 8,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Appearance and sizing"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#459D6B"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text and icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max content width",
+      "min": 1000,
+      "max": 1800,
+      "step": 20,
+      "unit": "px",
+      "default": 1400
+    },
+    {
+      "type": "range",
+      "id": "side_space",
+      "label": "Desktop side padding",
+      "min": 12,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop header height",
+      "min": 50,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile header height",
+      "min": 48,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 62
+    },
+    {
+      "type": "range",
+      "id": "mobile_breakpoint",
+      "label": "Mobile breakpoint",
+      "min": 600,
+      "max": 1100,
+      "step": 10,
+      "unit": "px",
+      "default": 900
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky header on homepage only",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "label": "Layer order",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Right-side actions"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_custom_icon",
+      "label": "Show additional shopping bag icon",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "custom_icon_link",
+      "label": "Additional icon URL"
+    },
+    {
+      "type": "text",
+      "id": "custom_icon_label",
+      "label": "Additional icon accessible label",
+      "default": "Shop"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show customer account",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist link",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "wishlist_url",
+      "label": "Wishlist page URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search products..."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_localization",
+      "label": "Show language selector if available",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "action_gap",
+      "label": "Spacing between action icons",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD style dynamic header"
+    }
+  ]
+}{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

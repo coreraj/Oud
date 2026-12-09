@@ -1,0 +1,2060 @@
+{% liquid
+  assign uid = 'oud-trial-' | append: section.id
+  assign product_obj = section.settings.product
+
+  if product_obj == blank and product != blank
+    assign product_obj = product
+  endif
+
+  assign auto_mode = false
+  if product_obj != blank
+    assign auto_mode = true
+  endif
+
+  assign current_variant = blank
+  assign current_price = section.settings.manual_price | times: 100
+  assign hero_image = blank
+
+  if auto_mode
+    assign current_variant = product_obj.selected_or_first_available_variant
+    assign current_price = current_variant.price
+    assign hero_image = product_obj.featured_image
+  endif
+
+  assign gallery_blocks = section.blocks | where: 'type', 'gallery'
+  assign has_custom_gallery = false
+
+  for block in gallery_blocks
+    if block.settings.image != blank
+      assign hero_image = block.settings.image
+      assign has_custom_gallery = true
+      break
+    endif
+  endfor
+
+  assign display_title = section.settings.manual_title
+  if auto_mode
+    assign display_title = product_obj.title
+  endif
+
+  assign initial_variant_id = section.settings.manual_variant_id
+  if auto_mode
+    assign initial_variant_id = current_variant.id
+  endif
+
+  assign formatted_price = current_price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | remove: '&#160;' | remove: ' ' | remove: ' '
+%}
+
+<section
+  id="{{ uid }}"
+  class="oud-tp"
+  data-oud-trial
+  style="
+    --tp-bg:{{ section.settings.background_color }};
+    --tp-accent:{{ section.settings.accent_color }};
+    --tp-text:{{ section.settings.text_color }};
+    --tp-muted:{{ section.settings.muted_color }};
+    --tp-border:{{ section.settings.border_color }};
+    --tp-texture-opacity:{{ section.settings.texture_opacity | divided_by: 100.0 }};
+    --tp-gap:{{ section.settings.column_gap }}px;
+    --tp-top:{{ section.settings.padding_top }}px;
+    --tp-bottom:{{ section.settings.padding_bottom }}px;
+    --tp-radius:{{ section.settings.image_radius }}px;
+    --tp-max:{{ section.settings.max_width }}px;
+    --tp-image-fit:{{ section.settings.image_fit }};
+    --tp-title-size:{{ section.settings.title_size }}px;
+    --tp-button-bg:{{ section.settings.button_bg }};
+    --tp-button-text:{{ section.settings.button_text_color }};
+    --tp-banner-bg:{{ section.settings.banner_bg }};
+    --tp-offer-bg:{{ section.settings.offer_bg }};
+    --tp-faq-answer-bg:{{ section.settings.faq_answer_bg }};
+    --tp-thumb-gap:{{ section.settings.thumb_gap }}px;
+    --tp-sticky-top:{{ section.settings.sticky_offset }}px;
+    --tp-tag-blur:{{ section.settings.tag_blur }}px;
+    --tp-tag-glass:{{ section.settings.tag_glass_opacity | divided_by: 100.0 }};
+    --tp-tag-tint:{{ section.settings.tag_glass_color.rgb }};
+    --tp-tag-height:{{ section.settings.tag_height }}px;
+  "
+>
+  <div
+    class="oud-tp__texture"
+    aria-hidden="true"
+    {% if section.settings.texture_image != blank %}
+      style="background-image:url('{{ section.settings.texture_image | image_url: width: 2000 }}')"
+    {% endif %}
+  ></div>
+
+  <div class="oud-tp__shell">
+    <div class="oud-tp__gallery{% if section.settings.sticky_gallery %} oud-tp__gallery--sticky{% endif %}">
+      <div class="oud-tp__main-image{% if section.settings.image_display == 'original' %} oud-tp__main-image--original{% endif %}">
+        {% if hero_image != blank %}
+          <img
+            class="oud-tp__photo"
+            data-main-image
+            src="{{ hero_image | image_url: width: 1400 }}"
+            srcset="{{ hero_image | image_url: width: 550 }} 550w, {{ hero_image | image_url: width: 900 }} 900w, {{ hero_image | image_url: width: 1400 }} 1400w"
+            sizes="(min-width: 900px) 44vw, 100vw"
+            alt="{{ hero_image.alt | default: display_title | escape }}"
+            width="{{ hero_image.width }}"
+            height="{{ hero_image.height }}"
+            loading="eager"
+          >
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'oud-tp__placeholder' }}
+        {% endif %}
+      </div>
+
+      <div class="oud-tp__thumbs" aria-label="Product gallery thumbnails">
+        {% if has_custom_gallery %}
+          {% assign thumb_index = 0 %}
+
+          {% for block in gallery_blocks %}
+            {% if block.settings.image != blank %}
+              {% assign thumb_index = thumb_index | plus: 1 %}
+
+              <button
+                type="button"
+                class="oud-tp__thumb{% if thumb_index == 1 %} is-active{% endif %}"
+                data-src="{{ block.settings.image | image_url: width: 1400 }}"
+                data-ratio="{{ block.settings.image.aspect_ratio }}"
+                data-alt="{{ block.settings.image.alt | default: display_title | escape }}"
+                aria-label="View image {{ thumb_index }}"
+                aria-pressed="{% if thumb_index == 1 %}true{% else %}false{% endif %}"
+                data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}
+              >
+                <img
+                  src="{{ block.settings.image | image_url: width: 180 }}"
+                  width="90"
+                  height="90"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                >
+              </button>
+            {% endif %}
+          {% endfor %}
+
+        {% elsif auto_mode %}
+          {% for image in product_obj.images limit: 12 %}
+            <button
+              type="button"
+              class="oud-tp__thumb{% if forloop.first %} is-active{% endif %}"
+              data-src="{{ image | image_url: width: 1400 }}"
+              data-ratio="{{ image.aspect_ratio }}"
+              data-alt="{{ image.alt | default: display_title | escape }}"
+              aria-label="View image {{ forloop.index }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
+              <img
+                src="{{ image | image_url: width: 180 }}"
+                width="90"
+                height="90"
+                alt="{{ image.alt | escape }}"
+                loading="lazy"
+              >
+            </button>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="oud-tp__info">
+      <div class="oud-tp__heading-area">
+        <div class="oud-tp__heading-main">
+          {% for block in section.blocks %}
+            {% case block.type %}
+              {% when 'eyebrow' %}
+                <div class="oud-tp__eyebrow" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                  {{ block.settings.text | escape }}
+                </div>
+
+              {% when 'title' %}
+                <h2 class="oud-tp__title" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                  {{ display_title | escape }}
+                </h2>
+
+              {% when 'subtitle' %}
+                <p class="oud-tp__subtitle" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                  {{ block.settings.text | escape }}
+                </p>
+            {% endcase %}
+          {% endfor %}
+        </div>
+
+        {% for block in section.blocks %}
+          {% if block.type == 'rating' %}
+            <div class="oud-tp__reviews" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+              <span class="oud-tp__review-star" aria-hidden="true">★</span>
+              <span class="oud-tp__review-copy">
+                <strong>{{ block.settings.rating_value | default: '4.7' | escape }}</strong>
+                ({{ block.settings.review_text | escape }})
+              </span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% assign tags = section.blocks | where: 'type', 'tag_link' %}
+
+      {% if tags.size > 0 %}
+        <div class="oud-tp__tags" aria-label="Product highlights">
+          {% for block in tags %}
+            {% if block.settings.label != blank %}
+              {% if block.settings.link != blank %}
+                <a
+                  href="{{ block.settings.link }}"
+                  class="oud-tp__tag"
+                  data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}
+                >
+                  {{- block.settings.label | escape -}}
+                </a>
+              {% else %}
+                <span
+                  class="oud-tp__tag"
+                  {% if block.settings.image != blank %}
+                    style="--tag-bg:url('{{ block.settings.image | image_url: width: 600 }}')"
+                  {% endif %}
+                  data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}
+                >
+                  <span class="oud-tp__tag-label">
+                    {{ block.settings.label | escape }}
+                  </span>
+                </span>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'description' %}
+            <div class="oud-tp__description rte" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+              {% if auto_mode %}
+                {{ product_obj.description | strip_html | truncatewords: section.settings.description_words }}
+              {% else %}
+                {{ section.settings.manual_description }}
+              {% endif %}
+            </div>
+
+          {% when 'content_text' %}
+            <div class="oud-tp__description oud-tp__content-text rte" data-oud-block-id="{{ block.id }}" style="margin-top:{{ block.settings.space_top }}px;margin-bottom:{{ block.settings.space_bottom }}px;text-align:{{ block.settings.alignment }}" {{ block.shopify_attributes }}>
+              {{ block.settings.content }}
+            </div>
+
+          {% when 'variant_picker' %}
+            {% if auto_mode and product_obj.has_only_default_variant == false %}
+              <div class="oud-tp__variants" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                <span class="oud-tp__small-label">
+                  {{ block.settings.label | escape }}
+                </span>
+
+                <div class="oud-tp__size-list" role="group" aria-label="Choose product variant">
+                  {% for variant in product_obj.variants limit: 60 %}
+                    <button
+                      type="button"
+                      class="oud-tp__size{% if variant.id == current_variant.id %} is-active{% endif %}"
+                      data-variant="{{ variant.id }}"
+                      data-price="{{ variant.price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | remove: '&#160;' | remove: ' ' | remove: ' ' | escape }}"
+                      data-available="{{ variant.available }}"
+                      aria-pressed="{% if variant.id == current_variant.id %}true{% else %}false{% endif %}"
+                      {% unless variant.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                      {{ variant.title | escape }}
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
+
+            {% elsif auto_mode == false %}
+              {% assign options = section.blocks | where: 'type', 'manual_option' %}
+
+              {% if options.size > 0 %}
+                <div class="oud-tp__variants" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+                  <span class="oud-tp__small-label">
+                    {{ block.settings.label | escape }}
+                  </span>
+
+                  <div class="oud-tp__size-list" role="group" aria-label="Choose product option">
+                    {% for opt in options %}
+                      <button
+                        type="button"
+                        class="oud-tp__size{% if forloop.first %} is-active{% endif %}"
+                        data-variant="{{ opt.settings.variant_id | escape }}"
+                        data-price="{{ opt.settings.price | times: 100 | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | remove: '&#160;' | remove: ' ' | remove: ' ' | escape }}"
+                        data-available="true"
+                        aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                        {{ opt.shopify_attributes }}
+                      >
+                        {{ opt.settings.label | escape }}
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+            {% endif %}
+        {% endcase %}
+      {% endfor %}
+
+      {% assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first %}
+
+      <form
+        class="oud-tp__form"
+        data-product-form
+        {% if buy_block != blank %}
+          data-oud-block-id="{{ buy_block.id }}" {{ buy_block.shopify_attributes }}
+        {% endif %}
+      >
+        <input
+          type="hidden"
+          data-variant-input
+          name="id"
+          value="{{ initial_variant_id | escape }}"
+        >
+
+        {% assign price_block = section.blocks | where: 'type', 'price' | first %}
+        <div class="oud-tp__price-row" {% if price_block %}data-oud-block-id="{{ price_block.id }}" {{ price_block.shopify_attributes }}{% endif %}>
+          <div class="oud-tp__price" data-price>{{ formatted_price }}</div>
+
+          <div class="oud-tp__quantity" aria-label="Quantity selector">
+            <button type="button" data-quantity-minus aria-label="Decrease quantity">−</button>
+
+            <input
+              type="number"
+              data-quantity
+              aria-label="Quantity"
+              name="quantity"
+              value="1"
+              min="1"
+              inputmode="numeric"
+            >
+
+            <button type="button" data-quantity-plus aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        {% for block in section.blocks %}
+          {% if block.type == 'product_banner' %}
+            <div class="oud-tp__banner" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+              {% if block.settings.image != blank %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1100 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                >
+              {% endif %}
+
+              {% if block.settings.text != blank %}
+                <div class="oud-tp__banner-copy">{{ block.settings.text }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        {% if buy_block != blank %}
+          <button
+            class="oud-tp__cart"
+            type="submit"
+            data-add
+            data-default-label="{{ buy_block.settings.button_text | escape }}"
+            {% if auto_mode and current_variant.available == false %}
+              disabled
+            {% endif %}
+          >
+            <span data-cart-label>
+              {%- if auto_mode and current_variant.available == false -%}
+                Sold out
+              {%- else -%}
+                {{- buy_block.settings.button_text | escape -}}
+              {%- endif -%}
+            </span>
+            <span data-cart-price> | {{ formatted_price }}</span>
+          </button>
+        {% endif %}
+
+        <div class="oud-tp__notice" data-notice role="status" aria-live="polite"></div>
+      </form>
+
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'offer_banner' %}
+            <div class="oud-tp__offer" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+              {% if block.settings.image != blank %}
+                <img
+                  src="{{ block.settings.image | image_url: width: 1100 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                >
+              {% endif %}
+
+              {% if block.settings.text != blank %}
+                <div class="oud-tp__offer-copy">{{ block.settings.text }}</div>
+              {% endif %}
+            </div>
+
+          {% when 'faq' %}
+            {% if block.settings.question != blank %}
+              <details
+                class="oud-tp__faq"
+                data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}
+                {% if block.settings.open_default %}
+                  open
+                {% endif %}
+              >
+                <summary>
+                  {{ block.settings.question | escape }}
+
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </summary>
+
+                <div class="oud-tp__faq-panel">
+                  <div class="oud-tp__faq-panel-inner">
+                    <div class="oud-tp__faq-answer rte">
+                      {{ block.settings.answer }}
+                    </div>
+                  </div>
+                </div>
+              </details>
+            {% endif %}
+
+          {% when 'custom_text' %}
+            <div class="oud-tp__extra rte" data-oud-block-id="{{ block.id }}" {{ block.shopify_attributes }}>
+              {{ block.settings.content }}
+            </div>
+        {% endcase %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #{{ uid }} {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    background: var(--tp-bg);
+    color: var(--tp-text);
+    padding: var(--tp-top) 0 var(--tp-bottom);
+    font-family: "Degular Mono";
+  }
+
+  #{{ uid }} *,
+  #{{ uid }} *::before,
+  #{{ uid }} *::after {
+    box-sizing: border-box;
+  }
+
+  #{{ uid }} .oud-tp__texture {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    opacity: var(--tp-texture-opacity);
+    pointer-events: none;
+    clip-path: inset(0);
+  }
+
+  #{{ uid }} .oud-tp__shell {
+    width: min(var(--tp-max), calc(100% - 50px));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: var(--tp-gap);
+    column-gap: clamp(22px, 3.3vw, var(--tp-gap));
+    align-items: start;
+  }
+
+  #{{ uid }} .oud-tp__gallery,
+  #{{ uid }} .oud-tp__info {
+    min-width: 0;
+  }
+
+  #{{ uid }} .oud-tp__gallery--sticky {
+    position: sticky;
+    top: var(--tp-sticky-top);
+    align-self: start;
+  }
+
+  #{{ uid }} .oud-tp__main-image {
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - var(--tp-sticky-top) - 90px);
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--tp-radius);
+    background: #e3e1dc;
+  }
+
+  #{{ uid }} .oud-tp__main-image--original {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  #{{ uid }} .oud-tp__photo,
+  #{{ uid }} .oud-tp__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--tp-image-fit);
+    transition: opacity .22s ease;
+  }
+
+  #{{ uid }} .oud-tp__main-image--original .oud-tp__photo {
+    height: auto;
+    object-fit: contain;
+  }
+
+  #{{ uid }} .oud-tp__photo.is-changing {
+    opacity: .3;
+  }
+
+  #{{ uid }} .oud-tp__thumbs {
+    display: flex;
+    gap: var(--tp-thumb-gap);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    margin-top: 10px;
+    padding: 0 0 5px;
+  }
+
+  #{{ uid }} .oud-tp__thumb {
+    flex: 0 0 calc((100% - 6 * var(--tp-thumb-gap)) / 7);
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    background: #e3e1dc;
+    overflow: hidden;
+    cursor: pointer;
+    padding: 0;
+    opacity: .72;
+    scroll-snap-align: start;
+    transition: opacity .2s, border-color .2s;
+  }
+
+  #{{ uid }} .oud-tp__thumb.is-active {
+    border-color: var(--tp-accent);
+    opacity: 1;
+  }
+
+  #{{ uid }} .oud-tp__thumb:hover {
+    opacity: 1;
+  }
+
+  #{{ uid }} .oud-tp__thumb img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  #{{ uid }} .oud-tp__heading-area {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) max-content !important;
+    align-items: start !important;
+    column-gap: clamp(10px, 1.5vw, 22px) !important;
+    row-gap: 0 !important;
+  }
+
+  #{{ uid }} .oud-tp__heading-main {
+    min-width: 0;
+  }
+
+  #{{ uid }} .oud-tp__eyebrow {
+    font-size: 12px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: var(--tp-muted);
+  }
+
+  #{{ uid }} .oud-tp__title {
+    margin: 0;
+    font-size: clamp(27px, 3vw, var(--tp-title-size));
+    line-height: 1.14;
+    letter-spacing: -.035em;
+    font-weight: 700;
+    color: var(--tp-text);
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
+    word-spacing: 9px;
+  }
+
+  #{{ uid }} .oud-tp__subtitle {
+    margin: 5px 0 0;
+    font-size: clamp(15px, 1.45vw, 18px);
+    line-height: 1.42;
+    letter-spacing: -.012em;
+    color: var(--tp-text);
+  }
+
+  .oud-tp__description.rte p {
+      text-transform: uppercase;
+      font-size: 13px;
+  }
+
+  #{{ uid }} .oud-tp__reviews {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 5px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    white-space: nowrap;
+    text-align: right !important;
+    padding: 6px 0 0 !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+    font-size: clamp(10px, .88vw, 13px) !important;
+    color: var(--tp-muted);
+  }
+
+  #{{ uid }} .oud-tp__review-star {
+    font-size: 19px;
+    line-height: 1;
+    color: var(--tp-accent);
+  }
+
+  #{{ uid }} .oud-tp__review-copy strong {
+    font-weight: 700;
+    color: var(--tp-text);
+  }
+
+  #{{ uid }} .oud-tp__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: clamp(12px, 1.5vw, 19px) 0 clamp(15px, 1.8vw, 22px);
+  }
+
+  #{{ uid }} .oud-tp__tag {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    min-height: var(--tp-tag-height);
+    padding: 5px 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tp-accent);
+    background-image: var(--tag-bg, linear-gradient(var(--tp-accent), var(--tp-accent)));
+    background-position: center;
+    background-size: cover;
+    color: #fff;
+    font-size: clamp(11px, .9vw, 13px);
+    font-weight: 500;
+    line-height: 1.35;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+    text-align: center;
+    text-decoration: none;
+    transition: opacity .2s;
+  }
+
+  #{{ uid }} .oud-tp__tag::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #214a31b3 !important;
+    -webkit-backdrop-filter: blur(var(--tp-tag-blur));
+    backdrop-filter: blur(var(--tp-tag-blur));
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  #{{ uid }} .oud-tp__tag-label {
+    position: relative;
+    z-index: 1;
+  }
+
+  #{{ uid }} a.oud-tp__tag:hover {
+    opacity: .8;
+  }
+
+  #{{ uid }} .oud-tp__description {
+    font-size: clamp(13px, 1.1vw, 15px);
+    line-height: 1.65;
+    color: var(--tp-muted);
+    margin: 0 0 12px;
+  }
+
+  #{{ uid }} .oud-tp__description p {
+    margin: 0 0 3px;
+  }
+
+  #{{ uid }} .oud-tp__variants {
+    margin: 12px 0;
+  }
+
+  #{{ uid }} .oud-tp__small-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: .09em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  #{{ uid }} .oud-tp__size-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #{{ uid }} .oud-tp__size {
+    background: transparent;
+    border: 1px solid var(--tp-border);
+    border-radius: 3px;
+    padding: 8px 13px;
+    font-size: 12px;
+    color: var(--tp-text);
+    cursor: pointer;
+  }
+
+  #{{ uid }} .oud-tp__size.is-active {
+    background: var(--tp-accent);
+    color: #fff;
+    border-color: var(--tp-accent);
+  }
+
+  #{{ uid }} .oud-tp__size:disabled {
+    opacity: .35;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  #{{ uid }} .oud-tp__price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0 12px;
+  }
+
+  #{{ uid }} .oud-tp__price {
+    font-size: clamp(28px, 2.8vw, 40px);
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--tp-accent);
+    word-spacing: normal;
+  }
+
+  #{{ uid }} .oud-tp__quantity {
+    display: flex;
+    align-items: center;
+    height: 35px;
+    border: 1px solid var(--tp-accent);
+    border-radius: 4px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  #{{ uid }} .oud-tp__quantity button {
+    width: 27px;
+    height: 100%;
+    border: 0;
+    background: var(--tp-accent);
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #{{ uid }} .oud-tp__quantity input {
+    width: 40px;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--tp-accent) 13%, white);
+    text-align: center;
+    color: var(--tp-text);
+    font-size: 13px;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  #{{ uid }} .oud-tp__quantity input::-webkit-inner-spin-button,
+  #{{ uid }} .oud-tp__quantity input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  #{{ uid }} .oud-tp__banner,
+  #{{ uid }} .oud-tp__offer {
+    position: relative;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    overflow: hidden;
+    padding: 16px;
+    background: var(--tp-banner-bg);
+    min-height: 78px;
+    margin: 0 0 12px;
+  }
+
+  #{{ uid }} .oud-tp__offer {
+    background: var(--tp-offer-bg);
+    min-height: 84px;
+    margin: 10px 0 12px;
+  }
+
+  #{{ uid }} .oud-tp__banner img,
+  #{{ uid }} .oud-tp__offer img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #{{ uid }} .oud-tp__banner-copy,
+  #{{ uid }} .oud-tp__offer-copy {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--tp-text);
+  }
+
+  #{{ uid }} .oud-tp__banner-copy p,
+  #{{ uid }} .oud-tp__offer-copy p {
+    margin: 0;
+  }
+
+  #{{ uid }} .oud-tp__cart {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    align-items: center;
+    min-height: 44px;
+    padding: 9px 14px;
+    {% comment %} border: 1px solid var(--tp-accent); {% endcomment %}
+    border-radius: 5px;
+    background: var(--tp-button-bg);
+    color: var(--tp-button-text);
+    font-size: clamp(13px, 1.15vw, 16px);
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: filter .2s;
+  }
+
+  #{{ uid }} .oud-tp__cart:hover {
+    filter: brightness(.96);
+    background: #fbe65e;
+    color: #000;
+  }
+
+  #{{ uid }} .oud-tp__cart:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  #{{ uid }} .oud-tp__notice {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  #{{ uid }} .oud-tp__notice:empty {
+    display: none;
+  }
+
+  #{{ uid }} .oud-tp__notice:not(:empty) {
+    padding: 6px 0;
+  }
+
+  #{{ uid }} .oud-tp__faq {
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--tp-border) !important;
+    overflow: visible;
+    color: var(--tp-text);
+  }
+
+  #{{ uid }} .oud-tp__faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: transparent !important;
+    padding: 15px 3px !important;
+    cursor: pointer;
+    list-style: none;
+    font-size: clamp(12px, 1vw, 14px);
+    line-height: 1.5;
+    transition: color .22s ease;
+  }
+
+  #{{ uid }} .oud-tp__faq summary:hover {
+    color: var(--tp-accent);
+  }
+
+  #{{ uid }} .oud-tp__faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #{{ uid }} .oud-tp__faq summary svg {
+    flex: 0 0 16px;
+    transition: transform .34s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  #{{ uid }} .oud-tp__faq[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  #{{ uid }} .oud-tp__faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .34s cubic-bezier(.2, .7, .2, 1), opacity .3s ease;
+    opacity: 0;
+  }
+
+  #{{ uid }} .oud-tp__faq[open] .oud-tp__faq-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  #{{ uid }} .oud-tp__faq-panel-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #{{ uid }} .oud-tp__faq-answer {
+    background: var(--tp-faq-answer-bg, #e8eee7) !important;
+    padding: 16px 18px !important;
+    border-radius: 3px;
+    margin: 0 0 12px !important;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--tp-muted);
+    border: 1px solid;
+  }
+
+  #{{ uid }} .oud-tp__faq-answer p {
+    margin: 0 0 8px;
+  }
+
+  #{{ uid }} .oud-tp__faq-answer p:last-child {
+    margin-bottom: 0;
+  }
+
+  #{{ uid }} .oud-tp__faq[open].is-closing .oud-tp__faq-panel {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  #{{ uid }} .oud-tp__faq[open].is-closing summary svg {
+    transform: rotate(0deg);
+  }
+
+  #{{ uid }} .oud-tp__extra {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+  }
+
+  #{{ uid }} button:focus-visible,
+  #{{ uid }} a:focus-visible,
+  #{{ uid }} summary:focus-visible {
+    outline: 2px solid var(--tp-accent);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 768px) and (max-width: 1300px) {
+    #{{ uid }} .oud-tp__shell {
+      width: calc(100% - 50px);
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      column-gap: clamp(20px, 2.8vw, 36px);
+    }
+
+    #{{ uid }} .oud-tp__reviews {
+      max-width: none !important;
+      padding-top: 5px !important;
+    }
+
+    #{{ uid }} .oud-tp__title {
+      font-size: clamp(24px, 2.65vw, 36px);
+    }
+
+    #{{ uid }} .oud-tp__subtitle {
+      font-size: 14px;
+      word-spacing: -4px;
+    }
+
+    #{{ uid }} .oud-tp__thumb {
+      flex-basis: calc((100% - 4 * var(--tp-thumb-gap)) / 5);
+    }
+  }
+
+  @media (max-width: 767px) {
+    #{{ uid }} {
+      padding-top: min(var(--tp-top), 30px);
+      padding-bottom: min(var(--tp-bottom), 40px);
+    }
+
+    #{{ uid }} .oud-tp__shell {
+      width: calc(100% - 32px);
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(18px, 4.4vw, 28px);
+    }
+
+    #{{ uid }} .oud-tp__gallery--sticky {
+      position: static;
+    }
+
+    #{{ uid }} .oud-tp__main-image {
+      max-height: none;
+    }
+
+    #{{ uid }} .oud-tp__main-image--original .oud-tp__photo {
+      max-height: none;
+    }
+
+    #{{ uid }} .oud-tp__title {
+      font-size: clamp(28px, 7.2vw, 39px);
+    }
+
+    #{{ uid }} .oud-tp__subtitle {
+      font-size: clamp(15px, 4vw, 18px);
+    }
+
+    #{{ uid }} .oud-tp__reviews {
+      max-width: none !important;
+      padding-top: 5px !important;
+    }
+
+    #{{ uid }} .oud-tp__tags {
+      gap: 7px;
+      margin: 14px 0 18px;
+    }
+
+    #{{ uid }} .oud-tp__tag {
+      font-size: 12px;
+      min-height: 32px;
+    }
+
+    #{{ uid }} .oud-tp__description {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #{{ uid }} .oud-tp__price-row {
+      margin: 14px 0;
+      gap: 10px;
+    }
+
+    #{{ uid }} .oud-tp__price {
+      font-size: 34px;
+    }
+
+    #{{ uid }} .oud-tp__thumb {
+      flex-basis: calc((100% - 4 * var(--tp-thumb-gap)) / 5);
+    }
+
+    #{{ uid }} .oud-tp__banner,
+    #{{ uid }} .oud-tp__offer {
+      min-height: 78px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    #{{ uid }} .oud-tp__heading-area {
+      gap: 8px !important;
+    }
+
+    #{{ uid }} .oud-tp__reviews {
+      font-size: 10px !important;
+    }
+
+    #{{ uid }} .oud-tp__review-star {
+      font-size: 16px;
+    }
+
+    #{{ uid }} .oud-tp__title {
+      font-size: clamp(24px, 6.3vw, 30px);
+    }
+  }
+
+  @media (max-width: 380px) {
+    #{{ uid }} .oud-tp__shell {
+      width: calc(100% - 28px);
+    }
+
+    #{{ uid }} .oud-tp__thumb {
+      flex-basis: calc((100% - 3 * var(--tp-thumb-gap)) / 4);
+    }
+
+    #{{ uid }} .oud-tp__tag {
+      padding: 7px 9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ uid }} *,
+    #{{ uid }} *::before,
+    #{{ uid }} *::after {
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const id = {{ uid | json }};
+
+    function init() {
+      const root = document.getElementById(id);
+
+      if (!root || root.dataset.ready === 'true') return;
+      root.dataset.ready = 'true';
+
+      const contentOrder = [
+        {% for block in section.blocks %}
+          { id: {{ block.id | json }}, type: {{ block.type | json }} }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ];
+      const isMovableText = item => item.type === 'description' || item.type === 'content_text';
+      const findContentBlock = item => root.querySelector('[data-oud-block-id="' + item.id + '"]');
+      for (let index = contentOrder.length - 1; index >= 0; index--) {
+        const item = contentOrder[index];
+        if (!isMovableText(item)) continue;
+        const node = findContentBlock(item);
+        if (!node) continue;
+        let target = null;
+        let targetType = '';
+        for (let next = index + 1; next < contentOrder.length; next++) {
+          const candidate = contentOrder[next];
+          if (candidate.type === 'gallery' || candidate.type === 'manual_option') continue;
+          target = findContentBlock(candidate);
+          if (target) { targetType = candidate.type; break; }
+        }
+        if (!target) {
+          root.querySelector('.oud-tp__info').append(node);
+        } else if (targetType === 'rating') {
+          root.querySelector('.oud-tp__heading-main').append(node);
+        } else {
+          if (targetType === 'tag_link') target = target.closest('.oud-tp__tags');
+          target.before(node);
+        }
+      }
+
+
+      const faqs = Array.from(root.querySelectorAll('.oud-tp__faq'));
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      faqs.forEach((faq, index) => {
+        if (faq.open && faqs.slice(0, index).some(item => item.open)) {
+          faq.open = false;
+        }
+      });
+
+      faqs.forEach(faq => {
+        const summary = faq.querySelector('summary');
+
+        summary?.addEventListener('click', event => {
+          event.preventDefault();
+
+          const shouldOpen = !faq.open || faq.classList.contains('is-closing');
+
+          const closeItem = item => {
+            clearTimeout(item._oudCloseTimer);
+
+            if (!item.open) return;
+
+            if (reduceMotion) {
+              item.open = false;
+              item.classList.remove('is-closing');
+              return;
+            }
+
+            item.classList.add('is-closing');
+
+            item._oudCloseTimer = setTimeout(() => {
+              item.open = false;
+              item.classList.remove('is-closing');
+            }, 350);
+          };
+
+          faqs.forEach(other => {
+            if (other !== faq) closeItem(other);
+          });
+
+          clearTimeout(faq._oudCloseTimer);
+          faq.classList.remove('is-closing');
+
+          if (shouldOpen) {
+            faq.open = true;
+          } else {
+            closeItem(faq);
+          }
+        });
+      });
+
+      const main = root.querySelector('[data-main-image]');
+      let imageRequest = 0;
+
+      root.querySelectorAll('.oud-tp__thumb').forEach(button => {
+        button.addEventListener('click', () => {
+          if (!main || button.classList.contains('is-active')) return;
+
+          const request = ++imageRequest;
+          const nextImage = new Image();
+
+          nextImage.onload = () => {
+            if (request !== imageRequest) return;
+
+            main.classList.add('is-changing');
+            main.src = nextImage.src;
+            main.alt = button.dataset.alt || '';
+
+            if (button.dataset.ratio) {
+              main.style.aspectRatio = button.dataset.ratio;
+            }
+
+            main.removeAttribute('srcset');
+
+            requestAnimationFrame(() => {
+              main.classList.remove('is-changing');
+            });
+          };
+
+          nextImage.src = button.dataset.src;
+
+          root.querySelectorAll('.oud-tp__thumb').forEach(item => {
+            const selected = item === button;
+            item.classList.toggle('is-active', selected);
+            item.setAttribute('aria-pressed', String(selected));
+          });
+        });
+      });
+
+      const variantInput = root.querySelector('[data-variant-input]');
+      const price = root.querySelector('.oud-tp__price[data-price]');
+      const cartPrice = root.querySelector('[data-cart-price]');
+      const add = root.querySelector('[data-add]');
+      const addLabel = root.querySelector('[data-cart-label]');
+      const defaultLabel = add?.dataset.defaultLabel || 'Add to Cart';
+
+      root.querySelectorAll('.oud-tp__size').forEach(button => {
+        button.addEventListener('click', () => {
+          root.querySelectorAll('.oud-tp__size').forEach(item => {
+            const selected = item === button;
+            item.classList.toggle('is-active', selected);
+            item.setAttribute('aria-pressed', String(selected));
+          });
+
+          if (variantInput) {
+            variantInput.value = button.dataset.variant || '';
+          }
+
+          if (price && button.dataset.price) {
+            price.textContent = button.dataset.price;
+          }
+
+          if (cartPrice && button.dataset.price) {
+            cartPrice.textContent = ' | ' + button.dataset.price;
+          }
+
+          if (add) {
+            add.disabled = button.dataset.available === 'false';
+          }
+
+          if (addLabel) {
+            addLabel.textContent = button.dataset.available === 'false'
+              ? 'Sold out'
+              : defaultLabel;
+          }
+        });
+      });
+
+      const qty = root.querySelector('[data-quantity]');
+
+      root.querySelector('[data-quantity-minus]')?.addEventListener('click', () => {
+        if (qty) {
+          qty.value = Math.max(1, (parseInt(qty.value, 10) || 1) - 1);
+        }
+      });
+
+      root.querySelector('[data-quantity-plus]')?.addEventListener('click', () => {
+        if (qty) {
+          qty.value = Math.max(1, (parseInt(qty.value, 10) || 1) + 1);
+        }
+      });
+
+      qty?.addEventListener('change', () => {
+        qty.value = Math.max(1, parseInt(qty.value, 10) || 1);
+      });
+
+      root.querySelector('[data-product-form]')?.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const notice = root.querySelector('[data-notice]');
+
+        if (!variantInput?.value || !/^\d+$/.test(variantInput.value)) {
+          if (notice) {
+            notice.textContent = 'Select a valid Shopify product variant.';
+          }
+          return;
+        }
+
+        if (!add || add.disabled) return;
+
+        add.disabled = true;
+
+        if (notice) {
+          notice.textContent = 'Adding to cart…';
+        }
+
+        try {
+          const response = await fetch(
+            (window.Shopify?.routes?.root || '/') + 'cart/add.js',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                id: Number(variantInput.value),
+                quantity: Math.max(1, parseInt(qty?.value || '1', 10) || 1)
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.description || data.message || 'Unable to add to cart');
+          }
+
+          if (notice) {
+            notice.textContent = 'Added to cart';
+          }
+
+          if (window.OudCart) {
+            window.OudCart.open(true);
+          }
+
+          document.dispatchEvent(new CustomEvent('cart:refresh', {
+            detail: {
+              source: 'oud-trial',
+              item: data
+            }
+          }));
+
+          document.dispatchEvent(new CustomEvent('cart:updated', {
+            detail: {
+              source: 'oud-trial',
+              item: data
+            }
+          }));
+        } catch (error) {
+          if (notice) {
+            notice.textContent = error.message || 'Unable to add to cart';
+          }
+        } finally {
+          const selected = root.querySelector('.oud-tp__size.is-active');
+
+          add.disabled = selected
+            ? selected.dataset.available === 'false'
+            : ({{ auto_mode | json }} && {{ current_variant.available | json }} === false);
+        }
+      });
+    }
+
+    init();
+
+    document.addEventListener('shopify:section:load', event => {
+      if (
+        event.target.id === id ||
+        event.target.querySelector('#' + id)
+      ) {
+        init();
+      }
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OUD Trial Figma",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "info": "Preserve this section’s own background when the OUD global texture is enabled.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Product source"
+    },
+    {
+      "type": "select",
+      "id": "mode",
+      "label": "Product information source",
+      "options": [
+        {
+          "value": "product",
+          "label": "Shopify product"
+        },
+        {
+          "value": "manual",
+          "label": "Manual"
+        }
+      ],
+      "default": "product"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Shopify product (leave blank to use page product)"
+    },
+    {
+      "type": "text",
+      "id": "manual_title",
+      "label": "Manual title",
+      "default": "The Explorer Set"
+    },
+    {
+      "type": "richtext",
+      "id": "manual_description",
+      "label": "Manual description",
+      "default": "<p>Explore The 6 Expression Of Oud.<br>Fully Redeemable On The Purchase 100ml</p>"
+    },
+    {
+      "type": "number",
+      "id": "manual_price",
+      "label": "Manual price",
+      "default": 499
+    },
+    {
+      "type": "text",
+      "id": "manual_variant_id",
+      "label": "Manual Shopify variant ID",
+      "info": "Required for add to cart in manual mode"
+    },
+    {
+      "type": "range",
+      "id": "description_words",
+      "label": "Automatic description words",
+      "min": 20,
+      "max": 150,
+      "step": 5,
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Layout and colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F5F4F0"
+    },
+    {
+      "type": "image_picker",
+      "id": "texture_image",
+      "label": "Texture overlay image"
+    },
+    {
+      "type": "range",
+      "id": "texture_opacity",
+      "label": "Texture opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#141414"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Secondary text color",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#347A53"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#D5D4CB"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Cart button background",
+      "default": "#B4CCBD"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Cart button text",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "banner_bg",
+      "label": "Product banner background",
+      "default": "#D4D4D4"
+    },
+    {
+      "type": "color",
+      "id": "offer_bg",
+      "label": "Offer banner background",
+      "default": "#D4D4D4"
+    },
+    {
+      "type": "color",
+      "id": "faq_answer_bg",
+      "label": "FAQ expanded answer background",
+      "default": "#E8EEE7"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum section width",
+      "min": 900,
+      "max": 1600,
+      "step": 10,
+      "default": 1340,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 20,
+      "max": 100,
+      "step": 2,
+      "default": 44,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "thumb_gap",
+      "label": "Thumbnail gap",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "default": 9,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Desktop heading size",
+      "min": 26,
+      "max": 60,
+      "step": 1,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "image_display",
+      "label": "Gallery image proportions",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "Portrait 4:5 (all images)"
+        },
+        {
+          "value": "original",
+          "label": "Original image proportions"
+        }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Cover"
+        },
+        {
+          "value": "contain",
+          "label": "Contain"
+        }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Sticky gallery"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_gallery",
+      "label": "Sticky image gallery on desktop",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "sticky_offset",
+      "label": "Sticky top offset",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "default": 90,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Tag image and glass styling"
+    },
+    {
+      "type": "color",
+      "id": "tag_glass_color",
+      "label": "Tag overlay tint",
+      "default": "#142C21"
+    },
+    {
+      "type": "range",
+      "id": "tag_glass_opacity",
+      "label": "Glass overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "tag_blur",
+      "label": "Tag backdrop blur",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 6,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "tag_height",
+      "label": "Minimum tag height",
+      "min": 24,
+      "max": 70,
+      "step": 2,
+      "default": 34,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 60,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "default": 60,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "gallery",
+      "name": "Gallery image",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    },
+    {
+      "type": "title",
+      "name": "Product title",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "subtitle",
+      "name": "Subtitle",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Subtitle",
+          "default": "Find Your Oud | 6 Ouds x 5ml"
+        }
+      ]
+    },
+    {
+      "type": "eyebrow",
+      "name": "Product category",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "THE COLLECTION"
+        }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Reviews",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "stars",
+          "label": "Stars",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "rating_value",
+          "label": "Displayed rating (example 4.7)",
+          "default": "4.7"
+        },
+        {
+          "type": "text",
+          "id": "review_text",
+          "label": "Reviews text",
+          "default": "Customer reviews"
+        }
+      ]
+    },
+    {
+      "type": "tag_link",
+      "name": "Tag with optional link",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tag text",
+          "default": "Oud fragrance"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Tag background image"
+        }
+      ]
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "price",
+      "name": "Product price (layout)",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "SELECT SIZE"
+        }
+      ]
+    },
+    {
+      "type": "manual_option",
+      "name": "Manual size option",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "100ml"
+        },
+        {
+          "type": "text",
+          "id": "variant_id",
+          "label": "Variant ID"
+        },
+        {
+          "type": "number",
+          "id": "price",
+          "label": "Price",
+          "default": 499
+        }
+      ]
+    },
+    {
+      "type": "product_banner",
+      "name": "Product banner",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Banner text",
+          "default": "<p>Discover all six expressions of Oud</p>"
+        }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Add to cart",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button text",
+          "default": "Add to Cart"
+        }
+      ]
+    },
+    {
+      "type": "offer_banner",
+      "name": "Offer banner",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Background image"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Offer text",
+          "default": "<p>Fully redeemable on your next 100ml purchase</p>"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ accordion",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Are your products naturally derived?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Enter your answer here.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_default",
+          "label": "Open by default",
+          "default": false
+        }
+      ]
+    },
+    {
+      "type": "custom_text",
+      "name": "Additional information",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Carefully crafted, thoughtfully delivered.</p>"
+        }
+      ]
+    },
+    {
+      "type": "content_text",
+      "name": "Independent content",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>Add your additional product information here.</p>"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "Text alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "range",
+          "id": "space_top",
+          "label": "Top spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 0,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "space_bottom",
+          "label": "Bottom spacing",
+          "min": 0,
+          "max": 60,
+          "step": 2,
+          "default": 12,
+          "unit": "px"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets": [
+    {
+      "name": "OUD Trial Figma",
+      "blocks": [
+        {
+          "type": "gallery"
+        },
+        {
+          "type": "gallery"
+        },
+        {
+          "type": "gallery"
+        },
+        {
+          "type": "title"
+        },
+        {
+          "type": "subtitle"
+        },
+        {
+          "type": "rating"
+        },
+        {
+          "type": "tag_link"
+        },
+        {
+          "type": "tag_link"
+        },
+        {
+          "type": "tag_link"
+        },
+        {
+          "type": "tag_link"
+        },
+        {
+          "type": "tag_link"
+        },
+        {
+          "type": "description"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "product_banner"
+        },
+        {
+          "type": "buy_buttons"
+        },
+        {
+          "type": "offer_banner"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "faq"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

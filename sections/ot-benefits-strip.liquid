@@ -1,0 +1,33 @@
+{{ 'ot-design.css' | asset_url | stylesheet_tag }}
+<section
+  id="ot-benefits-{{ section.id }}"
+  class="ot-section ot-benefits"
+  style="background:{{ section.settings.background }};color:{{ section.settings.text_color }}"
+>
+  <div class="ot-wrap ot-benefits-inner">
+    {% for block in section.blocks %}
+      <div class="ot-benefit" {{ block.shopify_attributes }}>
+        <div class="ot-benefit-icon">
+          {% if block.settings.icon != blank -%}
+            {{- block.settings.icon | image_url: width: 100 | image_tag: loading: 'lazy' -}}
+          {%- else -%}
+            ✧
+          {%- endif %}
+        </div>
+        <div>
+          <strong>{{ block.settings.title }}</strong>
+          {%- if block.settings.subtitle != blank -%}
+            <small>{{ block.settings.subtitle }}</small>
+          {%- endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+<style>
+  #ot-benefits-{{ section.id }} .ot-benefits-inner{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:{{ section.settings.padding }}px;padding-bottom:{{ section.settings.padding }}px}#ot-benefits-{{ section.id }} .ot-benefit{display:flex;align-items:center;gap:8px;min-width:0}#ot-benefits-{{ section.id }} .ot-benefit-icon{font-size:21px;flex:none;width:23px}#ot-benefits-{{ section.id }} .ot-benefit img{object-fit:contain}#ot-benefits-{{ section.id }} .ot-benefit strong{font-size:10px;font-weight:500;display:block}#ot-benefits-{{ section.id }} .ot-benefit small{font-size:9px;opacity:.7;display:block}@media(max-width:749px){#ot-benefits-{{ section.id }} .ot-benefits-inner{overflow-x:auto;justify-content:flex-start}#ot-benefits-{{ section.id }} .ot-benefit{min-width:130px}}
+</style>
+{% schema %}{"name":"OT Benefits Strip","settings":[
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},{"type":"color","id":"background","label":"Background","default":"#31473d"},{"type":"color","id":"text_color","label":"Text color","default":"#ffffff"},{"type":"range","id":"padding","label":"Vertical padding","min":5,"max":45,"step":1,"default":13,"unit":"px"}],"blocks":[{"type":"benefit","name":"Benefit","settings":[{"type":"image_picker","id":"icon","label":"Icon"},{"type":"text","id":"title","label":"Title","default":"Nature inspired"},{"type":"text","id":"subtitle","label":"Subtitle","default":"Made with care"}]}],"max_blocks":12,"presets":[{"name":"OT Benefits Strip","blocks":[{"type":"benefit"},{"type":"benefit"},{"type":"benefit"},{"type":"benefit"},{"type":"benefit"},{"type":"benefit"}]}]}{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

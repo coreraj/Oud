@@ -1,0 +1,51 @@
+{{ 'ot-design.css' | asset_url | stylesheet_tag }}
+<section class="ot-section" id="ot-footer-{{ section.id }}" style="background:{{ section.settings.background }};color:{{ section.settings.text_color }}"><div class="ot-footer-bg">{% if section.settings.image != blank %}<picture>{% if section.settings.mobile_image != blank %}<source media="(max-width:749px)" srcset="{{ section.settings.mobile_image | image_url: width: 850 }}">{% endif %}{{ section.settings.image | image_url: width: 2200 | image_tag: loading: 'lazy' }}{% endif %}</picture></div>
+<div class="ot-wrap ot-footer-grid">
+  <div class="ot-footer-slogan">
+    <span>{{ section.settings.small_heading }}</span><strong>{{ section.settings.big_heading }}</strong
+    ><em>{{ section.settings.bottom_heading }}</em>
+  </div>
+  <div class="ot-footer-links">
+    {% for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'links' %}
+          <div {{ block.shopify_attributes }}>
+            <h3>{{ block.settings.title }}</h3>
+            {% if block.settings.menu != blank -%}
+              {%- for link in block.settings.menu.links -%}
+                <a href="{{ link.url }}">{{ link.title }}</a>
+              {%- endfor -%}
+            {%- endif %}
+          </div>
+        {% when 'newsletter' %}
+          <div {{ block.shopify_attributes }}>
+            <h3>{{ block.settings.title }}</h3>
+            {% form 'customer' %}
+              <input type="hidden" name="contact[tags]" value="newsletter"
+              ><label class="ot-newsletter-field"
+                ><input
+                  type="email"
+                  name="contact[email]"
+                  required
+                  placeholder="Email address"
+                  aria-label="Email address"
+
+                ><button aria-label="Subscribe" type="submit">→</button></label
+              >
+              {%- if form.posted_successfully? -%}
+                <small>Thank you for subscribing!</small>
+              {%- endif %}
+            {% endform %}
+          </div>
+      {% endcase -%}
+    {%- endfor %}
+  </div>
+</div>
+</section>
+<style>
+  #ot-footer-{{ section.id }}{position:relative;min-height:{{ section.settings.height }}px}#ot-footer-{{ section.id }} .ot-footer-bg{position:absolute;inset:0}#ot-footer-{{ section.id }} .ot-footer-bg picture,#ot-footer-{{ section.id }} .ot-footer-bg img{width:100%;height:100%;display:block;object-fit:cover}#ot-footer-{{ section.id }} .ot-footer-grid{position:relative;display:grid;grid-template-columns:1.4fr 1fr;gap:35px;align-items:end;min-height:{{ section.settings.height }}px;padding-top:65px;padding-bottom:60px}#ot-footer-{{ section.id }} .ot-footer-slogan{display:flex;flex-direction:column;line-height:1;color:inherit}#ot-footer-{{ section.id }} .ot-footer-slogan span{font-size:clamp(28px,3vw,44px)}#ot-footer-{{ section.id }} .ot-footer-slogan strong{font-size:clamp(55px,7vw,115px);font-weight:800;letter-spacing:-.04em}#ot-footer-{{ section.id }} .ot-footer-slogan em{font-size:clamp(27px,4vw,56px);text-align:center;font-family: "Alverata"}#ot-footer-{{ section.id }} .ot-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}#ot-footer-{{ section.id }} .ot-footer-links h3{font:600 17px "Degular Mono";margin:0 0 12px}#ot-footer-{{ section.id }} .ot-footer-links a{display:block;font-size:12px;margin:7px 0}#ot-footer-{{ section.id }} .ot-newsletter-field{display:flex;border:1px solid currentColor}#ot-footer-{{ section.id }} .ot-newsletter-field input{background:transparent;border:0;padding:10px;min-width:0;width:100%;color:inherit}#ot-footer-{{ section.id }} .ot-newsletter-field button{background:transparent;border:0;color:inherit;padding:0 12px;cursor:pointer}@media(max-width:749px){#ot-footer-{{ section.id }} .ot-footer-grid{grid-template-columns:1fr;gap:65px;align-items:end}#ot-footer-{{ section.id }} .ot-footer-links{gap:20px}#ot-footer-{{ section.id }} .ot-footer-slogan strong{font-size:clamp(53px,12vw,90px)}}
+</style>
+{% schema %}{"name":"OT Image Footer","settings":[
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},{"type":"image_picker","id":"image","label":"Desktop wooden background"},{"type":"image_picker","id":"mobile_image","label":"Mobile background"},{"type":"text","id":"small_heading","label":"Top line","default":"For"},{"type":"text","id":"big_heading","label":"Main line","default":"THE LOVE"},{"type":"text","id":"bottom_heading","label":"Bottom line","default":"Of OUD"},{"type":"color","id":"background","label":"Background","default":"#4b2f1d"},{"type":"color","id":"text_color","label":"Text color","default":"#ffffff"},{"type":"range","id":"height","label":"Minimum height","min":350,"max":900,"step":10,"default":570,"unit":"px"}],"blocks":[{"type":"links","name":"Menu column","settings":[{"type":"text","id":"title","label":"Heading","default":"Other"},{"type":"link_list","id":"menu","label":"Menu"}]},{"type":"newsletter","name":"Newsletter","limit":1,"settings":[{"type":"text","id":"title","label":"Heading","default":"Subscribe Now"}]}],"max_blocks":6,"presets":[{"name":"OT Image Footer","blocks":[{"type":"links"},{"type":"links"},{"type":"newsletter"}]}]}{% endschema %}
+    
+{% render 'oud-texture-section-setting', section: section %}

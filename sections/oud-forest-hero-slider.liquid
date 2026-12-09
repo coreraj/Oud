@@ -1,0 +1,848 @@
+{% liquid
+  assign slider_id = 'oud-hero-' | append: section.id
+
+  assign overlay_alpha = section.settings.overlay_opacity | divided_by: 100.0
+  assign glass_alpha = section.settings.glass_opacity | divided_by: 100.0
+  assign first_banner = section.blocks.first.settings.desktop_image
+  assign first_mobile = section.blocks.first.settings.mobile_image | default: first_banner
+  assign desktop_ratio = 2.4
+  assign mobile_ratio = 0.8
+  if first_banner != blank
+    assign desktop_ratio = first_banner.aspect_ratio
+  endif
+  if first_mobile != blank
+    assign mobile_ratio = first_mobile.aspect_ratio
+  endif
+%}
+
+<section
+  id="{{ slider_id }}"
+  class="oud-hero oud-hero--{{ section.settings.height_mode }}{% if section.settings.contained %} oud-hero--contained{% endif %}"
+  data-oud-hero
+  data-auto="{{ section.settings.autoplay }}"
+  data-delay="{{ section.settings.slide_delay | times: 1000 }}"
+  data-loop="{{ section.settings.loop }}"
+  data-pause="{{ section.settings.pause_hover }}"
+  data-video-end="{{ section.settings.advance_after_video }}"
+  style="
+    --oud-first-desktop-ratio: {{ desktop_ratio }};
+    --oud-first-mobile-ratio: {{ mobile_ratio }};
+    --oud-desktop-height: {{ section.settings.desktop_height }}px;
+    --oud-tablet-height: {{ section.settings.tablet_height }}px;
+    --oud-mobile-height: {{ section.settings.mobile_height }}px;
+    --oud-animation: {{ section.settings.transition_speed }}ms;
+    --oud-zoom: {{ section.settings.zoom_amount | divided_by: 100.0 | plus: 1 }};
+    --oud-overlay: {{ section.settings.overlay_color | color_modify: 'alpha', overlay_alpha }};
+    --oud-control: {{ section.settings.control_color }};
+    --oud-control-background: {{ section.settings.glass_color | color_modify: 'alpha', glass_alpha }};
+    --oud-control-blur: {{ section.settings.glass_blur }}px;
+    --oud-arrow-size: {{ section.settings.arrow_size }}px;
+    --oud-dot-size: {{ section.settings.dot_size }}px;
+    --oud-edge: {{ section.settings.arrow_offset }}px;
+    --oud-dot-bottom: {{ section.settings.dot_bottom }}px;
+    --oud-radius: {{ section.settings.radius }}px;
+  "
+  aria-label="{{ section.settings.accessibility_label | escape }}"
+>
+  <div class="oud-hero__viewport" data-hero-viewport>
+    {% for block in section.blocks %}
+      {% liquid
+        assign slide = block.settings
+        assign image = slide.desktop_image
+        assign mobile_image = slide.mobile_image | default: image
+
+        comment
+          Pick the best MP4 for desktop (up to 1080p) and mobile (up to 720p).
+          HLS sources are skipped because Chrome/Firefox cannot play them natively.
+        endcomment
+        assign video_src = ''
+        assign mobile_video_src = ''
+
+        if slide.media_type == 'video'
+          if slide.video_file_url != blank
+            assign video_src = slide.video_file_url | strip
+          elsif slide.video != blank
+            # Highest resolution MP4 (by width, so portrait and landscape both work).
+            assign best = 0
+            for s in slide.video.sources
+              if s.format == 'mp4' and s.width > best
+                assign best = s.width
+                assign video_src = s.url
+              endif
+            endfor
+          endif
+
+          if slide.mobile_video_file_url != blank
+            assign mobile_video_src = slide.mobile_video_file_url | strip
+          elsif slide.mobile_video != blank
+            # Phones: highest MP4 up to 1080 wide, otherwise the highest available.
+            assign best = 0
+            for s in slide.mobile_video.sources
+              if s.format == 'mp4' and s.width > best and s.width <= 1080
+                assign best = s.width
+                assign mobile_video_src = s.url
+              endif
+            endfor
+            if mobile_video_src == blank
+              assign best = 0
+              for s in slide.mobile_video.sources
+                if s.format == 'mp4' and s.width > best
+                  assign best = s.width
+                  assign mobile_video_src = s.url
+                endif
+              endfor
+            endif
+          endif
+        endif
+
+        if video_src == blank and mobile_video_src != blank
+          assign video_src = mobile_video_src
+        endif
+
+        assign has_video = false
+        if video_src != blank
+          assign has_video = true
+        endif
+      %}
+
+      <div
+        class="oud-hero__slide{% if forloop.first %} is-active{% endif %}"
+        data-hero-slide
+        data-index="{{ forloop.index0 }}"
+        {% if has_video %}data-has-video="true"{% endif %}
+        {{ block.shopify_attributes }}
+        {% unless forloop.first %}
+          aria-hidden="true" inert
+        {% endunless %}
+      >
+        {% comment %} Image is always rendered: it is the banner for image slides and the poster for video slides. {% endcomment %}
+        {% if image != blank %}
+          <picture class="oud-hero__picture">
+            {% if mobile_image != blank %}
+              <source
+                media="(max-width: 749px)"
+                srcset="{{ mobile_image | image_url: width: 600 }} 600w, {{ mobile_image | image_url: width: 900 }} 900w, {{ mobile_image | image_url: width: 1200 }} 1200w"
+                sizes="100vw"
+              >
+            {% endif %}
+
+            <img
+              class="oud-hero__image"
+              src="{{ image | image_url: width: 2000 }}"
+              srcset="{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w, {{ image | image_url: width: 2000 }} 2000w, {{ image | image_url: width: 2600 }} 2600w"
+              sizes="100vw"
+              alt="{{ slide.alt_text | default: image.alt | escape }}"
+              width="{{ image.width }}"
+              height="{{ image.height }}"
+              style="object-position: {{ slide.image_position }}; --oud-mobile-object-position: {{ slide.mobile_image_position }};"
+              {% if forloop.first %}
+                loading="eager" fetchpriority="high"
+              {% else %}
+                loading="lazy"
+              {% endif %}
+            >
+          </picture>
+        {% else %}
+          <div class="oud-hero__placeholder">
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'oud-hero__placeholder-svg' }}
+          </div>
+        {% endif %}
+
+        {% if has_video %}
+          <video
+            class="oud-hero__video"
+            data-hero-video
+            data-src="{{ video_src }}"
+            {% if mobile_video_src != blank %}data-mobile-src="{{ mobile_video_src }}"{% endif %}
+            muted
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            {% unless section.settings.advance_after_video %}loop{% endunless %}
+            {% if slide.alt_text != blank %}aria-label="{{ slide.alt_text | escape }}"{% else %}aria-hidden="true"{% endif %}
+            style="object-position: {{ slide.image_position }}; --oud-mobile-object-position: {{ slide.mobile_image_position }};"
+          ></video>
+        {% endif %}
+
+        <div class="oud-hero__overlay"></div>
+
+        {% if slide.link != blank
+          and slide.heading == blank
+          and slide.description == blank
+          and slide.button_label == blank
+        %}
+          <a
+            class="oud-hero__full-link"
+            href="{{ slide.link }}"
+            aria-label="{{ slide.alt_text | default: 'View collection' | escape }}"
+          ></a>
+        {% endif %}
+
+        {% if slide.heading != blank or slide.description != blank or slide.button_label != blank %}
+          <div class="oud-hero__content oud-hero__content--{{ slide.content_alignment }}">
+            <div class="oud-hero__content-inner">
+              {% if slide.eyebrow != blank %}
+                <p class="oud-hero__eyebrow">{{ slide.eyebrow | escape }}</p>
+              {% endif %}
+
+              {% if slide.heading != blank %}
+                <h2 class="oud-hero__title">{{ slide.heading | escape }}</h2>
+              {% endif %}
+
+              {% if slide.description != blank %}
+                <p class="oud-hero__description">{{ slide.description | escape }}</p>
+              {% endif %}
+
+              {% if slide.button_label != blank and slide.link != blank -%}
+                <a class="oud-hero__cta" href="{{ slide.link }}">{{ slide.button_label | escape }}</a>
+              {%- endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if section.blocks.size > 1 %}
+    {% if section.settings.show_arrows %}
+      <button type="button" class="oud-hero__arrow oud-hero__arrow--prev" data-hero-prev aria-label="Previous banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m14.5 5-7 7 7 7"/>
+        </svg>
+      </button>
+
+      <button type="button" class="oud-hero__arrow oud-hero__arrow--next" data-hero-next aria-label="Next banner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9.5 5 7 7-7 7"/>
+        </svg>
+      </button>
+    {% endif %}
+
+    {% if section.settings.show_dots %}
+      <div class="oud-hero__pagination" aria-label="Banner pagination">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            class="oud-hero__dot{% if forloop.first %} is-active{% endif %}"
+            data-hero-dot="{{ forloop.index0 }}"
+            aria-label="Go to banner {{ forloop.index }}"
+            {% if forloop.first %}
+              aria-current="true"
+            {% endif %}
+          >
+            <span></span>
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+
+<style>
+  #{{ slider_id }} { width: 100%; position: relative; overflow: hidden; background: #14271d; color: white; border-radius: var(--oud-radius); }
+
+  #{{ slider_id }}.oud-hero--contained { max-width: 1340px; margin-inline: auto; }
+
+  #{{ slider_id }} .oud-hero__viewport { position: relative; height: var(--oud-desktop-height); overflow: hidden; isolation: isolate; }
+
+  #{{ slider_id }}.oud-hero--fullscreen .oud-hero__viewport {
+    height: 84vh;
+    {% comment %} height: 100svh;  {% endcomment %}
+  }
+  #{{ slider_id }}.oud-hero--first-image .oud-hero__viewport { height: auto; aspect-ratio: var(--oud-first-desktop-ratio); }
+  #{{ slider_id }} .oud-hero__slide { position: absolute; inset: 0; z-index: 0; opacity: 0; visibility: hidden; transition: opacity var(--oud-animation) cubic-bezier(.22,.61,.36,1), visibility var(--oud-animation); pointer-events: none; }
+
+  #{{ slider_id }} .oud-hero__slide.is-active { opacity: 1; visibility: visible; z-index: 1; pointer-events: auto; }
+
+  #{{ slider_id }} .oud-hero__picture, #{{ slider_id }} .oud-hero__placeholder { position:absolute; inset:0; display:block; width:100%; height:100%; overflow:hidden; }
+
+  #{{ slider_id }} .oud-hero__image { width:100%; height:100%; display:block; object-fit:cover; transform: scale(var(--oud-zoom)); transition: transform calc(var(--oud-animation) * 2) cubic-bezier(.2,.7,.25,1); }
+
+  #{{ slider_id }} .oud-hero__slide.is-active .oud-hero__image { transform: scale(1); }
+
+  #{{ slider_id }} .oud-hero__placeholder-svg { width:100%; height:100%; object-fit:cover; }
+
+  #{{ slider_id }} .oud-hero__video { position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:cover; opacity:0; transition:opacity .5s ease; pointer-events:none; background:transparent; }
+
+  #{{ slider_id }} .oud-hero__video.is-playing { opacity:1; }
+
+  #{{ slider_id }} .oud-hero__overlay { position:absolute; inset:0; background:var(--oud-overlay); pointer-events:none; }
+
+  #{{ slider_id }} .oud-hero__full-link { position:absolute; inset:0; z-index:2; }
+
+  #{{ slider_id }} .oud-hero__content { position:absolute; inset:0; display:flex; align-items:center; z-index:2; padding:clamp(24px,5vw,72px); pointer-events:none; }
+
+  #{{ slider_id }} .oud-hero__content--left { justify-content:flex-start; text-align:left; }
+
+  #{{ slider_id }} .oud-hero__content--center { justify-content:center; text-align:center; }
+
+  #{{ slider_id }} .oud-hero__content--right { justify-content:flex-end; text-align:right; }
+
+  #{{ slider_id }} .oud-hero__content-inner { max-width:690px; transform:translateY(14px); opacity:0; transition:transform var(--oud-animation) ease,opacity var(--oud-animation) ease; }
+
+  #{{ slider_id }} .is-active .oud-hero__content-inner { transform:translateY(0); opacity:1; }
+
+  #{{ slider_id }} .oud-hero__eyebrow { font-size:12px; letter-spacing:.22em; text-transform:uppercase; margin:0 0 12px; }
+
+  #{{ slider_id }} .oud-hero__title { font-family: "Alverata"; font-weight:400; font-size:clamp(32px,5vw,76px); line-height:1.05; margin:0; color:inherit; }
+
+  #{{ slider_id }} .oud-hero__description { font-size:clamp(13px,1.4vw,17px); margin:16px 0 0; line-height:1.6; }
+
+  #{{ slider_id }} .oud-hero__cta { display:inline-block; pointer-events:auto; text-decoration:none; color:#1e3227; background:#fff; padding:12px 28px; margin-top:23px; font-size:13px; }
+
+  #{{ slider_id }} .oud-hero__arrow, #{{ slider_id }} .oud-hero__dot { -webkit-tap-highlight-color:transparent; cursor:pointer; }
+
+  #{{ slider_id }} .oud-hero__arrow { position:absolute; z-index:5; top:50%; transform:translateY(-50%); width:var(--oud-arrow-size); height:var(--oud-arrow-size); border:1px solid rgba(255,255,255,.27); border-radius:50%; background:var(--oud-control-background); color:var(--oud-control); -webkit-backdrop-filter:blur(var(--oud-control-blur)); backdrop-filter:blur(var(--oud-control-blur)); display:flex; align-items:center; justify-content:center; padding:0; transition:background .25s,transform .25s,border-color .25s; }
+
+  #{{ slider_id }} .oud-hero__arrow:hover { background:rgba(255,255,255,.24); border-color:rgba(255,255,255,.65); transform:translateY(-50%) scale(1.04); }
+
+  #{{ slider_id }} .oud-hero__arrow:focus-visible, #{{ slider_id }} .oud-hero__dot:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+
+  #{{ slider_id }} .oud-hero__arrow svg { width:17px; height:17px; }
+
+  #{{ slider_id }} .oud-hero__arrow--prev { left:var(--oud-edge); }
+
+  #{{ slider_id }} .oud-hero__arrow--next { right:var(--oud-edge); }
+
+  #{{ slider_id }} .oud-hero__pagination { position:absolute; z-index:5; left:50%; bottom:var(--oud-dot-bottom); transform:translateX(-50%); display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 11px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.18); border-radius:100px; -webkit-backdrop-filter:blur(var(--oud-control-blur)); backdrop-filter:blur(var(--oud-control-blur)); }
+
+  #{{ slider_id }} .oud-hero__dot { display:flex; align-items:center; justify-content:center; width:calc(var(--oud-dot-size) + 12px); height:calc(var(--oud-dot-size) + 12px); border:0; padding:0; background:transparent; }
+
+  #{{ slider_id }} .oud-hero__dot span { width:var(--oud-dot-size); height:var(--oud-dot-size); border-radius:99px; background:rgba(255,255,255,.46); border:1px solid rgba(255,255,255,.48); transition:width .35s,background .35s,opacity .35s; }
+
+  #{{ slider_id }} .oud-hero__dot.is-active span { width:calc(var(--oud-dot-size) * 2.7); background:rgba(255,255,255,.95); }
+
+  @media(max-width:1299px) { #{{ slider_id }}.oud-hero--contained { margin-inline:25px; max-width:none; width:calc(100% - 50px); } }
+
+  @media(max-width:989px) { #{{ slider_id }}.oud-hero--custom .oud-hero__viewport { height:var(--oud-tablet-height); } }
+
+  @media(max-width:749px) { #{{ slider_id }}.oud-hero--custom .oud-hero__viewport { height:var(--oud-mobile-height); } #{{ slider_id }}.oud-hero--first-image .oud-hero__viewport { aspect-ratio: var(--oud-first-mobile-ratio); } #{{ slider_id }} .oud-hero__image, #{{ slider_id }} .oud-hero__video { object-position:var(--oud-mobile-object-position) !important; } #{{ slider_id }} .oud-hero__arrow { width:32px;height:32px; } #{{ slider_id }} .oud-hero__arrow--prev { left:12px; } #{{ slider_id }} .oud-hero__arrow--next { right:12px; } #{{ slider_id }} .oud-hero__pagination { bottom:14px; } #{{ slider_id }} .oud-hero__content { padding:28px 44px; } }
+
+  @media(prefers-reduced-motion:reduce) { #{{ slider_id }} .oud-hero__slide, #{{ slider_id }} .oud-hero__image, #{{ slider_id }} .oud-hero__content-inner { transition:none !important;transform:none !important; } }
+</style>
+
+<script>
+  (function() {
+
+    const sectionId = {{ slider_id | json }};
+
+    function init() {
+
+      const root = document.getElementById(sectionId);
+
+      if (!root || root.dataset.sliderReady === 'true') return;
+
+      root.dataset.sliderReady = 'true';
+
+      const slides = Array.from(root.querySelectorAll('[data-hero-slide]'));
+
+      const dots = Array.from(root.querySelectorAll('[data-hero-dot]'));
+
+      const prev = root.querySelector('[data-hero-prev]');
+
+      const next = root.querySelector('[data-hero-next]');
+
+      if (!slides.length) return;
+
+      let current = Math.max(0, slides.findIndex(s => s.classList.contains('is-active')));
+
+      let timer = null;
+
+      let hover = false;
+
+      let visibilityPaused = false;
+
+      const delay = Math.max(2000, Number(root.dataset.delay) || 5000);
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const mobileQuery = window.matchMedia('(max-width: 749px)');
+
+      const loop = root.dataset.loop === 'true';
+
+      const advanceAfterVideo = root.dataset.videoEnd === 'true';
+
+      /* ---------- Video helpers ---------- */
+
+      function getVideo(slide) { return slide ? slide.querySelector('[data-hero-video]') : null; }
+
+      function loadVideo(video) {
+        const src = (mobileQuery.matches && video.dataset.mobileSrc) || video.dataset.src;
+        if (src && video.getAttribute('src') !== src) {
+          video.setAttribute('src', src);
+          video.load();
+        }
+      }
+
+      function playVideo(video) {
+        if (reduceMotion) return;
+        loadVideo(video);
+        video.muted = true;
+        video.classList.remove('is-playing');
+        try { video.currentTime = 0; } catch (e) {}
+        const promise = video.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => {
+            // Autoplay blocked (e.g. low power mode): keep the poster image and fall back to the timer.
+            video.dataset.failed = 'true';
+            start();
+          });
+        }
+      }
+
+      function pauseVideo(video) {
+        video.pause();
+      }
+
+      slides.forEach(slide => {
+        const video = getVideo(slide);
+        if (!video) return;
+        video.addEventListener('playing', () => video.classList.add('is-playing'));
+        video.addEventListener('error', () => { video.dataset.failed = 'true'; video.classList.remove('is-playing'); if (slides[current] === slide) start(); });
+        video.addEventListener('ended', () => {
+          if (advanceAfterVideo && slides[current] === slide) go(current + 1, true);
+        });
+      });
+
+      mobileQuery.addEventListener && mobileQuery.addEventListener('change', () => {
+        const video = getVideo(slides[current]);
+        if (video) playVideo(video);
+      });
+
+      /* ---------- Slider ---------- */
+
+      function go(index, manual = false) {
+
+        if (!loop && (index < 0 || index >= slides.length)) return;
+
+        current = (index + slides.length) % slides.length;
+
+        slides.forEach((slide, i) => {
+
+          const active = i === current;
+
+          slide.classList.toggle('is-active', active);
+
+          slide.toggleAttribute('inert', !active);
+
+          if (active) slide.removeAttribute('aria-hidden'); else slide.setAttribute('aria-hidden', 'true');
+
+          const video = getVideo(slide);
+          if (video) { if (active) playVideo(video); else pauseVideo(video); }
+
+        });
+
+        dots.forEach((dot, i) => {
+
+          dot.classList.toggle('is-active', i === current);
+
+          if (i === current) dot.setAttribute('aria-current','true'); else dot.removeAttribute('aria-current');
+
+        });
+
+        start();
+
+      }
+
+      function stop() { if (timer !== null) clearInterval(timer); timer = null; }
+
+      function start() {
+
+        stop();
+
+        if (slides.length < 2 || root.dataset.auto !== 'true' || reduceMotion || hover || visibilityPaused || document.hidden) return;
+
+        if (!loop && current === slides.length - 1) return;
+
+        // When "advance after video ends" is on, a playing video drives the next slide instead of the timer.
+        const video = getVideo(slides[current]);
+        if (advanceAfterVideo && video && video.dataset.failed !== 'true') return;
+
+        timer = setInterval(() => go(current + 1), delay);
+
+      }
+
+      prev && prev.addEventListener('click', () => go(current - 1, true));
+
+      next && next.addEventListener('click', () => go(current + 1, true));
+
+      dots.forEach((dot, i) => dot.addEventListener('click', () => go(i, true)));
+
+      if (root.dataset.pause === 'true') {
+
+        root.addEventListener('mouseenter', () => { hover = true; stop(); });
+
+        root.addEventListener('mouseleave', () => { hover = false; start(); });
+
+      }
+
+      root.addEventListener('focusin', () => { visibilityPaused = true; stop(); });
+
+      root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { visibilityPaused = false; start(); } });
+
+      const onVisibility = () => {
+        const video = getVideo(slides[current]);
+        if (document.hidden) { stop(); if (video) video.pause(); }
+        else { if (video && !reduceMotion) video.play().catch(() => {}); start(); }
+      };
+
+      document.addEventListener('visibilitychange', onVisibility);
+
+      const viewport = root.querySelector('[data-hero-viewport]');
+
+      let touchStart = null;
+
+      viewport.addEventListener('touchstart', e => { touchStart = {x:e.changedTouches[0].clientX, y:e.changedTouches[0].clientY}; }, {passive:true});
+
+      viewport.addEventListener('touchend', e => {
+
+        if (!touchStart) return;
+
+        const dx = e.changedTouches[0].clientX - touchStart.x;
+
+        const dy = e.changedTouches[0].clientY - touchStart.y;
+
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) go(current + (dx < 0 ? 1 : -1), true);
+
+        touchStart = null;
+
+      }, {passive:true});
+
+      const onBlockSelect = e => { const slide=e.target.closest('[data-hero-slide]'); if(slide && root.contains(slide)) { visibilityPaused=true;stop();go(slides.indexOf(slide)); } };
+
+      const onBlockDeselect = () => { visibilityPaused=false;start(); };
+
+      root.addEventListener('shopify:block:select', onBlockSelect);
+
+      root.addEventListener('shopify:block:deselect', onBlockDeselect);
+
+      root.oudHeroCleanup = () => { stop(); slides.forEach(s => { const v = getVideo(s); if (v) v.pause(); }); document.removeEventListener('visibilitychange', onVisibility); };
+
+      go(current);
+
+    }
+
+    init();
+
+    if (!window.oudHeroSectionListener) {
+
+      window.oudHeroSectionListener = true;
+
+      document.addEventListener('shopify:section:load', event => {
+
+        event.target.querySelectorAll('[data-oud-hero]').forEach(root => {
+
+          root.dataset.sliderReady = 'false';
+
+          if (typeof window.oudHeroInitRegistry?.[root.id] === 'function') window.oudHeroInitRegistry[root.id]();
+
+        });
+
+      });
+
+      document.addEventListener('shopify:section:unload', event => { event.target.querySelectorAll('[data-oud-hero]').forEach(root => root.oudHeroCleanup?.()); });
+
+    }
+
+    window.oudHeroInitRegistry = window.oudHeroInitRegistry || {};
+
+    window.oudHeroInitRegistry[sectionId] = init;
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OUD Forest hero slider",
+  "tag": "section",
+  "class": "oud-forest-hero-section",
+  "settings": [
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "checkbox",
+      "id": "contained",
+      "label": "Contained width (1340px on large screens, 25px side gaps below 1300px)",
+      "default": false
+    },
+    { "type": "text", "id": "accessibility_label", "label": "Accessible slider name", "default": "Featured banners" },
+    {
+      "type": "select",
+      "id": "height_mode",
+      "label": "Banner height mode",
+      "options": [
+        { "value": "fullscreen", "label": "Full screen (viewport height)" },
+        { "value": "custom", "label": "Custom height by device" },
+        { "value": "first-image", "label": "Match first banner image ratio" }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "paragraph",
+      "content": "First banner mode uses the first image aspect ratio so all slides share one height. For a video slide, upload a matching image too: it is used as the poster."
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop height",
+      "min": 240,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 460
+    },
+    {
+      "type": "range",
+      "id": "tablet_height",
+      "label": "Tablet height",
+      "min": 200,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 370
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 200,
+      "max": 700,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+
+    { "type": "header", "content": "Sliding and animation" },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay slides", "default": true },
+    { "type": "checkbox", "id": "loop", "label": "Infinite loop (last to first, first to last)", "default": true },
+    { "type": "checkbox", "id": "pause_hover", "label": "Pause on hover", "default": true },
+    {
+      "type": "checkbox",
+      "id": "advance_after_video",
+      "label": "Video slides: move to next slide when video ends",
+      "info": "When off, video slides loop and use the normal seconds-per-slide timing. Needs autoplay on.",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "slide_delay",
+      "label": "Seconds per slide",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Fade speed",
+      "min": 200,
+      "max": 1600,
+      "step": 100,
+      "unit": "ms",
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "zoom_amount",
+      "label": "Subtle zoom (%)",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "%",
+      "default": 4
+    },
+
+    { "type": "header", "content": "Minimal glass controls" },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show pagination dots", "default": true },
+    { "type": "color", "id": "control_color", "label": "Arrow color", "default": "#FFFFFF" },
+    { "type": "color", "id": "glass_color", "label": "Glass background color", "default": "#FFFFFF" },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass opacity",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "%",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "glass_blur",
+      "label": "Glass blur",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow button size",
+      "min": 28,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "arrow_offset",
+      "label": "Arrow side spacing",
+      "min": 8,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "dot_size",
+      "label": "Dot size",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "dot_bottom",
+      "label": "Dots bottom spacing",
+      "min": 8,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+
+    { "type": "header", "content": "Image overlay" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#000000" },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    }
+  ],
+
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner slide",
+      "settings": [
+        { "type": "header", "content": "Media" },
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Slide media type",
+          "options": [
+            { "value": "image", "label": "Image" },
+            { "value": "video", "label": "Video" }
+          ],
+          "default": "image"
+        },
+        { "type": "image_picker", "id": "desktop_image", "label": "Desktop image (poster if video)" },
+        { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video (used when media type is Video)",
+          "info": "Upload an MP4 (H.264), 1920px wide or more. Shopify re-compresses it, so for the sharpest result use the direct MP4 link below."
+        },
+        {
+          "type": "video",
+          "id": "mobile_video",
+          "label": "Mobile video (optional)",
+          "info": "A lighter or portrait version for phones. Falls back to the main video."
+        },
+        {
+          "type": "text",
+          "id": "video_file_url",
+          "label": "Direct MP4 link (best quality, optional)",
+          "info": "Upload the MP4 in Content > Files, copy its link and paste it here. This skips Shopify's re-compression and overrides the Video above."
+        },
+        {
+          "type": "text",
+          "id": "mobile_video_file_url",
+          "label": "Direct mobile MP4 link (optional)",
+          "info": "Same as above, for phones."
+        },
+        { "type": "text", "id": "alt_text", "label": "Image / video description" },
+
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Desktop focal point (image and video)",
+          "options": [
+            { "value": "left center", "label": "Left" },
+            { "value": "center center", "label": "Center" },
+            { "value": "right center", "label": "Right" },
+            { "value": "center top", "label": "Top" },
+            { "value": "center bottom", "label": "Bottom" }
+          ],
+          "default": "center center"
+        },
+        {
+          "type": "select",
+          "id": "mobile_image_position",
+          "label": "Mobile focal point (image and video)",
+          "options": [
+            { "value": "left center", "label": "Left" },
+            { "value": "center center", "label": "Center" },
+            { "value": "right center", "label": "Right" },
+            { "value": "center top", "label": "Top" },
+            { "value": "center bottom", "label": "Bottom" }
+          ],
+          "default": "center center"
+        },
+
+        { "type": "url", "id": "link", "label": "Optional slide link" },
+
+        { "type": "header", "content": "Optional text overlay" },
+        { "type": "text", "id": "eyebrow", "label": "Small top text" },
+        { "type": "text", "id": "heading", "label": "Heading" },
+        { "type": "textarea", "id": "description", "label": "Description" },
+        { "type": "text", "id": "button_label", "label": "Button label" },
+        {
+          "type": "select",
+          "id": "content_alignment",
+          "label": "Text position",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "center"
+        }
+      ]
+    }
+  ],
+
+  "max_blocks": 20,
+
+  "presets": [
+    { "name": "OUD Forest hero slider", "blocks": [{ "type": "banner" }, { "type": "banner" }, { "type": "banner" }] }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

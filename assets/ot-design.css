@@ -1,0 +1,143 @@
+:root {
+    --ot-green: #459d70;
+    --ot-ink: #24372e;
+    --ot-cream: #f7f6f0
+}
+
+.ot-wrap {
+    width: 100%;
+    max-width: 1340px;
+    margin-inline: auto
+}
+
+.ot-section {
+    color: var(--ot-ink);
+    font-family: "Degular Mono"
+}
+
+.ot-section * {
+    box-sizing: border-box
+}
+
+.ot-section img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover
+}
+
+.ot-section h1,
+.ot-section h2,
+.ot-section h3,
+.ot-serif {
+    font-family: "Alverata";
+    font-weight: 400
+}
+
+.ot-section h2 {
+    font-size: clamp(30px, 3.4vw, 54px);
+    line-height: 1.05;
+    margin: 0 0 18px
+}
+
+.ot-section p {
+    line-height: 1.6
+}
+
+.ot-section a {
+    text-decoration: none;
+    color: inherit
+}
+
+.ot-section .ot-btn {
+    display: inline-flex;
+    padding: 13px 29px;
+    background: var(--ot-green);
+    color: #fff;
+    border-radius: 3px;
+    font-size: 13px;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px
+}
+
+.ot-section .ot-muted {
+    opacity: .68
+}
+
+.ot-section .ot-eyebrow {
+    letter-spacing: .17em;
+    text-transform: uppercase;
+    font-size: 11px
+}
+
+.ot-section .ot-grid {
+    display: grid;
+    gap: 20px
+}
+
+.ot-section .ot-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #e8e7dc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8b8b80
+}
+
+.ot-section .ot-ratio {
+    aspect-ratio: var(--ratio, 1);
+    overflow: hidden
+}
+
+.ot-section .ot-product-image {
+    background: #eee;
+    overflow: hidden
+}
+
+.ot-section .ot-product-image img {
+    transition: transform .5s
+}
+
+.ot-section a:hover .ot-product-image img {
+    transform: scale(1.035)
+}
+
+.ot-section .ot-arrow {
+    font-size: 18px
+}
+
+.ot-section details summary {
+    cursor: pointer;
+    list-style: none
+}
+
+.ot-section details summary::-webkit-details-marker {
+    display: none
+}
+
+@media(max-width:1300px) {
+    .ot-wrap {
+        max-width: none;
+        padding-left: 25px;
+        padding-right: 25px
+    }
+}
+
+@media(max-width:600px) {
+    .ot-section h2 {
+        font-size: 32px
+    }
+
+    .ot-mobile-scroll {
+        overflow-x: auto;
+        display: flex !important;
+        scroll-snap-type: x mandatory
+    }
+
+    .ot-mobile-scroll>* {
+        flex: 0 0 76%;
+        scroll-snap-align: start
+    }
+}

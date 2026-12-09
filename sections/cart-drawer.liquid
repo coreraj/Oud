@@ -1,0 +1,50 @@
+{% comment %}Oud Theory dynamic cart. All data is read from Shopify Ajax Cart API.{% endcomment %}
+{% unless request.page_type == 'cart' %}
+<div id="OudCartRoot" class="oudcart" data-section-id="{{ section.id }}" style="--oc-accent:{{ section.settings.accent }};--oc-bg:{{ section.settings.background }};--oc-text:{{ section.settings.text }};--oc-muted:{{ section.settings.muted }};--oc-soft:{{ section.settings.soft }};--oc-width:{{ section.settings.width }}px;--oc-radius:{{ section.settings.radius }}px" >
+  <div class="oudcart__veil" data-oc-close></div>
+  <aside id="CartDrawer" class="oudcart__panel" role="dialog" aria-modal="true" aria-label="Shopping cart" tabindex="-1">
+    <header class="oudcart__header"><h2>{{ section.settings.title | escape }} <span data-oc-count>{{ cart.item_count }}</span></h2><button type="button" aria-label="Close cart" data-oc-close>×</button></header>
+    {% if section.settings.show_progress %}<div class="oudcart__progress"><div class="oudcart__progress-head"><span>{{ section.settings.progress_title | escape }}</span><strong data-oc-progress-label></strong></div><div class="oudcart__track"><span data-oc-track></span></div><p data-oc-progress-text></p></div>{% endif %}
+    <div class="oudcart__scroll" data-oc-scroll><div data-oc-items class="oudcart__items"></div><div data-oc-empty class="oudcart__empty" hidden><p>{{ section.settings.empty_text | escape }}</p><a href="{{ routes.all_products_collection_url }}">Continue shopping →</a></div>
+      {% if section.settings.show_recommendations and section.settings.recommendations != blank %}
+      <div class="oudcart__recs"><h3>{{ section.settings.recommend_title | escape }}</h3><div class="oudcart__rec-grid">{% for p in section.settings.recommendations.products limit: 5 %}<div class="oudcart__rec">{% if p.featured_image %}<a href="{{ p.url }}">{{ p.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 240', alt: p.title }}</a>{% endif %}<div><a href="{{ p.url }}">{{ p.title | escape }}</a><strong>{{ p.price | money }}</strong><button type="button" data-oc-add="{{ p.selected_or_first_available_variant.id }}" {% unless p.available %}disabled{% endunless %}>+ Add to cart</button></div></div>{% endfor %}</div></div>{% endif %}
+    </div>
+    <footer class="oudcart__footer"><div class="oudcart__subtotal"><span>Subtotal</span><strong data-oc-total>{{ cart.total_price | money }}</strong></div>{% if section.settings.show_shipping_note %}<p>{{ section.settings.shipping_note | escape }}</p>{% endif %}<a class="oudcart__checkout" href="{{ routes.root_url }}checkout">{{ section.settings.checkout_text | escape }} <span data-oc-checkout-total>{{ cart.total_price | money }}</span> →</a><div class="oudcart__secure">{{ section.settings.secure_text | escape }}</div></footer>
+    <div class="oudcart__error" data-oc-error role="status" aria-live="polite" hidden></div>
+  </aside>
+</div>
+{{ 'oud-cart-drawer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'oud-cart-drawer.js' | asset_url }}" defer></script>
+<script type="application/json" id="OudCartSettings">{"threshold":{{ section.settings.threshold | times: 100 | json }},"target":{{ section.settings.progress_success | json }},"remaining":{{ section.settings.progress_remaining | json }},"money":{{ shop.money_format | json }},"currency":{{ cart.currency.iso_code | json }}}</script>
+{% endunless %}
+{% schema %}
+{"name":"Oud AJAX cart drawer","settings":[
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+{"type":"header","content":"Content"},
+{"type":"text","id":"title","label":"Drawer title","default":"Your cart"},
+{"type":"text","id":"empty_text","label":"Empty cart message","default":"Your cart is currently empty."},
+{"type":"text","id":"checkout_text","label":"Checkout button label","default":"CHECKOUT"},
+{"type":"checkbox","id":"show_shipping_note","label":"Show shipping note","default":true},
+{"type":"text","id":"shipping_note","label":"Shipping calculated at checkout"},
+{"type":"text","id":"secure_text","label":"Footer reassurance","default":"Secure Payments • Made in India • Easy Returns"},
+{"type":"header","content":"Goal progress"},
+{"type":"checkbox","id":"show_progress","label":"Show free shipping/progress bar","default":true},
+{"type":"text","id":"progress_title","label":"Progress heading","default":"Your reward progress"},
+{"type":"number","id":"threshold","label":"Cart target (store currency)","default":1500},
+{"type":"text","id":"progress_remaining","label":"Remaining amount text","default":"You're {amount} away from your reward!"},
+{"type":"text","id":"progress_success","label":"Goal reached text","default":"Your reward is unlocked!"},
+{"type":"header","content":"Recommendations"},
+{"type":"checkbox","id":"show_recommendations","label":"Show related products","default":true},
+{"type":"collection","id":"recommendations","label":"Recommended products collection"},
+{"type":"text","id":"recommend_title","label":"Recommendations title","default":"You may also like"},
+{"type":"header","content":"Design"},
+{"type":"color","id":"accent","label":"Accent color","default":"#2E6046"},
+{"type":"color","id":"background","label":"Drawer background","default":"#FAF8F3"},
+{"type":"color","id":"text","label":"Primary text","default":"#203A2D"},
+{"type":"color","id":"muted","label":"Secondary text","default":"#77796F"},
+{"type":"color","id":"soft","label":"Soft panel background","default":"#E8EEE7"},
+{"type":"range","id":"width","label":"Desktop drawer width","min":340,"max":600,"step":10,"default":430,"unit":"px"},
+{"type":"range","id":"radius","label":"Corner radius","min":0,"max":20,"step":1,"default":8,"unit":"px"}
+]}
+{% endschema %}
+{% render 'oud-texture-section-setting', section: section %}

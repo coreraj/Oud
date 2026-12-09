@@ -1,0 +1,170 @@
+{% assign title_id = 'OudAboutTitle-' | append: section.id %}
+<section id="OudAbout-{{ section.id }}" class="oab-about oab-hero" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-hero.webp', class: 'oab-hero-bg', alt: section.settings.image_alt, decorative: true, width: 1920, height: 1080, sizes: '100vw', loading: 'eager', priority: 'high' %}<div class="oab-hero-shade" aria-hidden="true"></div>{% render 'oud-about-texture', section: section %}<div class="oab-hero-content">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading"><span class="oab-dot" aria-hidden="true"></span>{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h1', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p class="oab-hero-desc">{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#story', class: 'oab-btn oab-btn-light', arrow: '↓' %}</div><div class="oab-hero-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div>
+</section>
+{% render 'oud-texture-section-setting', section: section %}
+{% schema %}
+{
+  "name": "OUD About - Hero",
+  "tag": "section",
+  "class": "oud-about-shopify-section",
+  "enabled_on": {
+    "templates": [
+      "page"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The world of Oud Theory"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome to\nthe"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_accent",
+      "label": "Heading accent",
+      "default": "forest."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "There are fragrances you wear,\nand fragrances you wander through."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Discover our story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "text",
+      "id": "index_label",
+      "label": "Section number and label",
+      "default": "01 / 04"
+    },
+    {
+      "type": "text",
+      "id": "index_note",
+      "label": "Section note",
+      "default": "THE ART OF DISCOVERY"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable section animations",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#10251b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#f9fff3"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Heading accent color",
+      "default": "#d6feb9"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading maximum",
+      "default": 160,
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading maximum",
+      "default": 90,
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop maximum height",
+      "default": 840,
+      "min": 600,
+      "max": 1000,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Desktop minimum height",
+      "default": 610,
+      "min": 400,
+      "max": 800,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "default": 620,
+      "min": 400,
+      "max": 800,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay strength",
+      "default": 100,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD About - Hero"
+    }
+  ]
+}
+{% endschema %}

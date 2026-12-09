@@ -1,0 +1,19 @@
+OUD THEORY FONT QA
+Brand book page 13: Alverata Regular titles; Degular Mono Semibold subheadings; Degular Mono Regular body/UI.
+
+PASS: All theme JSON parses.
+PASS: Modified section schemas parse.
+PASS: No previous external font imports, Shopify font loaders, or font pickers remain.
+PASS: Main, password and gift-card layouts load brand fonts once.
+PASS: oud-alverata-regular.woff decodes (419 Unicode mappings).
+PASS: oud-degular-mono-regular.woff decodes (65 Unicode mappings).
+PASS: oud-degular-mono-semibold.woff decodes (65 Unicode mappings).
+PASS: CSS families use brand fonts, inheritance, or theme variables only.
+
+LIMITATIONS
+The supplied Degular Mono Demo fonts have only 65 Unicode mappings (letters, digits, space, comma, period). Most punctuation and currency symbols including INR rupee are missing. Alverata also lacks rupee. Unsupported characters will require browser fallback. Complete all-character brand-font compliance is blocked until full fonts are supplied. No alternate font files or named font families were added.
+Browser QA could not run: no installed browser and browser download failed. No live Shopify preview was tested. The checks above are source/schema/font-file QA only.
+Theme fonts cannot control third-party iframes, Shopify-hosted checkout/new accounts, or text embedded in images.
+
+INSTALL
+Shopify > Online Store > Themes > Add theme > Upload zip file. Preview home, product, collection, search, cart, password and mobile before publishing.

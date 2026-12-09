@@ -1,0 +1,1274 @@
+{% comment %}
+  Icon + Text Marquee | Shopify OS 2.0 section
+
+
+
+  Add this file to sections/icon-text-marquee.liquid
+{% endcomment %}
+
+{% liquid
+  assign uid = section.id | replace: '_', '' | replace: '-', ''
+%}
+
+<section
+  id="IconMarquee-{{ section.id }}"
+
+  class="itm itm-{{ uid }}"
+
+  style="
+    --itm-bg: {{ section.settings.background }};
+
+
+
+    --itm-color: {{ section.settings.text_color }};
+
+
+
+    --itm-icon-color: {{ section.settings.icon_color }};
+
+
+
+    --itm-fade-color: {{ section.settings.fade_color }};
+
+
+
+    --itm-height: {{ section.settings.height }}px;
+
+
+
+    --itm-height-mobile: {{ section.settings.height_mobile }}px;
+
+
+
+    --itm-gap: {{ section.settings.item_gap }}px;
+
+
+
+    --itm-gap-mobile: {{ section.settings.item_gap_mobile }}px;
+
+
+
+    --itm-icon-size: {{ section.settings.icon_size }}px;
+
+
+
+    --itm-icon-size-mobile: {{ section.settings.icon_size_mobile }}px;
+
+
+
+    --itm-font: {{ section.settings.font_size }}px;
+
+
+
+    --itm-font-mobile: {{ section.settings.font_size_mobile }}px;
+
+
+
+    --itm-letter-spacing: {{ section.settings.letter_spacing | divided_by: 10.0 }}px;
+
+
+
+    --itm-padding-x: {{ section.settings.item_padding }}px;
+
+
+
+    --itm-border-color: {{ section.settings.border_color }};
+
+
+
+    --itm-radius: {{ section.settings.border_radius }}px;
+  "
+
+  data-speed="{{ section.settings.speed }}"
+
+  data-direction="{{ section.settings.direction }}"
+
+  data-pause="{{ section.settings.pause_on_hover }}"
+
+  {% if section.settings.accessibility_label != blank %}
+    aria-label="{{ section.settings.accessibility_label | escape }}"
+  {% endif %}
+>
+  {% if section.settings.background_image != blank %}
+    <div
+      class="itm__background"
+
+      aria-hidden="true"
+
+      style="background-image: url('{{ section.settings.background_image | image_url: width: 2200 }}'); opacity: {{ section.settings.background_image_opacity | divided_by: 100.0 }};"
+    ></div>
+  {% endif %}
+
+  {% if section.settings.glass_enabled %}
+    <div class="itm__glass" aria-hidden="true"></div>
+  {% endif %}
+
+  {% if section.blocks.size > 0 %}
+    <div
+      class="itm__viewport{% if section.settings.edge_fade %} itm__viewport--fade{% endif %}"
+
+      aria-label="{{ section.settings.accessibility_label | default: 'Highlights' | escape }}"
+    >
+      <div class="itm__track">
+        <div class="itm__group">
+          {% for block in section.blocks %}
+            <div class="itm__item" {{ block.shopify_attributes }}>
+              {% if block.settings.icon_image != blank
+                or block.settings.custom_svg != blank
+                or block.settings.icon_type != 'none'
+              %}
+                <span class="itm__icon" aria-hidden="true">
+                  {% if block.settings.icon_image != blank %}
+                    {{
+                      block.settings.icon_image
+                      | image_url: width: 140
+                      | image_tag: loading: 'lazy', class: 'itm__icon-image', alt: ''
+                    }}
+
+                  {% elsif block.settings.custom_svg != blank %}
+                    {{ block.settings.custom_svg }}
+
+                  {% else %}
+                    {% case block.settings.icon_type %}
+                      {% when 'sparkle' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/>
+                        </svg>
+
+                      {% when 'waves' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="M2 7c3-3 5 3 8 0s5-3 8 0 3 1 4 0M2 12c3-3 5 3 8 0s5-3 8 0 3 1 4 0M2 17c3-3 5 3 8 0s5-3 8 0 3 1 4 0"/>
+                        </svg>
+
+                      {% when 'moon' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="M20.3 15.8A9 9 0 0 1 8.2 3.7a9.2 9.2 0 1 0 12.1 12.1Z"/><path d="M17.8 3v3M16.3 4.5h3"/>
+                        </svg>
+
+                      {% when 'diamond' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="m7 3 10 0 5 6-10 12L2 9l5-6Z"/><path d="M2 9h20M7 3l5 18L17 3"/>
+                        </svg>
+
+                      {% when 'flower' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.25"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <circle cx="12" cy="12" r="2.2"/><path d="M12 9.7C6 3 18 1 14 9.9M14.1 11.1c9-2 8 10-.2 4M13 14.1c3 9-9 9-4.2.1M10 13.5c-9 4-10-8-1-4M10.5 10c-5-8 7-10 3-1"/>
+                        </svg>
+
+                      {% when 'star' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="m12 2 3.1 6.5 7.1 1-5.1 5 .9 7.2-6-3.5-6.1 3.5 1.1-7.2-5.2-5 7.1-1L12 2Z"/>
+                        </svg>
+
+                      {% when 'lines' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="m2 5 20 14M2 11l13 9M10 3l12 9"/>
+                        </svg>
+
+                      {% when 'bottle' %}
+                        <svg
+                          viewBox="0 0 24 24"
+
+                          fill="none"
+
+                          stroke="currentColor"
+
+                          stroke-width="1.35"
+
+                          stroke-linecap="round"
+
+                          stroke-linejoin="round"
+                        >
+                          <path d="M10 3.5h4v3h-4zM9 8h6M8 9h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 16 20H8a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 8 9Z"/>
+                        </svg>
+                    {% endcase %}
+                  {% endif %}
+                </span>
+              {% endif %}
+
+              {% if block.settings.text != blank %}
+                <span class="itm__copy">
+                  {{ block.settings.text | escape | newline_to_br }}
+
+                  {% if block.settings.subtitle != blank -%}
+                    <span class="itm__subtitle">{{ block.settings.subtitle | escape }}</span>
+                  {%- endif %}
+                </span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  #IconMarquee-{{ section.id }} {
+
+
+
+    position: relative;
+
+
+
+    isolation: isolate;
+
+
+
+    width: 100%;
+
+
+
+    height: var(--itm-height);
+
+
+
+    background: var(--itm-bg);
+
+
+
+    color: var(--itm-color);
+
+
+
+    border-radius: var(--itm-radius);
+
+
+
+    border-top: {{ section.settings.border_width }}px solid var(--itm-border-color);
+
+
+
+    border-bottom: {{ section.settings.border_width }}px solid var(--itm-border-color);
+
+
+
+    overflow: hidden;
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__background {
+
+
+
+    position: absolute;
+    z-index: 0;
+
+
+
+    inset: 0;
+
+
+
+    background-position: center;
+
+
+
+    background-size: cover;
+
+
+
+    pointer-events: none;
+
+
+
+  }
+
+
+
+  {% assign itm_glass_alpha = section.settings.glass_opacity | divided_by: 100.0 %}
+
+  #IconMarquee-{{ section.id }} .itm__glass {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 1;
+
+    pointer-events: none;
+
+    {% comment %} background: {{ section.settings.glass_color | color_modify: 'alpha', itm_glass_alpha }}; {% endcomment %}
+    background: #263B2CB3;
+
+    -webkit-backdrop-filter: blur({{ section.settings.glass_blur }}px) saturate({{ section.settings.glass_saturation }}%);
+
+    backdrop-filter: blur({{ section.settings.glass_blur }}px) saturate({{ section.settings.glass_saturation }}%);
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__viewport {
+
+
+
+    position: relative;
+    z-index: 2;
+
+
+
+    height: 100%;
+
+
+
+    width: 100%;
+
+
+
+    overflow: hidden;
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+  }
+
+
+
+  {% if section.settings.edge_fade %}
+
+
+
+  #IconMarquee-{{ section.id }} .itm__viewport--fade {
+
+
+
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 {{ section.settings.fade_width }}%, #000 {{ 100 | minus: section.settings.fade_width }}%, transparent);
+
+
+
+    mask-image: linear-gradient(90deg, transparent, #000 {{ section.settings.fade_width }}%, #000 {{ 100 | minus: section.settings.fade_width }}%, transparent);
+
+
+
+  }
+
+
+
+  {% endif %}
+
+
+
+  #IconMarquee-{{ section.id }} .itm__track {
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    width: max-content;
+
+
+
+    will-change: transform;
+
+
+
+    animation: itm-scroll-{{ uid }} var(--itm-duration, 30s) linear infinite;
+
+
+
+    animation-direction: {{ section.settings.direction }};
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__group {
+
+
+
+    flex: none;
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    gap: var(--itm-gap);
+
+
+
+    padding-right: var(--itm-gap);
+
+
+
+    width: max-content;
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__item {
+
+
+
+    flex: none;
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    gap: {{ section.settings.icon_text_gap }}px;
+
+
+
+    padding-inline: var(--itm-padding-x);
+
+
+
+    white-space: nowrap;
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__icon {
+    flex: 0 0 var(--itm-icon-size);
+    height: var(--itm-icon-size);
+    width: var(--itm-icon-size);
+    color: var(--itm-icon-color);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__icon svg,
+
+
+
+  #IconMarquee-{{ section.id }} .itm__icon img {
+
+
+
+    display: block;
+
+
+
+    height: 100%;
+
+
+
+    width: 100%;
+
+
+
+    object-fit: contain;
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__icon svg { stroke-width: {{ section.settings.svg_stroke_width | divided_by: 10.0 }}; }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__copy {
+
+
+
+    display: block;
+
+
+
+    font-size: var(--itm-font);
+
+
+
+    font-weight: {{ section.settings.font_weight }};
+
+
+
+    letter-spacing: var(--itm-letter-spacing);
+
+
+
+    line-height: {{ section.settings.line_height | divided_by: 10.0 }};
+
+
+
+    text-transform: {{ section.settings.text_transform }};
+
+
+
+    font-family: "Degular Mono";
+
+
+
+  }
+
+
+
+  #IconMarquee-{{ section.id }} .itm__subtitle { display: block; opacity: .75; }
+
+
+
+  {% if section.settings.pause_on_hover %}
+
+
+
+    #IconMarquee-{{ section.id }}:hover .itm__track { animation-play-state: paused; }
+
+
+
+  {% endif %}
+
+
+
+  @keyframes itm-scroll-{{ uid }} {
+
+
+
+    from { transform: translate3d(0,0,0); }
+
+
+
+    to { transform: translate3d(calc(-1 * var(--itm-distance, 400px)),0,0); }
+
+
+
+  }
+
+
+
+  @media (max-width: 749px) {
+
+
+
+    #IconMarquee-{{ section.id }} { height: var(--itm-height-mobile); }
+
+
+
+    #IconMarquee-{{ section.id }} .itm__group { gap: var(--itm-gap-mobile); padding-right: var(--itm-gap-mobile); }
+
+
+
+    #IconMarquee-{{ section.id }} .itm__icon { flex-basis: var(--itm-icon-size-mobile); width: var(--itm-icon-size-mobile); height: var(--itm-icon-size-mobile); }
+
+
+
+    #IconMarquee-{{ section.id }} .itm__copy { font-size: var(--itm-font-mobile); }
+
+
+
+  }
+
+
+
+  @media (prefers-reduced-motion: reduce) {
+
+
+
+    #IconMarquee-{{ section.id }} .itm__track { animation: none; }
+
+
+
+  }
+</style>
+
+<script>
+  (function () {
+    var id = 'IconMarquee-{{ section.id }}';
+
+    function setup() {
+      var root = document.getElementById(id);
+
+      if (!root) return;
+
+      if (root._itmResizeObserver) root._itmResizeObserver.disconnect();
+
+      var track = root.querySelector('.itm__track');
+
+      var group = root.querySelector('.itm__group');
+
+      var viewport = root.querySelector('.itm__viewport');
+
+      if (!track || !group || !viewport) return;
+
+      // Remove previous copies before measuring; safe for Theme Editor re-initialization.
+
+      track.querySelectorAll('.itm__group--clone').forEach(function (el) {
+        el.remove();
+      });
+
+      group.querySelectorAll('.itm__item--clone').forEach(function (el) {
+        el.remove();
+      });
+
+      var originals = Array.from(group.children);
+
+      if (!originals.length) return;
+
+      // Fill the full viewport before duplicating the sequence for a gap-free loop.
+
+      var guard = 0;
+
+      while (group.getBoundingClientRect().width < viewport.clientWidth + 20 && guard < 100) {
+        originals.forEach(function (el) {
+          var copy = el.cloneNode(true);
+
+          copy.classList.add('itm__item--clone');
+
+          copy.removeAttribute('data-shopify-editor-block');
+
+          group.appendChild(copy);
+        });
+
+        guard++;
+      }
+
+      var clone = group.cloneNode(true);
+
+      clone.classList.add('itm__group--clone');
+
+      clone.setAttribute('aria-hidden', 'true');
+
+      clone.querySelectorAll('[data-shopify-editor-block]').forEach(function (el) {
+        el.removeAttribute('data-shopify-editor-block');
+      });
+
+      track.appendChild(clone);
+
+      var distance = group.getBoundingClientRect().width;
+
+      var speed = Math.max(10, Number(root.dataset.speed) || 45);
+
+      track.style.setProperty('--itm-distance', distance + 'px');
+
+      track.style.setProperty('--itm-duration', distance / speed + 's');
+    }
+
+    function boot() {
+      setup();
+
+      var root = document.getElementById(id);
+
+      if (!root) return;
+
+      var resizeTimer;
+
+      if ('ResizeObserver' in window) {
+        var obs = new ResizeObserver(function () {
+          clearTimeout(resizeTimer);
+
+          resizeTimer = setTimeout(setup, 100);
+        });
+
+        var viewport = root.querySelector('.itm__viewport');
+
+        if (viewport) obs.observe(viewport);
+
+        root._itmResizeObserver = obs;
+      } else {
+        window.addEventListener('resize', setup);
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+
+    document.addEventListener('shopify:section:load', function (event) {
+      if (event.target && event.target.querySelector('#' + id)) boot();
+    });
+  })();
+</script>
+
+{% schema %}{
+  "name": "Icon + text marquee",
+  "tag": "section",
+  "class": "shopify-section-icon-marquee",
+  "settings": [
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    {
+      "type": "header",
+      "content": "Marquee movement"
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Scroll speed (pixels / second)",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "default": 45
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Scroll direction",
+      "options": [
+        {
+          "value": "normal",
+          "label": "Right to left"
+        },
+        {
+          "value": "reverse",
+          "label": "Left to right"
+        }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause on hover",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "accessibility_label",
+      "label": "Accessibility label",
+      "default": "Our features"
+    },
+    {
+      "type": "header",
+      "content": "Background and borders"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background color",
+      "default": "#102018"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Optional background image"
+    },
+    {
+      "type": "range",
+      "id": "background_image_opacity",
+      "label": "Background image opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 100,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Glass overlay"
+    },
+    {
+      "type": "checkbox",
+      "id": "glass_enabled",
+      "label": "Enable glass effect",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "glass_color",
+      "label": "Glass tint color",
+      "default": "#14251C"
+    },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass tint opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "glass_blur",
+      "label": "Glass blur",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "glass_saturation",
+      "label": "Background saturation",
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 110
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color (SVG)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "fade_color",
+      "label": "Fade color",
+      "default": "#102018"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Top/bottom border thickness",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#324338"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "edge_fade",
+      "label": "Fade items at edges",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "fade_width",
+      "label": "Edge fade width",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "default": 8,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Desktop layout"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Bar height",
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "default": 62,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "Gap between blocks",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "item_padding",
+      "label": "Block horizontal padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_text_gap",
+      "label": "Icon to text gap",
+      "min": 2,
+      "max": 40,
+      "step": 1,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 12,
+      "max": 80,
+      "step": 2,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "svg_stroke_width",
+      "label": "Preset SVG line weight (x 0.1)",
+      "min": 8,
+      "max": 25,
+      "step": 1,
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "default": 11,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semibold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing (x 0.1px)",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Line height (x 0.1)",
+      "min": 10,
+      "max": 25,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text style",
+      "options": [
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "none",
+          "label": "Normal case"
+        },
+        {
+          "value": "capitalize",
+          "label": "Capitalize"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "header",
+      "content": "Mobile layout"
+    },
+    {
+      "type": "range",
+      "id": "height_mobile",
+      "label": "Mobile bar height",
+      "min": 30,
+      "max": 120,
+      "step": 2,
+      "default": 52,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "item_gap_mobile",
+      "label": "Mobile gap between blocks",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "icon_size_mobile",
+      "label": "Mobile icon size",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "default": 22,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Mobile font size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "default": 10,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Icon + text",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Icon image (SVG or PNG)",
+          "info": "Overrides the preset icon. Use a transparent image."
+        },
+        {
+          "type": "textarea",
+          "id": "custom_svg",
+          "label": "Custom SVG code",
+          "info": "Paste full SVG markup. Used when no icon image is selected."
+        },
+        {
+          "type": "select",
+          "id": "icon_type",
+          "label": "Preset icon",
+          "options": [
+            {
+              "value": "flower",
+              "label": "Flower"
+            },
+            {
+              "value": "lines",
+              "label": "Diagonal lines"
+            },
+            {
+              "value": "waves",
+              "label": "Waves"
+            },
+            {
+              "value": "moon",
+              "label": "Moon"
+            },
+            {
+              "value": "sparkle",
+              "label": "Sparkle"
+            },
+            {
+              "value": "diamond",
+              "label": "Diamond"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "bottle",
+              "label": "Perfume bottle"
+            },
+            {
+              "value": "none",
+              "label": "No icon"
+            }
+          ],
+          "default": "flower"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Main text",
+          "default": "DIVINE\nWOOD"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Optional subtitle"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon + text marquee",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon_type": "flower",
+            "text": "DIVINE\nWOOD"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_type": "lines",
+            "text": "AWAKENING\nENERGY"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_type": "waves",
+            "text": "SUBLIME\nDREAM"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_type": "moon",
+            "text": "DEEP\nBEAUTY"
+          }
+        }
+      ]
+    }
+  ]
+}{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

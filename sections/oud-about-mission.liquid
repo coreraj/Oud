@@ -1,0 +1,194 @@
+{% assign title_id = 'OudAboutTitle-' | append: section.id %}
+<section id="OudAbout-{{ section.id }}" class="oab-about oab-mission" {% render 'oud-about-attributes', section: section, surface: true %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}<div class="oab-wrap"><div class="oab-section-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div><div class="oab-mission-grid"><figure class="oab-bottle oab-reveal">{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-bottle.webp', class: '', alt: section.settings.image_alt, decorative: false, width: 1920, height: 1080, sizes: '(min-width: 900px) 50vw, 100vw', loading: 'lazy', priority: 'auto' %}{% if section.settings.caption != blank %}<figcaption>{{ section.settings.caption | escape }}</figcaption>{% endif %}</figure><div class="oab-mission-text oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<div class="oab-rich" data-oud-type="body">{{ section.settings.description }}</div>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#heritage', class: 'oab-btn oab-btn-dark', arrow: '↘' %}</div></div></div>
+</section>
+{% render 'oud-texture-section-setting', section: section %}
+{% schema %}
+{
+  "name": "OUD About - Mission",
+  "tag": "section",
+  "class": "oud-about-shopify-section",
+  "enabled_on": {
+    "templates": [
+      "page"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Section anchor",
+      "default": "mission"
+    },
+    {
+      "type": "text",
+      "id": "index_label",
+      "label": "Section number and label",
+      "default": "03 / OUR MISSION"
+    },
+    {
+      "type": "text",
+      "id": "index_note",
+      "label": "Section note",
+      "default": "OPEN THE GATES"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made for the curious"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Open\nthe"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_accent",
+      "label": "Heading accent",
+      "default": "gates."
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Oud Theory exists to open the gates. To create modern fragrances that invite more people into the world of oud. To replace intimidation with curiosity.</p><p>Our mission is to make oud more approachable, inspiring discovery and a deeper appreciation of its many expressions.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Explore our perspective"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Oud Theory green fragrance bottle surrounded by climbing foliage"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Image caption",
+      "default": "FOREST IN A BOTTLE."
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable section animations",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f9fff3"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#181818"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Heading accent color",
+      "default": "#347751"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Body text color",
+      "default": "#38443b"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading maximum",
+      "default": 94,
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading maximum",
+      "default": 65,
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "default": 78,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "default": 95,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "default": 47,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "default": 54,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD About - Mission"
+    }
+  ]
+}
+{% endschema %}

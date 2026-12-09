@@ -1,0 +1,341 @@
+{% liquid
+  assign sid = 'oud-notes-' | append: section.id
+  assign texture_alpha = section.settings.texture_opacity | divided_by: 100.0
+  assign overlay_alpha = section.settings.overlay_opacity | divided_by: 100.0
+%}
+<section
+  id="{{ sid }}"
+  class="oud-notes"
+  style="--notes-bg:{{ section.settings.background_color }};--notes-ink:{{ section.settings.text_color }};--notes-muted:{{ section.settings.muted_color }};--notes-accent:{{ section.settings.active_color }};--notes-radius:{{ section.settings.image_radius }}px;--notes-gap:{{ section.settings.column_gap }}px;--notes-pad-top:{{ section.settings.padding_top }}px;--notes-pad-bottom:{{ section.settings.padding_bottom }}px;--notes-texture-alpha:{{ texture_alpha }};--notes-overlay:{{ section.settings.overlay_color | color_modify: 'alpha', overlay_alpha }};--notes-img-ratio:{{ section.settings.image_ratio }};--notes-title-size:{{ section.settings.heading_size }}px;--notes-note-size:{{ section.settings.note_size }}px;--notes-body-size:{{ section.settings.body_size }}px;"
+>
+  <div class="oud-notes__background" aria-hidden="true">
+    {% if section.settings.texture_image != blank %}
+      <div
+        class="oud-notes__texture"
+        style="background-image:url('{{ section.settings.texture_image | image_url: width: 2400 }}')"
+      ></div>
+    {% endif %}
+    <div class="oud-notes__overlay"></div>
+  </div>
+  <div class="oud-notes__wrap">
+    {% if section.settings.heading != blank or section.settings.subtitle != blank %}
+      <header class="oud-notes__intro">
+        {% if section.settings.heading != blank %}
+          <h2>{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        {% if section.settings.subtitle != blank %}
+          <div class="oud-notes__subtitle">{{ section.settings.subtitle | newline_to_br }}</div>
+        {% endif %}
+      </header>
+    {% endif %}
+    <div class="oud-notes__layout">
+      <div class="oud-notes__list" aria-label="Fragrance notes">
+        {% if section.settings.eyebrow != blank %}
+          <p class="oud-notes__eyebrow"><span></span>{{ section.settings.eyebrow | escape }}</p>
+        {% endif %}
+        {% for block in section.blocks %}
+          {% if block.type == 'note' %}
+            <button
+              type="button"
+              class="oud-notes__item{% if forloop.first %} is-active{% endif %}"
+              data-note-control="{{ forloop.index0 }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.title | escape }}
+            </button>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="oud-notes__visual" aria-live="off">
+        {% for block in section.blocks %}
+          {% if block.type == 'note' %}
+            <div
+              class="oud-notes__visual-panel{% if forloop.first %} is-active{% endif %}"
+              data-note-image="{{ forloop.index0 }}"
+              {% unless forloop.first %}
+                aria-hidden="true"
+              {% endunless %}
+            >
+              {% if block.settings.image != blank %}
+                {{
+                  block.settings.image
+                  | image_url: width: 1100
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360,540,750,1100',
+                    sizes: '(max-width: 749px) 100vw, 33vw',
+                    class: 'oud-notes__image'
+                }}
+              {% else -%}
+                {{- 'product-1' | placeholder_svg_tag: 'oud-notes__placeholder' -}}
+              {%- endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="oud-notes__details" aria-live="polite" aria-atomic="true">
+        {% for block in section.blocks %}
+          {% if block.type == 'note' %}
+            <div
+              class="oud-notes__detail{% if forloop.first %} is-active{% endif %}"
+              data-note-content="{{ forloop.index0 }}"
+              {% unless forloop.first %}
+                hidden
+              {% endunless %}
+            >
+              {% if block.settings.content_heading != blank %}
+                <h3>{{ block.settings.content_heading | escape }}</h3>
+              {% endif %}
+              {{ block.settings.description }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #{{ sid }}{position:relative;isolation:isolate;background:var(--notes-bg);color:var(--notes-ink);font-family: "Degular Mono";padding:var(--notes-pad-top) 0 var(--notes-pad-bottom)}
+  #{{ sid }} .oud-notes__background{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  #{{ sid }} .oud-notes__texture{
+    position:absolute;
+    inset:0;
+    opacity:var(--notes-texture-alpha);
+    {% comment %} background-position:center; {% endcomment %}
+    {% comment %} background-size:cover; {% endcomment %}
+    background-size: 100%;
+    {% comment %} background-repeat:repeat {% endcomment %}
+    background-repeat: no-repeat;
+    background-position-y: -24px;
+    }
+  #{{ sid }} .oud-notes__overlay{position:absolute;inset:0;background:var(--notes-overlay)}
+  #{{ sid }} .oud-notes__wrap{max-width:1340px;margin:0 auto;width:100%}
+  #{{ sid }} .oud-notes__intro{text-align:center;margin:0 auto 30px;max-width:850px}
+  #{{ sid }} .oud-notes__intro h2{font-family:inherit;font-weight:400;font-size:var(--notes-title-size);line-height:1.12;margin:0 0 14px;color:inherit}
+  #{{ sid }} .oud-notes__subtitle{font-size:13px;line-height:1.55;
+    {% comment %} letter-spacing:.14em; {% endcomment %}
+    {% comment %} text-transform:uppercase {% endcomment %}
+  }
+  #{{ sid }} .oud-notes__layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.17fr) minmax(0,1fr);gap:var(--notes-gap);align-items:center}
+  #{{ sid }} .oud-notes__list{display:flex;flex-direction:column;align-items:flex-end;gap:18px;min-width:0;padding-right: 50px;}
+  #{{ sid }} .oud-notes__eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:12px;margin:0 0 6px;color:var(--notes-muted)}
+  #{{ sid }} .oud-notes__eyebrow span{display:block;width:32px;height:1px;background:currentColor}
+  #{{ sid }} .oud-notes__item{
+    appearance:none;
+    background:none;
+    border:0;
+    padding:0;
+    font:400 var(--notes-note-size)/1.2 "Degular Mono";
+    color:var(--notes-ink);
+    text-align:left;
+    cursor:pointer;
+    transition:color .25s ease,transform .25s ease,opacity .25s ease;opacity:.8;
+    text-transform: uppercase;
+  }
+  #{{ sid }} .oud-notes__item:hover,#{{ sid }} .oud-notes__item.is-active{opacity:1;color:var(--notes-accent);transform:translateX(4px)}
+  #{{ sid }} .oud-notes__item:focus-visible{outline:2px solid var(--notes-accent);outline-offset:5px}
+  #{{ sid }} .oud-notes__visual{position:relative;width:100%;aspect-ratio:var(--notes-img-ratio);border-radius:var(--notes-radius);overflow:hidden;background:rgba(30,40,28,.08)}
+  #{{ sid }} .oud-notes__visual-panel{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .65s cubic-bezier(.2,.7,.2,1), transform 1s ease,visibility .65s ease}
+  #{{ sid }} .oud-notes__visual-panel.is-active{opacity:1;visibility:visible;transform:scale(1);z-index:1}
+  #{{ sid }} .oud-notes__image,#{{ sid }} .oud-notes__placeholder{display:block;width:100%;height:100%;object-fit:cover}
+  #{{ sid }} .oud-notes__details{min-width:0;color:var(--notes-muted)}
+  #{{ sid }} .oud-notes__detail{animation:oudNotesAppear-{{ section.id | replace: '-', '' | replace: '_', '' }} .45s ease both;font-size:var(--notes-body-size);line-height:1.7;letter-spacing:.02em}
+  #{{ sid }} .oud-notes__detail[hidden]{display:none!important}
+  #{{ sid }} .oud-notes__detail h3{font-family:inherit;color:var(--notes-ink);font-size:20px;font-weight:500;letter-spacing:0;margin:0 0 15px}
+  #{{ sid }} .oud-notes__detail p{margin:0 0 18px}
+  @keyframes oudNotesAppear-{{ section.id | replace: '-', '' | replace: '_', '' }}{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:1340px){#{{ sid }} .oud-notes__wrap{width:calc(100% - 50px)}}
+  @media(max-width:989px){#{{ sid }} .oud-notes__layout{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:25px}#{{ sid }} .oud-notes__details{grid-column:1/-1}#{{ sid }} .oud-notes__list{gap:15px}}
+  @media(max-width:749px){#{{ sid }} .oud-notes__intro{margin-bottom:24px}#{{ sid }} .oud-notes__intro h2{font-size:min(var(--notes-title-size),32px)}#{{ sid }} .oud-notes__layout{grid-template-columns:1fr;gap:18px}#{{ sid }} .oud-notes__list{display:flex;flex-direction:row;flex-wrap:wrap;gap:9px;align-items:center}#{{ sid }} .oud-notes__eyebrow{width:100%;margin-bottom:2px}#{{ sid }} .oud-notes__item{font-size:15px;padding:10px 13px;border:1px solid rgba(50,70,54,.2);border-radius:24px;background:rgba(255,255,255,.2)}#{{ sid }} .oud-notes__item.is-active{background:rgba(255,255,255,.55);transform:none}#{{ sid }} .oud-notes__visual{max-height:480px}#{{ sid }} .oud-notes__details{grid-column:auto}}
+  @media(prefers-reduced-motion:reduce){#{{ sid }} .oud-notes__visual-panel,#{{ sid }} .oud-notes__detail,#{{ sid }} .oud-notes__item{transition:none;animation:none}}
+</style>
+<script>
+  (()=>{
+   const id={{ sid | json }};
+   function init(){
+    const root=document.getElementById(id);
+    if(!root||root.dataset.notesInit==='true')return;
+    root.dataset.notesInit='true';
+    const controls=[...root.querySelectorAll('[data-note-control]')];
+    const images=[...root.querySelectorAll('[data-note-image]')];
+    const descriptions=[...root.querySelectorAll('[data-note-content]')];
+    let selected=-1;
+    function select(index){
+     if(index===selected||index<0)return;
+     selected=index;
+     controls.forEach((el,i)=>{const active=i===index;el.classList.toggle('is-active',active);el.setAttribute('aria-pressed',String(active));});
+     images.forEach((el,i)=>{const active=i===index;el.classList.toggle('is-active',active);el.setAttribute('aria-hidden',String(!active));});
+     descriptions.forEach((el,i)=>{el.hidden=i!==index;el.classList.toggle('is-active',i===index);});
+    }
+    controls.forEach((el,i)=>{el.addEventListener('mouseenter',()=>select(i));el.addEventListener('focus',()=>select(i));el.addEventListener('click',()=>select(i));});
+    root.addEventListener('shopify:block:select',e=>{const el=e.target.closest('[data-note-control]');if(el)select(controls.indexOf(el));});
+    select(0);
+   }
+   init();
+   if(!window.oudNotesHandlers)window.oudNotesHandlers={};
+   window.oudNotesHandlers[id]=init;
+   if(!window.oudNotesShopifyListener){window.oudNotesShopifyListener=true;document.addEventListener('shopify:section:load',e=>{e.target.querySelectorAll('.oud-notes').forEach(el=>{el.dataset.notesInit='false';window.oudNotesHandlers[el.id]?.();});});}
+  })();
+</script>
+{% schema %}
+{
+  "name": "OUD Fragrance notes",
+  "tag": "section",
+  "class": "oud-fragrance-notes-section",
+  "settings": [
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    { "type": "header", "content": "Section heading" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Art of Nature," },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "A MASTERFULLY CURATED BLEND OF RARE BOTANICAL EXTRACTS\nAND PRECIOUS ESSENTIAL OILS, DESIGNED TO EVOLVE BEAUTIFULLY ON YOUR SKIN."
+    },
+    { "type": "text", "id": "eyebrow", "label": "Notes label", "default": "FRAGRANCE NOTES" },
+    { "type": "header", "content": "Background and texture" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#F4F2EB" },
+    { "type": "image_picker", "id": "texture_image", "label": "Background texture image" },
+    {
+      "type": "range",
+      "id": "texture_opacity",
+      "label": "Texture opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 35
+    },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#F4F2EB" },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#173A2F" },
+    { "type": "color", "id": "muted_color", "label": "Description color", "default": "#66756B" },
+    { "type": "color", "id": "active_color", "label": "Active note color", "default": "#183E2D" },
+    { "type": "header", "content": "Sizing and spacing" },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        { "value": "1 / 1", "label": "Square" },
+        { "value": "3 / 4", "label": "Portrait 3:4" },
+        { "value": "4 / 5", "label": "Portrait 4:5" },
+        { "value": "4 / 3", "label": "Landscape 4:3" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size",
+      "min": 20,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "note_size",
+      "label": "Note font size",
+      "min": 15,
+      "max": 45,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description font size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Fragrance note",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Note title", "default": "Amber Resin" },
+        { "type": "image_picker", "id": "image", "label": "Image on hover" },
+        { "type": "text", "id": "content_heading", "label": "Description heading", "default": "The essence of nature" },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Note description",
+          "default": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 15,
+  "presets": [
+    {
+      "name": "OUD Fragrance notes",
+      "blocks": [
+        { "type": "note", "settings": { "title": "Amber Resin" } },
+        { "type": "note", "settings": { "title": "White Jasmine" } },
+        { "type": "note", "settings": { "title": "Cedarwood" } },
+        { "type": "note", "settings": { "title": "Vanilla Orchid" } },
+        { "type": "note", "settings": { "title": "Bergamot Citrus" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

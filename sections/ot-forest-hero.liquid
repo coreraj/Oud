@@ -1,0 +1,52 @@
+{{ 'ot-design.css' | asset_url | stylesheet_tag }}
+<section
+  class="ot-section ot-forest-hero"
+  id="ot-hero-{{ section.id }}"
+  style="--hero-height:{{ section.settings.height }}px;--mobile-height:{{ section.settings.mobile_height }}px"
+>
+  <div class="ot-hero-media">
+    {% if section.settings.video != blank -%}
+      {{-
+        section.settings.video
+        | video_tag: autoplay: true, loop: true, muted: true, controls: false, image_size: '2000x'
+      -}}
+    {%- elsif section.settings.image != blank -%}
+      <picture>
+        {%- if section.settings.mobile_image != blank %}
+          <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 900 }}">
+        {% endif -%}
+        {{-
+          section.settings.image
+          | image_url: width: 2400
+          | image_tag: loading: 'eager', widths: '750,1100,1500,2000,2400'
+        -}}
+      </picture>
+    {%- else %}
+      <div class="ot-placeholder">Add your forest hero image or video</div>
+    {% endif %}
+  </div>
+  <div class="ot-hero-shade"></div>
+  <div class="ot-hero-content ot-wrap">
+    <div class="ot-hero-copy" style="text-align:{{ section.settings.alignment }}">
+      {% if section.settings.eyebrow != blank -%}
+        <span class="ot-eyebrow">{{ section.settings.eyebrow }}</span>
+      {%- endif -%}
+      {%- if section.settings.title != blank %}
+        <h1>{{ section.settings.title }}</h1>
+      {% endif -%}
+      {%- if section.settings.text != blank %}
+        <p>{{ section.settings.text }}</p>
+      {% endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a class="ot-btn" href="{{ section.settings.button_link }}">{{ section.settings.button_label }}</a>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+<style>
+  #ot-hero-{{ section.id }}{position:relative;height:var(--hero-height);overflow:hidden;background:#172c23;color:#fff}#ot-hero-{{ section.id }} .ot-hero-media,#ot-hero-{{ section.id }} .ot-hero-shade{position:absolute;inset:0}#ot-hero-{{ section.id }} video,#ot-hero-{{ section.id }} picture,#ot-hero-{{ section.id }} picture img{height:100%;width:100%;object-fit:cover}#ot-hero-{{ section.id }} .ot-hero-shade{background:#000;opacity:{{ section.settings.overlay | divided_by: 100.0 }}}#ot-hero-{{ section.id }} .ot-hero-content{height:100%;display:flex;align-items:{{ section.settings.vertical_align }};position:relative;padding-top:40px;padding-bottom:40px}#ot-hero-{{ section.id }} .ot-hero-copy{max-width:650px;width:100%;margin-inline:{% if section.settings.alignment == 'center' %}auto{% else %}0{% endif %}}#ot-hero-{{ section.id }} h1{font-size:clamp(42px,6vw,88px);line-height:1;margin:12px 0}#ot-hero-{{ section.id }} p{font-size:16px}@media(max-width:749px){#ot-hero-{{ section.id }}{height:var(--mobile-height)}#ot-hero-{{ section.id }} h1{font-size:44px}}
+</style>
+{% schema %}{"name":"OT Forest Hero","settings":[
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},{"type":"image_picker","id":"image","label":"Desktop background"},{"type":"image_picker","id":"mobile_image","label":"Mobile background"},{"type":"video","id":"video","label":"Background video (overrides image)"},{"type":"range","id":"height","label":"Desktop height","min":300,"max":900,"step":10,"default":590,"unit":"px"},{"type":"range","id":"mobile_height","label":"Mobile height","min":250,"max":800,"step":10,"default":480,"unit":"px"},{"type":"range","id":"overlay","label":"Overlay opacity","min":0,"max":80,"step":5,"default":10,"unit":"%"},{"type":"select","id":"alignment","label":"Text alignment","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}],"default":"center"},{"type":"select","id":"vertical_align","label":"Vertical alignment","options":[{"value":"flex-start","label":"Top"},{"value":"center","label":"Middle"},{"value":"flex-end","label":"Bottom"}],"default":"center"},{"type":"text","id":"eyebrow","label":"Eyebrow"},{"type":"richtext","id":"title","label":"Headline"},{"type":"textarea","id":"text","label":"Description"},{"type":"text","id":"button_label","label":"Button label"},{"type":"url","id":"button_link","label":"Button link"}],"presets":[{"name":"OT Forest Hero"}]}{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

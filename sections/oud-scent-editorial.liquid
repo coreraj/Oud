@@ -1,0 +1,1123 @@
+{% liquid
+  assign sid = 'oud-scent-editorial-' | append: section.id
+  assign texture_alpha = section.settings.texture_opacity | divided_by: 100.0
+  assign overlay_alpha = section.settings.overlay_opacity | divided_by: 100.0
+%}
+
+<section
+  id="{{ sid }}"
+  class="oud-scent-editorial"
+  style="
+    --scent-editorial-inactive:{{ section.settings.inactive_color }};
+    --scent-editorial-copy-gap:{{ section.settings.description_gap }}px;
+    --scent-editorial-bg:{{ section.settings.background_color }};
+    --scent-editorial-ink:{{ section.settings.text_color }};
+    --scent-editorial-muted:{{ section.settings.muted_color }};
+    --scent-editorial-accent:{{ section.settings.active_color }};
+    --scent-editorial-radius:{{ section.settings.image_radius }}px;
+    --scent-editorial-gap:{{ section.settings.column_gap }}px;
+    --scent-editorial-pad-top:{{ section.settings.padding_top }}px;
+    --scent-editorial-pad-bottom:{{ section.settings.padding_bottom }}px;
+    --scent-editorial-texture-alpha:{{ texture_alpha }};
+    --scent-editorial-overlay:{{ section.settings.overlay_color | color_modify: 'alpha', overlay_alpha }};
+    --scent-editorial-img-ratio:{{ section.settings.image_ratio }};
+    --scent-editorial-title-size:{{ section.settings.heading_size }}px;
+    --scent-editorial-note-size:{{ section.settings.note_size }}px;
+    --scent-editorial-body-size:{{ section.settings.body_size }}px;
+  "
+>
+
+  <!-- BACKGROUND AND TEXTURE -->
+
+  <div
+    class="oud-scent-editorial__background"
+    aria-hidden="true"
+  >
+    {% if section.settings.texture_image != blank %}
+      <div
+        class="oud-scent-editorial__texture"
+        style="background-image:url('{{ section.settings.texture_image | image_url: width: 2400 }}')"
+      ></div>
+    {% endif %}
+
+    <div class="oud-scent-editorial__overlay"></div>
+  </div>
+
+  <div class="oud-scent-editorial__wrap">
+
+    <!-- CENTERED SECTION HEADING -->
+
+    {% if section.settings.show_intro %}
+
+      {% if section.settings.heading != blank or section.settings.subtitle != blank %}
+
+        <header class="oud-scent-editorial__intro">
+
+          {% if section.settings.heading != blank %}
+            <h2>
+              {{ section.settings.heading | escape }}
+            </h2>
+          {% endif %}
+
+          {% if section.settings.subtitle != blank %}
+            <div class="oud-scent-editorial__subtitle">
+              {{ section.settings.subtitle | newline_to_br }}
+            </div>
+          {% endif %}
+
+        </header>
+
+      {% endif %}
+
+    {% endif %}
+
+    <!-- BALANCED 50:50 LAYOUT -->
+
+    <div class="oud-scent-editorial__layout">
+
+      <!-- LEFT SIDE: IMAGE -->
+
+      <div
+        class="oud-scent-editorial__visual"
+        aria-live="off"
+      >
+
+        {% for block in section.blocks %}
+
+          {% if block.type == 'note' %}
+
+            <div
+              class="oud-scent-editorial__visual-panel{% if forloop.first %} is-active{% endif %}"
+              data-scent-editorial-image="{{ forloop.index0 }}"
+              {% unless forloop.first %}
+                aria-hidden="true"
+              {% endunless %}
+            >
+
+              {% if block.settings.image != blank %}
+
+                {{
+                  block.settings.image
+                  | image_url: width: 1800
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '360,540,750,1100,1500,1800',
+                    sizes: '(max-width: 749px) 100vw, 50vw',
+                    class: 'oud-scent-editorial__image'
+                }}
+
+              {% else -%}
+
+                {{- 'product-1' | placeholder_svg_tag: 'oud-scent-editorial__placeholder' -}}
+
+              {%- endif %}
+
+            </div>
+
+          {% endif %}
+
+        {% endfor %}
+
+      </div>
+
+      <!-- RIGHT SIDE: FRAGRANCE NOTES -->
+
+      <div class="oud-scent-editorial__copy">
+
+        <div
+          class="oud-scent-editorial__list"
+          aria-label="Fragrance notes"
+        >
+
+          {% if section.settings.eyebrow != blank %}
+
+            <p class="oud-scent-editorial__eyebrow">
+              {{ section.settings.eyebrow | escape }}
+            </p>
+
+          {% endif %}
+
+          {% for block in section.blocks %}
+
+            {% if block.type == 'note' %}
+
+              <button
+                type="button"
+                class="oud-scent-editorial__item{% if forloop.first %} is-active{% endif %}"
+                data-scent-editorial-control="{{ forloop.index0 }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                {{ block.settings.title | escape }}
+              </button>
+
+            {% endif %}
+
+          {% endfor %}
+
+        </div>
+
+        <!-- FRAGRANCE DESCRIPTION -->
+
+        <div
+          class="oud-scent-editorial__details"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+
+          {% for block in section.blocks %}
+
+            {% if block.type == 'note' %}
+
+              <div
+                class="oud-scent-editorial__detail{% if forloop.first %} is-active{% endif %}"
+                data-scent-editorial-content="{{ forloop.index0 }}"
+                {% unless forloop.first %}
+                  hidden
+                {% endunless %}
+              >
+
+                {% if section.settings.show_description_heading and block.settings.content_heading != blank %}
+
+                  <h3>
+                    {{ block.settings.content_heading | escape }}
+                  </h3>
+
+                {% endif %}
+
+                {{ block.settings.description }}
+
+              </div>
+
+            {% endif %}
+
+          {% endfor %}
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+
+  /* ==========================================
+     SECTION BASE
+     ========================================== */
+
+  #{{ sid }} {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    background: var(--scent-editorial-bg);
+    color: var(--scent-editorial-ink);
+    font-family: "Degular Mono";
+    padding:
+      var(--scent-editorial-pad-top)
+      0
+      var(--scent-editorial-pad-bottom);
+  }
+
+  #{{ sid }} *,
+  #{{ sid }} *::before,
+  #{{ sid }} *::after {
+    box-sizing: border-box;
+  }
+
+  /* ==========================================
+     BACKGROUND AND TEXTURE
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #{{ sid }} .oud-scent-editorial__texture {
+    position: absolute;
+    inset: 0;
+    opacity: var(--scent-editorial-texture-alpha);
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position-y: -24px;
+  }
+
+  #{{ sid }} .oud-scent-editorial__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--scent-editorial-overlay);
+  }
+
+  /* ==========================================
+     CENTERED SECTION CONTAINER
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    {% comment %} padding-inline: clamp(24px, 2.63vw, 48px); {% endcomment %}
+  }
+
+  /* ==========================================
+     CENTERED HEADING AND SUBTITLE
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__intro {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto 30px;
+    padding: 0;
+    text-align: center;
+  }
+
+  #{{ sid }} .oud-scent-editorial__intro h2 {
+    font-family: inherit;
+    font-weight: 400;
+    font-size: var(--scent-editorial-title-size);
+    line-height: 1.12;
+    margin: 0 0 14px;
+    color: inherit;
+  }
+
+  #{{ sid }} .oud-scent-editorial__subtitle {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* ==========================================
+     UPDATED 50:50 CENTERED GRID
+
+     The gap is positioned at the exact
+     horizontal center of the section.
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__layout {
+    display: grid;
+    width: 100%;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    column-gap: var(--scent-editorial-gap);
+    row-gap: var(--scent-editorial-gap);
+    align-items: start;
+    margin: 0;
+    padding: 0;
+  }
+
+  #{{ sid }} .oud-scent-editorial__visual,
+  #{{ sid }} .oud-scent-editorial__copy {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    align-self: start;
+  }
+
+  /* ==========================================
+     LEFT SIDE IMAGE
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__visual {
+    position: relative;
+    aspect-ratio: var(--scent-editorial-img-ratio);
+    border-radius: var(--scent-editorial-radius);
+    overflow: hidden;
+    background: rgba(30, 40, 28, .08);
+  }
+
+  #{{ sid }} .oud-scent-editorial__visual-panel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.02);
+
+    transition:
+      opacity .65s cubic-bezier(.2, .7, .2, 1),
+      transform 1s ease,
+      visibility .65s ease;
+  }
+
+  #{{ sid }} .oud-scent-editorial__visual-panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+    z-index: 1;
+  }
+
+  #{{ sid }} .oud-scent-editorial__image,
+  #{{ sid }} .oud-scent-editorial__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ==========================================
+     RIGHT SIDE CONTENT
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--scent-editorial-copy-gap);
+    align-items: flex-start;
+  }
+
+  #{{ sid }} .oud-scent-editorial__list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  #{{ sid }} .oud-scent-editorial__eyebrow {
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    margin: 0 0 22px;
+    color: var(--scent-editorial-ink);
+    line-height: 1.2;
+  }
+
+  /* ==========================================
+     FRAGRANCE NOTE BUTTONS
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__item {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+
+    font:
+      400
+      var(--scent-editorial-note-size)/1.05
+      "Degular Mono";
+
+    letter-spacing: .16em;
+    color: var(--scent-editorial-inactive);
+    text-align: left;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: color .25s ease;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #{{ sid }} .oud-scent-editorial__item:hover,
+  #{{ sid }} .oud-scent-editorial__item.is-active {
+    color: var(--scent-editorial-accent);
+  }
+
+  #{{ sid }} .oud-scent-editorial__item:focus-visible {
+    outline: 2px solid var(--scent-editorial-accent);
+    outline-offset: 4px;
+  }
+
+  /* ==========================================
+     FRAGRANCE DESCRIPTION
+     ========================================== */
+
+  #{{ sid }} .oud-scent-editorial__details {
+    min-width: 0;
+    width: 100%;
+    max-width: 420px;
+    color: var(--scent-editorial-muted);
+  }
+
+  #{{ sid }} .oud-scent-editorial__detail {
+    animation:
+      oudScentEditorialAppear-{{ section.id | replace: '-', '' | replace: '_', '' }}
+      .45s ease both;
+
+    font-size: var(--scent-editorial-body-size);
+    line-height: 1.4;
+    letter-spacing: .02em;
+  }
+
+  #{{ sid }} .oud-scent-editorial__detail[hidden] {
+    display: none !important;
+  }
+
+  #{{ sid }} .oud-scent-editorial__detail h3 {
+    font-family: inherit;
+    color: var(--scent-editorial-ink);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0;
+    margin: 0 0 15px;
+  }
+
+  #{{ sid }} .oud-scent-editorial__detail p {
+    margin: 0 0 18px;
+  }
+
+  #{{ sid }} .oud-scent-editorial__detail p:last-child {
+    margin-bottom: 0;
+  }
+
+  @keyframes oudScentEditorialAppear-{{ section.id | replace: '-', '' | replace: '_', '' }} {
+
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+  }
+
+  /* ==========================================
+     SMALL DESKTOP AND LAPTOP
+
+     Equal columns are maintained at
+     every desktop screen size.
+     ========================================== */
+
+  @media screen and (min-width: 750px) and (max-width: 1300px) {
+
+    #{{ sid }} .oud-scent-editorial__layout {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+      gap: min(var(--scent-editorial-gap), 40px);
+    }
+
+  }
+
+  /* ==========================================
+     TABLET RESPONSIVENESS
+     ========================================== */
+
+  @media screen and (min-width: 750px) and (max-width: 989px) {
+
+    #{{ sid }} .oud-scent-editorial__layout {
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+      gap: min(var(--scent-editorial-gap), 28px);
+    }
+
+    #{{ sid }} .oud-scent-editorial__copy {
+      gap: min(var(--scent-editorial-copy-gap), 32px);
+    }
+
+    #{{ sid }} .oud-scent-editorial__item {
+      font-size: min(var(--scent-editorial-note-size), 24px);
+    }
+
+  }
+
+  /* ==========================================
+     MOBILE — EXISTING STACKED LAYOUT
+     ========================================== */
+
+  @media screen and (max-width: 749px) {
+
+    #{{ sid }} .oud-scent-editorial__wrap {
+      padding-inline: 24px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__intro {
+      margin-bottom: 24px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__intro h2 {
+      font-size: min(var(--scent-editorial-title-size), 32px);
+    }
+
+    #{{ sid }} .oud-scent-editorial__layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__copy {
+      gap: 24px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__eyebrow {
+      margin-bottom: 16px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__item {
+      font-size: min(var(--scent-editorial-note-size), 24px);
+      line-height: 1.35;
+    }
+
+    #{{ sid }} .oud-scent-editorial__visual {
+      max-height: 480px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__details {
+      max-width: none;
+    }
+
+  }
+
+  /* REDUCED MOTION ACCESSIBILITY */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    #{{ sid }} .oud-scent-editorial__visual-panel,
+    #{{ sid }} .oud-scent-editorial__detail,
+    #{{ sid }} .oud-scent-editorial__item {
+      transition: none;
+      animation: none;
+    }
+
+  }
+
+  /* Sticky shorter column: the grid limits its travel. */
+  @media screen and (min-width: 750px) {
+    #{{ sid }} .oud-scent-editorial__layout > .oud-scent-editorial__sticky-short {
+      position: sticky;
+      top: {{ section.settings.sticky_offset | default: 90 }}px;
+      align-self: start;
+    }
+  }
+
+</style>
+
+<script>
+  (() => {
+
+    const id = {{ sid | json }};
+
+    function init() {
+
+      const root = document.getElementById(id);
+
+      if (
+        !root ||
+        root.dataset.scentEditorialInit === 'true'
+      ) return;
+
+      root.dataset.scentEditorialInit = 'true';
+
+      const controls = [
+        ...root.querySelectorAll(
+          '[data-scent-editorial-control]'
+        )
+      ];
+
+      const images = [
+        ...root.querySelectorAll(
+          '[data-scent-editorial-image]'
+        )
+      ];
+
+      const descriptions = [
+        ...root.querySelectorAll(
+          '[data-scent-editorial-content]'
+        )
+      ];
+
+      let selected = -1;
+
+      function select(index) {
+
+        if (
+          index === selected ||
+          index < 0 ||
+          index >= controls.length
+        ) return;
+
+        selected = index;
+
+        controls.forEach((el, i) => {
+
+          const active = i === index;
+
+          el.classList.toggle(
+            'is-active',
+            active
+          );
+
+          el.setAttribute(
+            'aria-pressed',
+            String(active)
+          );
+
+        });
+
+        images.forEach((el, i) => {
+
+          const active = i === index;
+
+          el.classList.toggle(
+            'is-active',
+            active
+          );
+
+          el.setAttribute(
+            'aria-hidden',
+            String(!active)
+          );
+
+        });
+
+        descriptions.forEach((el, i) => {
+
+          el.hidden = i !== index;
+
+          el.classList.toggle(
+            'is-active',
+            i === index
+          );
+
+        });
+
+      }
+
+      /* HOVER, CLICK AND KEYBOARD SUPPORT */
+
+      controls.forEach((el, i) => {
+
+        el.addEventListener(
+          'mouseenter',
+          () => select(i)
+        );
+
+        el.addEventListener(
+          'focus',
+          () => select(i)
+        );
+
+        el.addEventListener(
+          'click',
+          () => select(i)
+        );
+
+      });
+
+      /* SHOPIFY THEME EDITOR BLOCK SUPPORT */
+
+      root.addEventListener(
+        'shopify:block:select',
+        event => {
+
+          const el = event.target.closest(
+            '[data-scent-editorial-control]'
+          );
+
+          if (el) {
+            select(controls.indexOf(el));
+          }
+
+        }
+      );
+
+      select(0);
+
+      /* Keep the shorter column sticky without changing its dimensions. */
+      const visual = root.querySelector('.oud-scent-editorial__visual');
+      const copy = root.querySelector('.oud-scent-editorial__copy');
+      if (visual && copy && {{ section.settings.sticky_columns | json }}) {
+        const desktop = window.matchMedia('(min-width: 750px)');
+        const offset = {{ section.settings.sticky_offset | default: 90 | json }};
+        let frame = 0;
+        const stickyClass = 'oud-scent-editorial__sticky-short';
+        function updateSticky() {
+          frame = 0;
+          const vh = visual.getBoundingClientRect().height;
+          const ch = copy.getBoundingClientRect().height;
+          const available = document.documentElement.clientHeight - offset;
+          visual.classList.toggle(stickyClass, desktop.matches && vh + 1 < ch && vh <= available);
+          copy.classList.toggle(stickyClass, desktop.matches && ch + 1 < vh && ch <= available);
+        }
+        function scheduleSticky() {
+          if (!frame) frame = requestAnimationFrame(updateSticky);
+        }
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleSticky) : null;
+        observer?.observe(visual);
+        observer?.observe(copy);
+        window.addEventListener('resize', scheduleSticky);
+        root.addEventListener('load', scheduleSticky, true);
+        root.addEventListener('click', scheduleSticky);
+        root.addEventListener('mouseover', scheduleSticky);
+        root.addEventListener('focusin', scheduleSticky);
+        document.addEventListener('shopify:section:unload', function cleanup(event) {
+          if (event.target !== root && !event.target.contains(root)) return;
+          observer?.disconnect();
+          window.removeEventListener('resize', scheduleSticky);
+          root.removeEventListener('load', scheduleSticky, true);
+          root.removeEventListener('click', scheduleSticky);
+          root.removeEventListener('mouseover', scheduleSticky);
+          root.removeEventListener('focusin', scheduleSticky);
+          if (frame) cancelAnimationFrame(frame);
+          document.removeEventListener('shopify:section:unload', cleanup);
+        });
+        scheduleSticky();
+      }
+
+
+    }
+
+    init();
+
+    if (!window.oudScentEditorialHandlers) {
+      window.oudScentEditorialHandlers = {};
+    }
+
+    window.oudScentEditorialHandlers[id] = init;
+
+    if (!window.oudScentEditorialShopifyListener) {
+
+      window.oudScentEditorialShopifyListener = true;
+
+      document.addEventListener(
+        'shopify:section:load',
+        event => {
+
+          event.target
+            .querySelectorAll('.oud-scent-editorial')
+            .forEach(el => {
+
+              window.oudScentEditorialHandlers[el.id]?.();
+
+            });
+
+        }
+      );
+
+    }
+
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OUD Scent Editorial",
+  "tag": "section",
+  "class": "oud-scent-editorial-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Sticky columns"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_columns",
+      "label": "Sticky shorter column on desktop",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "sticky_offset",
+      "label": "Sticky top offset",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "default": 90,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "info": "Preserve this section’s own background when the OUD global texture is enabled.",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section heading"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_intro",
+      "label": "Show section heading and subtitle",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Art of Nature,"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "A MASTERFULLY CURATED BLEND OF RARE BOTANICAL EXTRACTS\nAND PRECIOUS ESSENTIAL OILS, DESIGNED TO EVOLVE BEAUTIFULLY ON YOUR SKIN."
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Notes label",
+      "default": "THE SCENT"
+    },
+    {
+      "type": "header",
+      "content": "Background and texture"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "image_picker",
+      "id": "texture_image",
+      "label": "Background texture image"
+    },
+    {
+      "type": "range",
+      "id": "texture_opacity",
+      "label": "Texture opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Description color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "active_color",
+      "label": "Active note color",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "Sizing and spacing"
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        {
+          "value": "1 / 1",
+          "label": "Square"
+        },
+        {
+          "value": "3 / 4",
+          "label": "Portrait 3:4"
+        },
+        {
+          "value": "4 / 5",
+          "label": "Portrait 4:5"
+        },
+        {
+          "value": "4 / 3",
+          "label": "Landscape 4:3"
+        }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size",
+      "min": 20,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "note_size",
+      "label": "Note font size",
+      "min": 15,
+      "max": 45,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description font size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description_heading",
+      "label": "Show description heading",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "inactive_color",
+      "label": "Inactive note color",
+      "default": "#CCCCCC"
+    },
+    {
+      "type": "range",
+      "id": "description_gap",
+      "label": "Space above description",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Fragrance note",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Note title",
+          "default": "Amber Resin"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image on hover"
+        },
+        {
+          "type": "text",
+          "id": "content_heading",
+          "label": "Description heading",
+          "default": "The essence of nature"
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "label": "Note description",
+          "default": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 15,
+  "presets": [
+    {
+      "name": "OUD Scent Editorial",
+      "blocks": [
+        {
+          "type": "note",
+          "settings": {
+            "title": "Amber Resin"
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "title": "White Jasmine"
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "title": "Cedarwood"
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "title": "Vanilla Orchid"
+          }
+        },
+        {
+          "type": "note",
+          "settings": {
+            "title": "Bergamot Citrus"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

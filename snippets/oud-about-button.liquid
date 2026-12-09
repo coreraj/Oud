@@ -1,0 +1,4 @@
+{%- if label != blank -%}
+  {%- assign destination = link | default: fallback -%}
+  {%- if destination != blank -%}<a class="{{ class }}" href="{{ destination | escape }}">{{ label | escape }} <span aria-hidden="true">{{ arrow }}</span></a>{%- endif -%}
+{%- endif -%}

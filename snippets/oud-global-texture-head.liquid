@@ -1,0 +1,7 @@
+{% if settings.oud_texture_enabled and settings.oud_texture_image != blank %}
+  {{ 'oud-global-texture.css' | asset_url | stylesheet_tag }}
+  <style>
+    :root{--oud-page-base:{{ settings.oud_texture_base }};--oud-texture-alpha:{{ settings.oud_texture_opacity | divided_by: 100.0 }};--oud-texture-scale:{{ settings.oud_texture_scale }};--oud-texture-mobile-scale:{{ settings.oud_texture_mobile_scale }}}
+  </style>
+  <script src="{{ 'oud-global-texture.js' | asset_url }}" defer></script>
+{% endif %}

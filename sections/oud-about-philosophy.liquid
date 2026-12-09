@@ -1,0 +1,194 @@
+{% assign title_id = 'OudAboutTitle-' | append: section.id %}
+<section id="OudAbout-{{ section.id }}" class="oab-about oab-manifesto" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-forest.webp', class: '', alt: section.settings.image_alt, decorative: true, width: 1672, height: 941, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% render 'oud-about-texture', section: section %}<div class="oab-manifesto-inner oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p>{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}</div>
+</section>
+{% render 'oud-texture-section-setting', section: section %}
+{% schema %}
+{
+  "name": "OUD About - Philosophy",
+  "tag": "section",
+  "class": "oud-about-shopify-section",
+  "enabled_on": {
+    "templates": [
+      "page"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Section anchor",
+      "default": "philosophy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "02 / OUR PHILOSOPHY"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Oud is not a note.\nIt is a"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_accent",
+      "label": "Heading accent",
+      "default": "landscape."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Each fragrance is a new path through the forest.\nA new interpretation. A new perspective."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show oud icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "Custom oud icon"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable section animations",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#10251b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#f9fff3"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Heading accent color",
+      "default": "#fbe65e"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading maximum",
+      "default": 112,
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading maximum",
+      "default": 65,
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "default": 86,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "default": 86,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "default": 60,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "default": 60,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop minimum height",
+      "default": 530,
+      "min": 300,
+      "max": 800,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile minimum height",
+      "default": 460,
+      "min": 300,
+      "max": 700,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image shade opacity",
+      "default": 59,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD About - Philosophy"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,863 @@
+{% liquid
+  assign section_uid = 'oud-nature-' | append: section.id
+  assign is_manual = false
+  if section.settings.source == 'manual'
+    assign is_manual = true
+  endif
+  assign shown_count = 0
+  assign card_limit = section.settings.products_limit
+  assign texture_alpha = section.settings.texture_opacity | divided_by: 100.0
+  assign overlay_alpha = section.settings.overlay_opacity | divided_by: 100.0
+%}
+<section
+  id="{{ section_uid }}"
+  class="oud-nature"
+  data-oud-nature
+  style="--on-bg:{{ section.settings.background }};--on-green:{{ section.settings.accent }};--on-dark:{{ section.settings.deep_green }};--on-text:{{ section.settings.text_color }};--on-muted:{{ section.settings.muted_color }};--on-card-muted:{{ section.settings.card_muted }};--on-off:{{ section.settings.offer_color }};--on-gap:{{ section.settings.card_gap }}px;--on-radius:{{ section.settings.corner_radius }}px;--on-max:{{ section.settings.max_width }}px;--on-pady:{{ section.settings.section_padding }}px;--on-frame:{{ section.settings.image_border }}px;--on-cut:{{ section.settings.image_corner_cut }}px;--on-imgfit:{{ section.settings.image_fit }};--on-image-ratio:{{ section.settings.image_ratio }};--on-imgbg:{{ section.settings.image_background }};--on-star:{{ section.settings.review_star_color }};--on-review-bg:{{ section.settings.review_background }};--on-btn:{{ section.settings.cart_button_bg }};--on-btntext:{{ section.settings.cart_button_text }};--on-hsize:{{ section.settings.heading_size }}px;--on-card-title-size:{{ section.settings.card_title_size }}px;--on-card-button-size:{{ section.settings.card_button_size }}px"
+>
+  <div class="oud-nature__background" aria-hidden="true">
+    {% if section.settings.texture_image != blank %}
+      <div class="oud-nature__texture" style="background-image: url('{{ section.settings.texture_image | image_url: width: 2400 }}');"></div>
+    {% endif %}
+    <div class="oud-nature__overlay"></div>
+  </div>
+  <div class="oud-nature__container">
+    {% if section.settings.eyebrow != blank %}
+      <p class="oud-nature__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {% endif %}
+    {% if section.settings.heading != blank %}
+      <h2 class="oud-nature__heading">
+        {{ section.settings.heading | escape -}}
+        {%- if section.settings.heading_italic != blank %}
+          <em>{{ section.settings.heading_italic | escape }}</em>
+        {%- endif %}
+      </h2>
+    {% endif %}
+    {% if section.settings.description != blank %}
+      <div class="oud-nature__intro rte">{{ section.settings.description }}</div>
+    {% endif %}
+    <div class="oud-nature__grid">
+      {% if is_manual %}
+        {% assign card_source = section.blocks %}
+      {% else %}
+        {% assign card_source = section.settings.collection.products %}
+      {% endif %}
+      {% for entry in card_source %}
+        {% if shown_count >= card_limit %}{% break %}{% endif %}
+        {% liquid
+          assign card_product = entry
+          assign custom_title = blank
+          assign custom_image = blank
+          assign custom_notes = blank
+          assign custom_tags = blank
+          assign custom_review = blank
+          assign custom_count = blank
+          assign custom_discount = blank
+          if is_manual
+            if entry.type != 'product_card'
+              continue
+            endif
+            assign card_product = entry.settings.product
+            assign custom_title = entry.settings.title
+            assign custom_image = entry.settings.image
+            assign custom_notes = entry.settings.notes
+            assign custom_tags = entry.settings.tags
+            assign custom_review = entry.settings.review
+            assign custom_count = entry.settings.review_count
+            assign custom_discount = entry.settings.discount_label
+          endif
+          if card_product == blank
+            continue
+          endif
+          assign shown_count = shown_count | plus: 1
+          assign card_variant = card_product.selected_or_first_available_variant
+          assign card_title = custom_title | default: card_product.title
+          assign card_image = custom_image | default: card_product.featured_image
+          assign card_notes = custom_notes | default: card_product.metafields.custom.fragrance_notes.value
+          assign compare_price = card_variant.compare_at_price
+          assign variant_price = card_variant.price
+          assign rating_value = custom_review | default: card_product.metafields.reviews.rating.value.rating
+          assign rating_count = custom_count | default: card_product.metafields.reviews.rating_count.value
+        %}
+        <article
+          class="p-card"
+          {% if is_manual %}
+            {{- entry.shopify_attributes -}}
+          {% endif %}
+        >
+          <a class="p-card__media" href="{{ card_product.url }}" aria-label="View {{ card_title | escape }}">
+            {% if card_image != blank %}
+              <img
+                src="{{ card_image | image_url: width: 750 }}"
+                srcset="{{ card_image | image_url: width: 320 }} 320w, {{ card_image | image_url: width: 480 }} 480w, {{ card_image | image_url: width: 750 }} 750w"
+                sizes="(min-width: 1200px) 25vw, (min-width: 700px) 45vw, 95vw"
+                alt="{{ card_image.alt | default: card_title | escape }}"
+                width="{{ card_image.width }}"
+                height="{{ card_image.height }}"
+                loading="lazy"
+              >
+            {% else %}
+              {{ 'product-1' | placeholder_svg_tag: 'p-card__placeholder' }}
+            {% endif %}
+          </a>
+          <div class="p-card__body">
+            <a href="{{ card_product.url }}" class="p-card__title" title="{{ card_title | escape }}">
+              {{- card_title | escape -}}
+            </a>
+            {% if section.settings.show_notes or section.settings.show_reviews %}
+              <div class="p-card__meta">
+                {% if section.settings.show_notes and card_notes != blank %}
+                  {% assign note_items = card_notes | split: '|' %}
+                  <div class="p-card__notes" title="{{ card_notes | escape }}">
+                    {% for note in note_items limit: 3 %}
+                      <span class="p-card__note">{{ note | strip | escape }}</span>
+                      {%- unless forloop.last -%}
+                        <span class="p-card__note-sep" aria-hidden="true">
+                          {%- if section.settings.show_note_arrows %}|{% else %}|{% endif -%}
+                        </span>
+                      {%- endunless %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if section.settings.show_reviews and rating_value != blank %}
+                  <span class="p-card__divider" aria-hidden="true"></span>
+                  <span
+                    class="p-card__reviews"
+                    aria-label="Rating {{ rating_value | escape }} out of 5{% if rating_count != blank %}, {{ rating_count }} reviews{% endif %}"
+                  >
+                    <span class="p-card__star" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" focusable="false"><path d="m12 2 3.09 6.26 6.91 1.01-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span><span>
+                      {{- rating_value | escape -}}
+                      {%- if rating_count != blank %} ({{ rating_count }}){% endif -%}
+                    </span>
+                  </span>
+                {% endif %}
+              </div>
+            {% endif %}
+            <div class="p-card__price-row">
+              <strong class="p-card__price">{{ variant_price | money_without_trailing_zeros | replace: 'Rs.', '₹' }}</strong>
+              {% if section.settings.show_compare and compare_price > variant_price -%}
+                <s class="p-card__price-cut">{{ compare_price | money_without_trailing_zeros | replace: 'Rs.', '₹' }}</s>
+              {%- endif %}
+              {% if section.settings.show_discount %}
+                {% if custom_discount != blank %}
+                  <span class="p-card__price-off">{{ custom_discount | escape }}</span>
+                {% elsif compare_price > variant_price %}
+                  {% assign discount_percentage = compare_price
+                    | minus: variant_price
+                    | times: 100.0
+                    | divided_by: compare_price
+                    | round
+                  %}
+                  <span class="p-card__price-off">{{ discount_percentage }}% OFF</span>
+                {% endif %}
+              {% endif %}
+            </div>
+            {% if section.settings.show_tags %}
+              <div class="p-card__tags">
+                {% if custom_tags != blank %}
+                  {% assign tag_items = custom_tags | split: '|' %}
+                  {% for tag in tag_items limit: section.settings.tags_limit -%}
+                    <span class="p-card__tag">{{ tag | strip | escape }}</span>
+                  {%- endfor %}
+                {% else %}
+                  {% for tag in card_product.tags limit: section.settings.tags_limit -%}
+                    <span class="p-card__tag">{{ tag | escape }}</span>
+                  {%- endfor %}
+                {% endif %}
+              </div>
+            {% endif %}
+            <button
+              class="p-card__cta"
+              type="button"
+              {% if card_variant.available %}
+                data-nature-add data-variant-id="{{ card_variant.id }}"
+              {% else %}
+                disabled
+              {% endif %}
+            >
+              {% if card_variant.available %}{{ section.settings.button_label | escape }}{% else %}Sold Out{% endif %}
+            </button>
+            <div class="p-card__status" role="status" aria-live="polite"></div>
+          </div>
+        </article>
+      {% endfor %}
+      {% if shown_count == 0 and request.design_mode %}
+        <p class="oud-nature__empty">Select a collection or add manual product blocks.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<style>
+  
+  #{{ section_uid }} { background:var(--on-bg); color:var(--on-text);padding:var(--on-pady) 0;font-family: "Degular Mono"; }
+  /* Background layering follows OUD Fragrance notes: base -> texture -> overlay -> content. */
+  #{{ section_uid }} { position:relative; isolation:isolate; }
+  #{{ section_uid }} .oud-nature__background { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  #{{ section_uid }} .oud-nature__texture { position:absolute; inset:0; opacity:{{ texture_alpha }}; background-position:center; background-size:{{ section.settings.texture_size }}; background-repeat:{{ section.settings.texture_repeat }}; }
+  #{{ section_uid }} .oud-nature__overlay { position:absolute; inset:0; background:{{ section.settings.overlay_color | color_modify: 'alpha', overlay_alpha }}; }
+  #{{ section_uid }} .oud-nature__container { position:relative; z-index:1; }
+  #{{ section_uid }} *,#{{ section_uid }} *::before,#{{ section_uid }} *::after {box-sizing:border-box}
+  #{{ section_uid }} .oud-nature__container{width:min(var(--on-max),calc(100% - 48px));margin:auto}
+  #{{ section_uid }} .oud-nature__eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--on-green);margin:0 0 9px}
+  #{{ section_uid }} .oud-nature__heading{font-family: "Alverata";font-size:clamp(30px,3vw,var(--on-hsize));line-height:1.15;letter-spacing:-.035em;font-weight:400;margin:0 0 9px}
+  #{{ section_uid }} .oud-nature__heading em{font-weight:400}
+  #{{ section_uid }} .oud-nature__intro{color:var(--on-muted);max-width:950px;font-size:clamp(13px,1vw,15px);line-height:1.65;margin-bottom:22px}
+  #{{ section_uid }} .oud-nature__intro p{margin:0}
+  #{{ section_uid }} .oud-nature__grid{display:grid;grid-template-columns:repeat({{ section.settings.desktop_columns }},minmax(0,1fr));gap:var(--on-gap);align-items:stretch}
+  /* Identical component order and geometry to supplied product-card HTML */
+  #{{ section_uid }} .p-card{container-type:inline-size;min-width:0;display:flex;flex-direction:column;background:var(--on-green);color:#fff;padding:var(--on-frame) var(--on-frame) max(8px,calc(var(--on-frame) - 2px));border-radius:var(--on-radius);overflow:hidden}
+  #{{ section_uid }} .p-card__media{display:block;width:100%;aspect-ratio:var(--on-image-ratio);background:var(--on-imgbg);overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--on-cut)),calc(100% - var(--on-cut)) 100%,0 100%)}
+  #{{ section_uid }} .p-card__media img,#{{ section_uid }} .p-card__placeholder{display:block;width:100%;height:100%;object-fit:var(--on-imgfit)}
+  #{{ section_uid }} .p-card__body{display:flex;flex-direction:column;flex:1;min-width:0;padding:0 {{ section.settings.card_padding }}px}
+  #{{ section_uid }} .p-card__title{display:block;color:#fff;text-decoration:none;margin-top:clamp(7px,3.75cqw,18px);font-size:clamp(15px,8.35cqw,var(--on-card-title-size));font-weight:500;line-height:1.15;letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #{{ section_uid }} .p-card__meta{display:flex;align-items:center;min-width:0;gap:clamp(4px,2.1cqw,10px);margin-top:clamp(3px,1.25cqw,6px);font-size:clamp(9px,2.7cqw,13px);line-height:1.2;min-height:18px}
+  #{{ section_uid }} .p-card__notes{display:flex;align-items:center;color:var(--on-card-muted);min-width:0;overflow:hidden;white-space:nowrap}
+  #{{ section_uid }} .p-card__note{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  #{{ section_uid }} .p-card__note-sep{flex:none;margin:0 clamp(2px,1cqw,5px)}
+  #{{ section_uid }} .p-card__divider{width:2px;height:clamp(10px,3.75cqw,18px);background:#fff;flex:none}
+  #{{ section_uid }} .p-card__reviews{display:inline-flex;align-items:center;gap:4px;color:var(--on-card-muted);white-space:nowrap;flex:none}
+  #{{ section_uid }} .p-card__star{color:var(--on-star);font-size:clamp(12px,3.15cqw,15px);line-height:1}
+  #{{ section_uid }} .p-card__price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:clamp(3px,1.3cqw,6px) clamp(5px,2.1cqw,10px);margin-top:clamp(7px,2.1cqw,10px)}
+  #{{ section_uid }} .p-card__price{font-size:clamp(20px,8.35cqw,40px);font-weight:700;line-height:1.05;white-space:nowrap}
+  #{{ section_uid }} .p-card__price-cut{font-size:clamp(11px,5cqw,24px);color:var(--on-card-muted);font-weight:400;white-space:nowrap}
+  #{{ section_uid }} .p-card__price-off{font-size:clamp(11px,5cqw,24px);color:var(--on-off);font-weight:500;white-space:nowrap}
+  #{{ section_uid }} .p-card__tags{display:flex;flex-wrap:wrap;gap:clamp(4px,2.1cqw,10px);margin-top:clamp(8px,2.9cqw,14px);margin-bottom:0}
+  #{{ section_uid }} .p-card__tag{background:var(--on-dark);color:#fff;font-size:clamp(8px,2.7cqw,13px);font-weight:400;padding:clamp(4px,1.65cqw,8px);line-height:1.15;border-radius:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #{{ section_uid }} .p-card__cta{width:100%;margin-top:auto;transform:translateY(0);border:0;border-radius:2px;background:var(--on-btn);color:var(--on-btntext);font-family:inherit;font-size:clamp(15px,5.85cqw,var(--on-card-button-size));font-weight:500;line-height:1.2;padding:clamp(8px,1.9cqw,10px) 12px;cursor:pointer;transition:filter .2s ease}
+  #{{ section_uid }} .p-card__tags + .p-card__cta{margin-top:clamp(10px,3.35cqw,16px)}
+  #{{ section_uid }} .p-card__price-row + .p-card__cta{margin-top:clamp(10px,3.35cqw,16px)}
+  {% comment %} #{{ section_uid }} .p-card__cta:hover{filter:brightness(.92)} {% endcomment %}
+    button.p-card__cta:hover {
+        background-color: #fbe65e !important;
+        color: #000 !important;
+    }
+  #{{ section_uid }} .p-card__cta:disabled{opacity:.55;cursor:not-allowed}
+  #{{ section_uid }} .p-card__status{font-size:11px;line-height:1.4}
+  #{{ section_uid }} .p-card__status:empty{display:none}
+  #{{ section_uid }} a:focus-visible,#{{ section_uid }} button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  @media(max-width:1100px){#{{ section_uid }} .oud-nature__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:640px){#{{ section_uid }} .oud-nature__container{width:calc(100% - 28px)}#{{ section_uid }} .oud-nature__grid{grid-template-columns:repeat({{ section.settings.mobile_columns }},minmax(0,1fr));gap:10px}#{{ section_uid }} .oud-nature__heading{font-size:clamp(28px,7vw,38px)}#{{ section_uid }} .oud-nature__intro{margin-bottom:17px}#{{ section_uid }} .p-card{padding:clamp(6px,2vw,var(--on-frame))}}
+  @media(prefers-reduced-motion:reduce){#{{ section_uid }} .p-card__cta{transition:none}}
+
+  /* Figma card: square image, compact editorial details, flush full-width CTA */
+  #{{ section_uid }} .p-card {
+    padding:var(--on-frame);
+    border-radius:var(--on-radius);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  #{{ section_uid }} .p-card__media {
+    aspect-ratio:var(--on-image-ratio);
+    flex:0 0 auto;
+    border-radius:0;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - var(--on-cut)),calc(100% - var(--on-cut)) 100%,0 100%);
+  }
+  #{{ section_uid }} .p-card__body {
+    {% comment %} padding:0 {{ section.settings.card_padding }}px; {% endcomment %}
+    padding:0px 10px 10px 10px;
+    min-width:0;
+  }
+  #{{ section_uid }} .p-card__title {
+    margin:clamp(8px,4cqw,13px) 0 0;
+    color:#fff;
+    font-size:clamp(14px,8.1cqw,var(--on-card-title-size));
+    font-weight:500;
+    letter-spacing:-.035em;
+    line-height:1.07;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-transform: uppercase;
+    word-spacing: 8px;
+  }
+  #{{ section_uid }} .p-card__meta {
+    margin-top: 6px;
+    mar/gin:clamp(3px,1.2cqw,5px) 0 0;
+    min-height:0;
+    max-width:100%;
+    gap:clamp(3px,1.3cqw,7px);
+    {% comment %} font-size:clamp(6px,2.6cqw,11px); {% endcomment %}
+    font-size:11px;
+    line-height:1.15;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  #{{ section_uid }} .p-card__notes {flex:0 1 auto;min-width:0;gap:9px;}
+  #{{ section_uid }} .p-card__note {flex:0 1 auto;min-width:0;}
+  #{{ section_uid }} .p-card__note-sep {margin:0 clamp(2px,.75cqw,4px)}
+  #{{ section_uid }} .p-card__divider {height:clamp(8px,3cqw,13px);width:1px;opacity:.8}
+  #{{ section_uid }} .p-card__reviews {gap:clamp(1px,.6cqw,3px);font-size:inherit;flex:0 0 auto;}
+  #{{ section_uid }} .p-card__star,#{{ section_uid }} .p-card__star svg {
+    {% comment %} width:clamp(8px,3.2cqw,13px); {% endcomment %}
+    width:12px;
+    {% comment %} height:clamp(8px,3.2cqw,13px); {% endcomment %}
+    height:12px
+    display:block;
+    color: #e7cf71;
+  }
+  #{{ section_uid }} .p-card__star {color:var(--on-star);}
+  #{{ section_uid }} .p-card__price-row {
+    display:flex;align-items:baseline;flex-wrap:nowrap;
+    {% comment %} margin:clamp(5px,2.1cqw,10px) 0 0; {% endcomment %}
+    margin-top: 9px;
+    {% comment %} column-gap:clamp(4px,3cqw,9px); {% endcomment %}
+    column-gap:clamp(4px,3cqw,10px);
+    row-gap:2px;
+    min-width:0;
+    white-space:nowrap;
+  }
+  #{{ section_uid }} .p-card__price {font-size:clamp(17px,8.1cqw,38px);font-weight:700;letter-spacing:-.045em;line-height:1.05;}
+  #{{ section_uid }} .p-card__price-cut {font-size:clamp(10px,5.2cqw,22px);letter-spacing:-.045em;line-height:1.1;}
+  #{{ section_uid }} .p-card__price-off {font-size:clamp(10px,4.65cqw,21px);font-weight:500;letter-spacing:-.025em;line-height:1.1;}
+  #{{ section_uid }} .p-card__tags {
+    margin:clamp(7px,3cqw,12px) 0 clamp(8px,3.2cqw,14px);
+    display:flex;flex-wrap:nowrap;align-items:center;min-width:0;
+    gap:clamp(3px,.9cqw,5px);
+  }
+  #{{ section_uid }} .p-card__tag {
+    background:var(--on-dark);color:#fff;
+    border-radius:0;
+    {% comment %} font-size:clamp(6px,2.6cqw,11px); {% endcomment %}
+    font-size:11px;
+    line-height:1.1;
+    padding:clamp(3px,1.3cqw,6px) clamp(4px,1.3cqw,7px);
+    min-width:0;
+    flex:0 1 auto;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  #{{ section_uid }} .p-card__cta {
+    margin-top:auto;
+    width:100%;
+    border-radius:0;
+    min-height:clamp(24px,9.7cqw,47px);
+    {% comment %} padding:clamp(3px,1.3cqw,7px) 5px; {% endcomment %}
+    padding:7px;
+    font-size:clamp(13px,6.3cqw,var(--on-card-button-size));
+    font-weight:500;
+    line-height:1.1;
+  }
+  #{{ section_uid }} .p-card__tags + .p-card__cta,
+  #{{ section_uid }} .p-card__price-row + .p-card__cta {margin-top:auto;}
+  #{{ section_uid }} .p-card__status:not(:empty){padding-top:4px}
+  @container (max-width:215px){
+    #{{ section_uid }} .p-card__price-row{flex-wrap:wrap}
+  }
+  @media(max-width:640px){
+    #{{ section_uid }} .p-card{padding:var(--on-frame)}
+    #{{ section_uid }} .p-card__price-row{flex-wrap:wrap}
+  }
+
+  /* Let all enabled tags wrap naturally instead of squeezing into one row. */
+  #{{ section_uid }} .p-card__tags { flex-wrap:wrap; height:auto; max-height:none; overflow:visible; row-gap:6px; }
+  #{{ section_uid }} .p-card__tag { flex:0 0 auto; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; }
+</style>
+<script>
+  (function(){
+    const id={{ section_uid | json }};
+    function init(){
+      const root=document.getElementById(id);
+      if(!root || root.dataset.natureReady==='true')return;
+      root.dataset.natureReady='true';
+      root.querySelectorAll('[data-nature-add]').forEach(button=>button.addEventListener('click',async()=>{
+        const status=button.closest('.p-card__body').querySelector('.p-card__status');
+        const variantId=button.dataset.variantId;
+        if(!variantId){status.textContent='Product unavailable.';return;}
+        button.disabled=true;
+        status.textContent='Adding…';
+        try{
+          const base=(window.Shopify?.routes?.root||'/');
+          const response=await fetch(base+'cart/add.js',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({id:Number(variantId),quantity:1})});
+          const item=await response.json();
+          if(!response.ok)throw new Error(item.description||item.message||'Unable to add to cart');
+          status.textContent='Added to cart';
+          document.dispatchEvent(new CustomEvent('cart:refresh',{detail:{source:'oud-nature',item}}));
+          document.dispatchEvent(new CustomEvent('cart:updated',{detail:{source:'oud-nature',item}}));
+          document.dispatchEvent(new CustomEvent('oud:cart:added',{detail:{source:'oud-nature',item,open:{{ section.settings.open_drawer_on_add | json }}}}));
+        }catch(error){status.textContent=error.message||'Unable to add to cart';}
+        finally{button.disabled=false;}
+      }));
+    }
+    init();
+    document.addEventListener('shopify:section:load',event=>{if(event.target.querySelector('#'+id))init()});
+  })();
+</script>
+{% schema %}
+{
+  "name": "Art of Nature cards",
+  "tag": "section",
+  "settings": [
+    {"type":"range","id":"tags_limit","label":"Maximum tags per product","min":1,"max":12,"step":1,"default":6},
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
+    {
+      "type": "header",
+      "content": "Product source"
+    },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Load products from",
+      "options": [
+        {
+          "value": "collection",
+          "label": "Collection"
+        },
+        {
+          "value": "manual",
+          "label": "Manual product blocks"
+        }
+      ],
+      "default": "collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Maximum products",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Art of"
+    },
+    {
+      "type": "text",
+      "id": "heading_italic",
+      "label": "Italic heading",
+      "default": "Nature"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Explore bold expressions of nature through our signature fragrances, created to make every moment memorable.</p>"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 28,
+      "max": 56,
+      "step": 1,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Product card layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "options": [
+        {
+          "value": "1/1",
+          "label": "Square"
+        },
+        {
+          "value": "4/5",
+          "label": "Portrait"
+        },
+        {
+          "value": "5/4",
+          "label": "Landscape"
+        }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Image fit",
+      "options": [
+        {
+          "value": "contain",
+          "label": "Contain"
+        },
+        {
+          "value": "cover",
+          "label": "Cover"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_reviews",
+      "label": "Show reviews",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_notes",
+      "label": "Show fragrance notes",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show product tags",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Cart button text",
+      "default": "Add To Cart"
+    },
+    {
+      "type": "header",
+      "content": "Spacing and colors"
+    },
+    { "type": "header", "content": "Background texture and overlay" },
+    { "type": "image_picker", "id": "texture_image", "label": "Background texture image" },
+    { "type": "range", "id": "texture_opacity", "label": "Texture opacity", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 35 },
+    { "type": "select", "id": "texture_size", "label": "Texture size", "options": [ { "value": "cover", "label": "Cover" }, { "value": "contain", "label": "Contain" }, { "value": "100%", "label": "Full section width" }, { "value": "auto", "label": "Original size" } ], "default": "100%" },
+    { "type": "select", "id": "texture_repeat", "label": "Texture repeat", "options": [ { "value": "no-repeat", "label": "No repeat" }, { "value": "repeat", "label": "Repeat" }, { "value": "repeat-y", "label": "Repeat vertically" } ], "default": "no-repeat" },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color", "default": "#F4F3EE" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 0 },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section background",
+      "default": "#F4F3EE"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Card green",
+      "default": "#357A52"
+    },
+    {
+      "type": "color",
+      "id": "deep_green",
+      "label": "Tag background",
+      "default": "#2D5A40"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading color",
+      "default": "#213D2D"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Description color",
+      "default": "#777777"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max content width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "default": 1340,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Top and bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Figma card details"
+    },
+    {
+      "type": "range",
+      "id": "image_border",
+      "label": "Green image frame padding",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "image_corner_cut",
+      "label": "Image diagonal corner cut",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_row_height",
+      "label": "Title row minimum height",
+      "min": 30,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "notes_row_height",
+      "label": "Notes row minimum height",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "tags_row_height",
+      "label": "Tags row minimum height",
+      "min": 20,
+      "max": 70,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Details horizontal padding",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_note_arrows",
+      "label": "Use arrow separators instead of pipes",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_compare",
+      "label": "Show crossed-out price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount",
+      "label": "Show discount percentage",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "image_background",
+      "label": "Image background",
+      "default": "#F3F6F9"
+    },
+    {
+      "type": "color",
+      "id": "review_background",
+      "label": "Rating badge background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "review_star_color",
+      "label": "Rating star color",
+      "default": "#F5B301"
+    },
+    {
+      "type": "color",
+      "id": "cart_button_bg",
+      "label": "Cart button background",
+      "default": "#4A9D69"
+    },
+    {
+      "type": "color",
+      "id": "cart_button_text",
+      "label": "Cart button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "offer_color",
+      "label": "Discount text color",
+      "default": "#C9F7B4"
+    },
+    {
+      "type": "color",
+      "id": "card_muted",
+      "label": "Card notes and compare-at color",
+      "default": "#CFD8D2"
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Card title font size at 480px",
+      "min": 24,
+      "max": 48,
+      "step": 1,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_button_size",
+      "label": "Cart button font at 480px",
+      "min": 16,
+      "max": 34,
+      "step": 1,
+      "default": 28,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_drawer_on_add",
+      "label": "Ask theme cart drawer to open after add",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_card",
+      "name": "Manual product card",
+      "limit": 20,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Override product image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Override product name"
+        },
+        {
+          "type": "text",
+          "id": "notes",
+          "label": "Fragrance notes (separate with |)",
+          "default": "Mango | Frangipani | Cashmere"
+        },
+        {
+          "type": "text",
+          "id": "tags",
+          "label": "Tags (separate with |)"
+        },
+        {
+          "type": "text",
+          "id": "review",
+          "label": "Review rating override"
+        },
+        {
+          "type": "text",
+          "id": "discount_label",
+          "label": "Discount badge override"
+        },
+        {
+          "type": "text",
+          "id": "review_count",
+          "label": "Review count override"
+        },
+        {
+          "type": "text",
+          "id": "notes_arrow_labels",
+          "label": "Optional notes labels (split by |)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Art of Nature cards",
+      "blocks": [
+        {
+          "type": "product_card"
+        },
+        {
+          "type": "product_card"
+        },
+        {
+          "type": "product_card"
+        },
+        {
+          "type": "product_card"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

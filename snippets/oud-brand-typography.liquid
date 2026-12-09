@@ -1,0 +1,18 @@
+{% comment %}Brand book page 13. Self-hosted supplied fonts; no external font services.{% endcomment %}
+<link rel="preload" href="https://cdn.shopify.com/s/files/1/0708/2311/6884/files/fonnts.com-Alverata-Informal-Md.otf?v=1792297144" as="font" type="font/otf" crossorigin>
+{% comment %} <link rel="preload" href="{{ 'oud-alverata-regular.woff' | asset_url }}" as="font" type="font/woff" crossorigin> {% endcomment %}
+<link rel="preload" href="{{ 'oud-degular-mono-regular.woff' | asset_url }}" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="{{ 'oud-degular-mono-semibold.woff' | asset_url }}" as="font" type="font/woff" crossorigin>
+<style>
+{% comment %} @font-face{font-family:'Alverata';src:url("{{ 'oud-alverata-regular.woff' | asset_url }}") format('woff');font-weight:400;font-style:normal;font-display:swap} {% endcomment %}
+ @font-face {
+  font-family: 'Alverata';
+  src: url('https://cdn.shopify.com/s/files/1/0708/2311/6884/files/fonnts.com-Alverata-Informal-Md.otf?v=1792297144') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face{font-family:'Degular Mono';src:url("{{ 'oud-degular-mono-regular.woff' | asset_url }}") format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Degular Mono';src:url("{{ 'oud-degular-mono-semibold.woff' | asset_url }}") format('woff');font-weight:600;font-style:normal;font-display:swap}
+</style>
+{{ 'oud-brand-typography.css' | asset_url | stylesheet_tag }}

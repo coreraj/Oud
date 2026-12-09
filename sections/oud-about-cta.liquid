@@ -1,0 +1,158 @@
+{% assign title_id = 'OudAboutTitle-' | append: section.id %}
+<section id="OudAbout-{{ section.id }}" class="oab-about oab-cta" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
+{% render 'oud-about-texture', section: section %}<div class="oab-cta-content oab-reveal">{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: routes.all_products_collection_url, class: 'oab-btn oab-btn-light', arrow: '↗' %}</div>
+</section>
+{% render 'oud-texture-section-setting', section: section %}
+{% schema %}
+{
+  "name": "OUD About - Final CTA",
+  "tag": "section",
+  "class": "oud-about-shopify-section",
+  "enabled_on": {
+    "templates": [
+      "page"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The journey is yours"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find your path\nthrough the"
+    },
+    {
+      "type": "textarea",
+      "id": "heading_accent",
+      "label": "Heading accent",
+      "default": "forest."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Discover our fragrances"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show oud icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "Custom oud icon"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "checkbox",
+      "id": "oud_texture_independent",
+      "label": "Keep independent background",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable section animations",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#10251b"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#f9fff3"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Heading accent color",
+      "default": "#d6feb9"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading maximum",
+      "default": 112,
+      "min": 30,
+      "max": 160,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading maximum",
+      "default": 65,
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top spacing",
+      "default": 86,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom spacing",
+      "default": 92,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top spacing",
+      "default": 58,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom spacing",
+      "default": 66,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD About - Final CTA"
+    }
+  ]
+}
+{% endschema %}

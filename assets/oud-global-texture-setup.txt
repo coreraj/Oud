@@ -1,0 +1,35 @@
+OUD GLOBAL TEXTURE — SETUP AND QA
+Updated 18 October 2026
+
+SETUP
+1. Upload this ZIP as a theme: Online Store > Themes > Add theme > Upload zip.
+2. Open Customize > Theme settings > OUD global texture.
+3. Upload your large original texture in Global texture image. No texture image was included or selected in the supplied theme ZIP; the new system stays inactive until you select one.
+4. Enable site-wide texture. Start with page background #F2EFE7 and opacity 15%, then adjust against your Figma.
+5. Image layout:
+   - Natural proportions, mirrored continuation: preserves the artwork ratio and alternates vertical reflections to match boundary pixels on long pages. The pattern reverses at joins; this is not an unchanged extension of the original artwork.
+   - One image stretched over the entire page: no repetition or joins, but the artwork scales with page height and can distort on very long pages.
+   - Repeat seamless artwork vertically: use only for a genuinely seamless source image.
+6. Desktop and mobile image-width controls crop symmetrically; they do not create horizontal scroll.
+7. Light neutral sections automatically reveal the global texture. Their local textures are hidden while global mode is active, so they do not double up.
+8. To preserve a content section's original background, open that section and enable Keep independent background. Dark/colorful surfaces, image backgrounds, headers, footers, slideshows and heroes remain independent automatically. Product cards, forms, drawers and nested surfaces retain their backgrounds.
+9. Disable the global feature or clear its image to restore the original section appearance; old section settings and images are retained.
+
+SCOPE
+Included in the main storefront layout, password layout, and standalone gift-card template. Covers theme-rendered home, product, collection, content, blog, article, cart, search, policy and classic customer pages. Does not control Shopify checkout, new customer-account pages, external app pages or content inside third-party iframes.
+Brand typography files are unchanged.
+The shared layer is decorative, aria-hidden, has no hit targets, and uses pointer-events:none. It scrolls naturally with the page. Its size updates after content insertion, accordion expansion and viewport resize.
+
+QA COMPLETED
+- 167 JSON/settings/schema documents parsed.
+- 129 per-section controls have unique IDs; original settings, content and presets are unchanged.
+- Three pre-existing slideshow schemas contain comments and were retained unchanged.
+- JavaScript syntax check passed.
+- 30 runtime scenarios passed using a simulated DOM, including 320, 375, 749, 768, 1024, 1299, 1300, 1440, 1920 and 2560px viewport calculations at 1x and 2x pixel density.
+- Runtime checks covered long-page tile coverage, shared tile boundaries, page growth/shrink, new sections, editor reload, resize, independent/dark/image surfaces, nested card preservation, reveal-off and no-image states, mobile/desktop scale, and non-mirrored modes.
+- All original theme files retained. Original font/typography assets are byte-identical.
+- ZIP integrity checked after packaging.
+
+REMAINING VISUAL QA
+A browser download failed in this environment, so no rendered-browser, live Shopify or exact Figma comparison was performed. Runtime simulations do not verify CSS painting, click handling, sticky headers or storefront interactions.
+After uploading the original texture, preview at mobile, tablet, 1299px and large desktop widths. Check texture visibility, section joins, FAQ expansion, product sticky controls, cart drawer, newsletter and footer. The original texture and a live preview are required to verify final appearance.

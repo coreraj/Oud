@@ -1,0 +1,90 @@
+{{ 'ot-design.css' | asset_url | stylesheet_tag }}
+{% assign p = section.settings.product %}
+<section
+  class="ot-section ot-featured"
+  id="ot-featured-{{ section.id }}"
+  style="background:{{ section.settings.background }}"
+>
+  <div class="ot-wrap ot-featured-grid">
+    <div class="ot-featured-media">
+      {% if section.blocks.size > 0 %}
+        <div class="ot-featured-images">
+          {% for block in section.blocks -%}
+            {%- if block.settings.image != blank %}
+              <div class="ot-gallery-image" {{ block.shopify_attributes }}>
+                {{ block.settings.image | image_url: width: 1100 | image_tag: loading: 'lazy' }}
+              </div>
+            {% endif -%}
+          {%- endfor %}
+        </div>
+      {% elsif p != blank and p.featured_image != blank -%}
+        {{- p.featured_image | image_url: width: 1100 | image_tag: loading: 'lazy' -}}
+      {%- else %}
+        <div class="ot-placeholder">Choose product or gallery images</div>
+      {% endif %}
+    </div>
+    <div class="ot-featured-info">
+      <div class="ot-eyebrow">{{ section.settings.eyebrow }}</div>
+      <h2>
+        {% if section.settings.heading != blank -%}
+          {{- section.settings.heading -}}
+        {%- elsif p != blank -%}
+          {{- p.title -}}
+        {%- else -%}
+          MIST VIRGA
+        {%- endif %}
+      </h2>
+      {% if p != blank %}
+        <div class="ot-price">{{ p.price | money }}</div>
+      {% endif %}
+      <div class="ot-featured-description">
+        {% if section.settings.description != blank -%}
+          {{- section.settings.description -}}
+        {%- elsif p != blank -%}
+          {{- p.description | strip_html | truncate: 380 -}}
+        {%- endif %}
+      </div>
+      {% if p != blank %}
+        {% form 'product', p, class: 'ot-featured-form' %}
+          <input type="hidden" name="id" value="{{ p.selected_or_first_available_variant.id }}">
+          <div class="ot-qty">
+            <button type="button" data-qty-minus aria-label="Decrease quantity">−</button
+            ><input type="number" name="quantity" min="1" value="1" aria-label="Quantity"
+            ><button type="button" data-qty-plus aria-label="Increase quantity">+</button>
+          </div>
+          <button
+            type="submit"
+            class="ot-btn"
+            {% unless p.available %}
+              disabled
+            {% endunless %}
+          >
+            {% if p.available %}{{ section.settings.button_text }}{% else %}Sold out{% endif %}
+          </button>
+        {% endform %}
+      {% elsif section.settings.button_link != blank -%}
+        <a class="ot-btn" href="{{ section.settings.button_link }}">{{ section.settings.button_text }}</a>
+      {%- endif %}
+    </div>
+  </div>
+</section>
+<style>
+  #ot-featured-{{ section.id }} .ot-featured-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,90px);padding-top:{{ section.settings.padding }}px;padding-bottom:{{ section.settings.padding }}px;align-items:center}#ot-featured-{{ section.id }} .ot-featured-media{aspect-ratio:1.12;min-width:0;overflow:hidden;background:#dfdcd3}#ot-featured-{{ section.id }} .ot-featured-images{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}#ot-featured-{{ section.id }} .ot-gallery-image{flex:0 0 100%;scroll-snap-align:start}#ot-featured-{{ section.id }} h2{margin:14px 0 8px}#ot-featured-{{ section.id }} .ot-price{font-size:24px;margin:12px 0}#ot-featured-{{ section.id }} .ot-featured-description{font-size:14px;max-width:570px;color:#56645c}#ot-featured-{{ section.id }} .ot-featured-form{display:flex;align-items:stretch;gap:14px;margin-top:25px}#ot-featured-{{ section.id }} .ot-featured-form .ot-btn{flex:1;border:0;cursor:pointer}#ot-featured-{{ section.id }} .ot-qty{display:flex;border:1px solid #cbd8ce;align-items:center}#ot-featured-{{ section.id }} .ot-qty button{background:none;border:0;padding:10px 12px;cursor:pointer}#ot-featured-{{ section.id }} .ot-qty input{width:42px;text-align:center;border:0;background:transparent;appearance:textfield}#ot-featured-{{ section.id }} .ot-qty input::-webkit-inner-spin-button{appearance:none}@media(max-width:749px){#ot-featured-{{ section.id }} .ot-featured-grid{grid-template-columns:1fr;gap:24px}#ot-featured-{{ section.id }} .ot-featured-form{flex-wrap:wrap}}
+</style>
+<script>
+  (() => {
+    const root = document.getElementById('ot-featured-{{ section.id }}');
+    if (!root) return;
+    root.querySelectorAll('[data-qty-minus],[data-qty-plus]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        let input = root.querySelector('[name="quantity"]');
+        if (input)
+          input.value = Math.max(1, (parseInt(input.value, 10) || 1) + (btn.hasAttribute('data-qty-plus') ? 1 : -1));
+      })
+    );
+  })();
+</script>
+{% schema %}{"name":"OT Featured Product","settings":[
+    {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},{"type":"product","id":"product","label":"Product"},{"type":"text","id":"eyebrow","label":"Eyebrow","default":"Signature fragrance"},{"type":"text","id":"heading","label":"Custom title (optional)"},{"type":"richtext","id":"description","label":"Custom description (optional)"},{"type":"text","id":"button_text","label":"Button text","default":"Add to cart"},{"type":"url","id":"button_link","label":"Fallback button link"},{"type":"color","id":"background","label":"Background","default":"#f7f6f0"},{"type":"range","id":"padding","label":"Vertical padding","min":0,"max":120,"step":5,"default":65,"unit":"px"}],"blocks":[{"type":"gallery_image","name":"Gallery image","settings":[{"type":"image_picker","id":"image","label":"Image"}]}],"max_blocks":8,"presets":[{"name":"OT Featured Product"}]}{% endschema %}
+
+{% render 'oud-texture-section-setting', section: section %}

@@ -1,0 +1,356 @@
+{% liquid
+  assign marquee_id = 'oud-glass-marquee-' | append: section.id
+  assign glass_alpha = section.settings.glass_opacity | divided_by: 100.0
+%}
+
+<div
+  id="{{ marquee_id }}"
+  class="oud-glass-marquee"
+  data-speed="{{ section.settings.speed }}"
+  style="
+    --ogm-desktop-height: {{ section.settings.desktop_height }}px;
+    --ogm-mobile-height: {{ section.settings.mobile_height }}px;
+    --ogm-background: {% if section.settings.transparent_base %}transparent{% else %}{{ section.settings.background_color }}{% endif %};
+    --ogm-glass: {{ section.settings.glass_color | color_modify: 'alpha', glass_alpha }};
+    --ogm-blur: {{ section.settings.blur }}px;
+    --ogm-text: {{ section.settings.text_color }};
+    --ogm-dot: {{ section.settings.dot_color }};
+    --ogm-size: {{ section.settings.font_size }}px;
+    --ogm-mobile-size: {{ section.settings.mobile_font_size }}px;
+    --ogm-spacing: {{ section.settings.letter_spacing | divided_by: 100.0 }}px;
+    --ogm-gap: {{ section.settings.item_gap }}px;
+    --ogm-mobile-gap: {{ section.settings.mobile_gap }}px;
+    --ogm-radius: {{ section.settings.radius }}px;
+    --ogm-dot-size: {{ section.settings.dot_size }}px;
+  "
+>
+  {% if section.settings.background_image != blank %}
+    <div
+      class="ogm-background"
+      style="background-image: url('{{ section.settings.background_image | image_url: width: 2400 }}')"
+      aria-hidden="true"
+    ></div>
+  {% endif %}
+  <div class="ogm-glass" aria-hidden="true"></div>
+  <div class="ogm-window" aria-label="{{ section.settings.message | escape }}">
+    <div class="ogm-track" data-track>
+      <div class="ogm-group" data-group>
+        <span class="ogm-item">{{ section.settings.message | escape }}</span>
+        <span class="ogm-dot" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #{{ marquee_id }} {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    height: var(--ogm-desktop-height);
+    border-radius: var(--ogm-radius);
+    background: var(--ogm-background);
+    color: var(--ogm-text);
+  }
+  #{{ marquee_id }} .ogm-background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  #{{ marquee_id }} .ogm-glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ogm-glass);
+    -webkit-backdrop-filter: blur(var(--ogm-blur));
+    backdrop-filter: blur(var(--ogm-blur));
+    pointer-events: none;
+  }
+  #{{ marquee_id }} .ogm-window {
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+  #{{ marquee_id }} .ogm-track {
+    display: flex;
+    width: max-content;
+    flex: 0 0 auto;
+    align-items: center;
+    will-change: transform;
+    animation: ogm-move-{{ section.id | replace: '_', '-' }} var(--ogm-duration, 30s) linear infinite;
+    animation-direction: {{ section.settings.direction }};
+  }
+  #{{ marquee_id }} .ogm-group {
+    display: flex;
+    flex: 0 0 auto;
+    width: max-content;
+    align-items: center;
+    gap: var(--ogm-gap);
+    padding-right: var(--ogm-gap);
+  }
+  #{{ marquee_id }} .ogm-item {
+    display: inline-block;
+    flex: none;
+    white-space: nowrap;
+    font-family: 'Degular Mono', 'Courier New', monospace;
+    font-size: var(--ogm-size);
+    font-weight: 400;
+    letter-spacing: var(--ogm-spacing);
+    line-height: 1.2;
+    text-transform: none;
+  }
+  #{{ marquee_id }} .ogm-dot {
+    display: inline-block;
+    width: var(--ogm-dot-size);
+    height: var(--ogm-dot-size);
+    border-radius: 50%;
+    flex: none;
+    background: var(--ogm-dot);
+  }
+  {% if section.settings.pause_on_hover %}
+    #{{ marquee_id }}:hover .ogm-track { animation-play-state: paused; }
+  {% endif %}
+  @keyframes ogm-move-{{ section.id | replace: '_', '-' }} {
+    to { transform: translate3d(calc(-1 * var(--ogm-distance, 500px)), 0, 0); }
+  }
+  @media (max-width: 749px) {
+    #{{ marquee_id }} { height: var(--ogm-mobile-height); }
+    #{{ marquee_id }} .ogm-item { font-size: var(--ogm-mobile-size); }
+    #{{ marquee_id }} .ogm-group { gap: var(--ogm-mobile-gap); padding-right: var(--ogm-mobile-gap); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #{{ marquee_id }} .ogm-track { animation: none; }
+  }
+</style>
+
+<script>
+  (() => {
+    const id = {{ marquee_id | json }};
+    function initialize() {
+      const root = document.getElementById(id);
+      if (!root) return;
+      if (root._ogmObserver) root._ogmObserver.disconnect();
+      if (root._ogmResize) window.removeEventListener('resize', root._ogmResize);
+      if (root._ogmTimer) clearTimeout(root._ogmTimer);
+      const track = root.querySelector('[data-track]');
+      const group = root.querySelector('[data-group]');
+      const windowElement = root.querySelector('.ogm-window');
+      if (!track || !group || !windowElement) return;
+      const master = group.innerHTML;
+
+      function build() {
+        track.style.animation = 'none';
+        group.innerHTML = master;
+        track.querySelectorAll('.ogm-group--duplicate').forEach(el => el.remove());
+        // Repeat full pairs inside the first group until it spans the viewport.
+        const viewportWidth = windowElement.clientWidth;
+        let count = 0;
+        while (group.getBoundingClientRect().width < viewportWidth + 30 && count++ < 100) {
+          group.insertAdjacentHTML('beforeend', master);
+        }
+        const copy = group.cloneNode(true);
+        copy.removeAttribute('data-group');
+        copy.classList.add('ogm-group--duplicate');
+        copy.setAttribute('aria-hidden', 'true');
+        track.appendChild(copy);
+        const distance = group.getBoundingClientRect().width;
+        const speed = Math.max(10, Number(root.dataset.speed) || 45);
+        track.style.setProperty('--ogm-distance', distance + 'px');
+        track.style.setProperty('--ogm-duration', distance / speed + 's');
+        track.style.animation = '';
+      }
+      build();
+      const resized = () => {
+        clearTimeout(root._ogmTimer);
+        root._ogmTimer = setTimeout(build, 120);
+      };
+      if ('ResizeObserver' in window) {
+        root._ogmObserver = new ResizeObserver(resized);
+        root._ogmObserver.observe(windowElement);
+      } else {
+        root._ogmResize = resized;
+        window.addEventListener('resize', resized);
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
+    else initialize();
+    document.addEventListener('shopify:section:load', event => {
+      if (event.target && event.target.querySelector('#' + id)) initialize();
+    });
+    document.addEventListener('shopify:section:unload', event => {
+      const root = event.target && event.target.querySelector('#' + id);
+      if (!root) return;
+      if (root._ogmObserver) root._ogmObserver.disconnect();
+      if (root._ogmResize) window.removeEventListener('resize', root._ogmResize);
+      if (root._ogmTimer) clearTimeout(root._ogmTimer);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "OUD Glass Marquee",
+  "tag": "section",
+  "class": "oud-glass-marquee-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "message",
+      "label": "Repeating message",
+      "default": "Don't choose your fragrance from a screen. Experience the collection. Find the one that feels like you"
+    },
+    { "type": "header", "content": "Glass background" },
+    {
+      "type": "checkbox",
+      "id": "transparent_base",
+      "label": "Transparent base (show page behind glass)",
+      "default": true
+    },
+    { "type": "image_picker", "id": "background_image", "label": "Optional background image" },
+    { "type": "color", "id": "background_color", "label": "Solid fallback background", "default": "#173A2C" },
+    { "type": "color", "id": "glass_color", "label": "Glass tint", "default": "#263B2C" },
+    {
+      "type": "range",
+      "id": "glass_opacity",
+      "label": "Glass tint opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "blur",
+      "label": "Glass blur",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    { "type": "header", "content": "Dimensions" },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop bar height",
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile bar height",
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    { "type": "header", "content": "Text and separators" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFE15B" },
+    { "type": "color", "id": "dot_color", "label": "Dot color", "default": "#FFE15B" },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 9,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "label": "Letter spacing (hundredths of px)",
+      "min": -20,
+      "max": 80,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "dot_size",
+      "label": "Dot diameter",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    { "type": "header", "content": "Movement" },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Speed (pixels per second)",
+      "min": 10,
+      "max": 120,
+      "step": 5,
+      "default": 45
+    },
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "options": [
+        { "value": "normal", "label": "Right to left" },
+        { "value": "reverse", "label": "Left to right" }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "label": "Desktop gap",
+      "min": 8,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile gap",
+      "min": 8,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true }
+  ],
+  "presets": [{ "name": "OUD Glass Marquee" }]
+}
+{% endschema %}

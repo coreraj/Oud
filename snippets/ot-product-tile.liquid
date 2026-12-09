@@ -1,0 +1,15 @@
+<article class="ot-tile">
+  <a href="{{ product.url }}">
+    <div class="ot-tile-image">
+      {% if override_image != blank -%}
+        {{- override_image | image_url: width: 750 | image_tag: loading: 'lazy' -}}
+      {%- elsif product.featured_image != blank -%}
+        {{- product.featured_image | image_url: width: 750 | image_tag: loading: 'lazy' -}}
+      {%- endif %}
+    </div>
+    <h3 class="ot-tile-title">{{ product.title }}</h3>
+    {% if show_price %}
+      <div class="ot-tile-price">{{ product.price | money }}</div>
+    {% endif -%}
+  </a>
+</article>

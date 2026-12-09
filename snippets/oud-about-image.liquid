@@ -1,0 +1,14 @@
+{%- liquid
+  assign image_loading = loading | default: 'lazy'
+  assign image_priority = priority | default: 'auto'
+  assign image_sizes = sizes | default: '100vw'
+  assign image_alt = alt | default: image.alt
+  if decorative
+    assign image_alt = ''
+  endif
+-%}
+{%- if image != blank -%}
+  {{ image | image_url: width: 2200 | image_tag: class: class, loading: image_loading, fetchpriority: image_priority, widths: '375,550,750,990,1200,1500,1800,2200', sizes: image_sizes, alt: image_alt }}
+{%- else -%}
+  <img{% if class != blank %} class="{{ class | escape }}"{% endif %} src="{{ fallback | asset_url }}" alt="{{ image_alt | escape }}" width="{{ width }}" height="{{ height }}" loading="{{ image_loading }}" fetchpriority="{{ image_priority }}" decoding="async">
+{%- endif -%}

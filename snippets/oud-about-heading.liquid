@@ -1,0 +1,3 @@
+{%- if heading != blank or accent != blank -%}
+  <{{ tag }} class="oab-heading" data-oud-type="title"{% if id != blank %} id="{{ id | escape }}"{% endif %}>{{ heading | escape | newline_to_br }}{%- if accent != blank -%}{% if new_line %}<br>{% else %} {% endif %}<em>{{ accent | escape | newline_to_br }}</em>{%- endif -%}</{{ tag }}>
+{%- endif -%}
