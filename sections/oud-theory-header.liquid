@@ -72,13 +72,19 @@
   #oth-{{ sid }} .oth-locale select { background: transparent; color: inherit; border: 0; width: 48px; font-size: 10px; cursor: pointer; }
   #oth-{{ sid }} .oth-locale option { color: #222; }
   @media (max-width: {{ section.settings.mobile_breakpoint }}px) {
-    #oth-{{ sid }} .oth-shell { height: var(--oth-mheight); padding: 0 16px; grid-template-columns: 1fr auto 1fr; }
+    #oth-{{ sid }} .oth-shell {
+      height: var(--oth-mheight);
+      padding-inline: 12px;
+      grid-template-columns: minmax(88px, 1fr) minmax(0, {{ section.settings.mobile_logo_width }}px) minmax(88px, 1fr);
+      gap: 6px;
+    }
     #oth-{{ sid }} .oth-nav, #oth-{{ sid }} .oth-action--desktop, #oth-{{ sid }} .oth-locale { display: none; }
     #oth-{{ sid }} .oth-menu-button { display: inline-flex; justify-self: start; }
-    #oth-{{ sid }} .oth-actions { gap: 10px; }
-    #oth-{{ sid }} .oth-brand img { max-width: {{ section.settings.mobile_logo_width }}px; max-height: calc(var(--oth-mheight) - 12px); }
+    #oth-{{ sid }} .oth-actions { gap: 0; }
+    #oth-{{ sid }} .oth-action { min-width: 44px; min-height: 44px; }
+    #oth-{{ sid }} .oth-count { right: 0; top: 0; }
+    #oth-{{ sid }} .oth-brand img { max-width: 100%; max-height: calc(var(--oth-mheight) - 12px); }
     #oth-{{ sid }} .oth-brand-text { font-size: {{ section.settings.mobile_wordmark_size }}px; }
-    #oth-{{ sid }} .oth-menu-button { min-width: 44px; min-height: 44px; }
     #oth-{{ sid }} .oth-menu-button svg { overflow: visible; }
     #oth-{{ sid }} .oth-menu-button path {
       transform-origin: center;
@@ -188,29 +194,6 @@
     #oth-{{ sid }} .oth-result-card h3,#oth-{{ sid }} .oth-result-prices { font-size:14px; }
   }
   @media(prefers-reduced-motion:reduce) { #oth-{{ sid }} .oth-search-modal[open] { animation:none; } #oth-{{ sid }} .oth-result-image img { transition:none; } }
-  @media (max-width: 767px) {
-    body.template-index #oth-{{ sid }} .oth-shell {
-      height: auto;
-      min-height: 72px;
-      padding-inline: 12px;
-      grid-template-columns: minmax(88px, 1fr) minmax(0, 136px) minmax(88px, 1fr);
-      gap: 6px;
-    }
-
-    body.template-index #oth-{{ sid }} .oth-brand img {
-      width: 100%;
-      max-width: 136px;
-      max-height: 62px;
-    }
-
-    body.template-index #oth-{{ sid }} .oth-brand-text {
-      font-size: var(--oud-mobile-h3);
-    }
-
-    body.template-index #oth-{{ sid }} .oth-actions { gap: 0; }
-    body.template-index #oth-{{ sid }} .oth-action { min-width: 44px; min-height: 44px; }
-    body.template-index #oth-{{ sid }} .oth-count { right: 0; top: 0; }
-  }
 </style>
 <header
   id="oth-{{ sid }}"
