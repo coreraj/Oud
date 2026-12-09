@@ -112,7 +112,7 @@
   @media (max-width: 767px) {
     body.template-index #{{ announcement_id }}[data-oud-announcement] {
       height: auto;
-      min-height: 54px;
+      min-height: 32px;
       color: #ffe66b;
     }
 
@@ -121,7 +121,7 @@
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__inner {
-      min-height: 54px;
+      min-height: 32px;
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__slides {
@@ -129,12 +129,8 @@
       padding: 0;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__inner:has(.oud-announcement__close) {
-      padding-inline: 44px;
-    }
-
     body.template-index #{{ announcement_id }} .oud-announcement__slide {
-      padding: 8px 4px;
+      padding: 6px 4px;
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__message {
@@ -145,12 +141,10 @@
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__close {
-      right: 0;
-      width: 44px;
-      height: 44px;
+      display: none;
     }
 
-    body.template-index #{{ announcement_id }} :is(.oud-announcement__slides, .oud-announcement__close):focus-visible {
+    body.template-index #{{ announcement_id }} .oud-announcement__slides:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: -3px;
     }
