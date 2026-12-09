@@ -2,10 +2,10 @@
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-paths" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
 {% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}{% render 'oud-about-texture', section: section %}<div class="oab-wrap"><div class="oab-section-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div><div class="oab-paths-heading oab-reveal">{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: true, id: title_id %}{% if section.settings.description != blank %}<p>{{ section.settings.description | escape }}</p>{% endif %}</div>{% if section.blocks.size > 0 %}<div class="oab-path-grid oab-reveal" data-oab-tabs><div class="oab-tabs" role="tablist" aria-label="Explore our brand values" aria-orientation="vertical">{% for block in section.blocks %}<button type="button" role="tab" id="OabTab-{{ section.id }}-{{ block.id }}" aria-selected="{{ forloop.first }}" aria-controls="OabPanel-{{ section.id }}-{{ block.id }}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}" data-oab-tab {{ block.shopify_attributes }}><span>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span><span data-oud-type="title">{{ block.settings.title | escape }}<small data-oud-type="body">{{ block.settings.subtitle | escape }}</small></span><span class="oab-tab-arrow" aria-hidden="true">↗</span></button>{% endfor %}</div><div class="oab-panels">{% for block in section.blocks %}<div class="oab-panel" role="tabpanel" id="OabPanel-{{ section.id }}-{{ block.id }}" aria-labelledby="OabTab-{{ section.id }}-{{ block.id }}" tabindex="0"{% unless forloop.first %} hidden{% endunless %}>
 {% case block.settings.default_image %}
-{% when 'heritage' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-heritage.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 750, height: 937, sizes: '(min-width: 900px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
-{% when 'curiosity' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-canopy.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 456, height: 612, sizes: '(min-width: 900px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
-{% when 'expression' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-earth.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 933, height: 1188, sizes: '(min-width: 900px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
-{% else %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-heritage.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 750, height: 937, sizes: '(min-width: 900px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}{% endcase %}<div><p class="oab-label" data-oud-type="subheading">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }} / {{ block.settings.title | escape }}</p><h3 data-oud-type="title">{{ block.settings.heading | escape }}</h3><div class="oab-rich" data-oud-type="body">{{ block.settings.description }}</div></div></div>{% endfor %}</div></div>{% endif %}</div>
+{% when 'heritage' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-heritage.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 750, height: 937, sizes: '(min-width: 768px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
+{% when 'curiosity' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-canopy.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 456, height: 612, sizes: '(min-width: 768px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
+{% when 'expression' %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-earth.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 933, height: 1188, sizes: '(min-width: 768px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}
+{% else %}{% render 'oud-about-image', image: block.settings.image, fallback: 'oud-about-heritage.webp', class: '', alt: block.settings.image_alt, decorative: false, width: 750, height: 937, sizes: '(min-width: 768px) 55vw, 100vw', loading: 'lazy', priority: 'auto' %}{% endcase %}<div><p class="oab-label" data-oud-type="subheading">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }} / {{ block.settings.title | escape }}</p><h3 data-oud-type="title">{{ block.settings.heading | escape }}</h3><div class="oab-rich" data-oud-type="body">{{ block.settings.description }}</div></div></div>{% endfor %}</div></div>{% endif %}</div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -93,7 +93,7 @@
       "type": "range",
       "id": "heading_size",
       "label": "Desktop heading maximum",
-      "default": 88,
+      "default": 36,
       "min": 30,
       "max": 160,
       "step": 2,
@@ -103,7 +103,7 @@
       "type": "range",
       "id": "mobile_heading_size",
       "label": "Mobile heading maximum",
-      "default": 65,
+      "default": 32,
       "min": 24,
       "max": 90,
       "step": 1,

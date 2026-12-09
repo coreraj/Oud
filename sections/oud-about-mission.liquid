@@ -1,6 +1,6 @@
 {% assign title_id = 'OudAboutTitle-' | append: section.id %}
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-mission" {% render 'oud-about-attributes', section: section, surface: true %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}<div class="oab-wrap"><div class="oab-section-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div><div class="oab-mission-grid"><figure class="oab-bottle oab-reveal">{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-bottle.webp', class: '', alt: section.settings.image_alt, decorative: false, width: 1920, height: 1080, sizes: '(min-width: 900px) 50vw, 100vw', loading: 'lazy', priority: 'auto' %}{% if section.settings.caption != blank %}<figcaption>{{ section.settings.caption | escape }}</figcaption>{% endif %}</figure><div class="oab-mission-text oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<div class="oab-rich" data-oud-type="body">{{ section.settings.description }}</div>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#heritage', class: 'oab-btn oab-btn-dark', arrow: '↘' %}</div></div></div>
+{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}<div class="oab-wrap"><div class="oab-section-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div><div class="oab-mission-grid"><figure class="oab-bottle oab-reveal">{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-bottle.webp', class: '', alt: section.settings.image_alt, decorative: false, width: 1920, height: 1080, sizes: '(min-width: 768px) 50vw, 100vw', loading: 'lazy', priority: 'auto' %}{% if section.settings.caption != blank %}<figcaption>{{ section.settings.caption | escape }}</figcaption>{% endif %}</figure><div class="oab-mission-text oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<div class="oab-rich" data-oud-type="body">{{ section.settings.description }}</div>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#heritage', class: 'oab-btn oab-btn-dark', arrow: '↘' %}</div></div></div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -128,7 +128,7 @@
       "type": "range",
       "id": "heading_size",
       "label": "Desktop heading maximum",
-      "default": 94,
+      "default": 36,
       "min": 30,
       "max": 160,
       "step": 2,
@@ -138,7 +138,7 @@
       "type": "range",
       "id": "mobile_heading_size",
       "label": "Mobile heading maximum",
-      "default": 65,
+      "default": 32,
       "min": 24,
       "max": 90,
       "step": 1,
