@@ -15,6 +15,7 @@
     --scent-editorial-muted:{{ section.settings.muted_color }};
     --scent-editorial-accent:{{ section.settings.active_color }};
     --scent-editorial-radius:{{ section.settings.image_radius }}px;
+    --scent-editorial-max:{{ section.settings.max_width }}px;
     --scent-editorial-gap:{{ section.settings.column_gap }}px;
     --scent-editorial-pad-top:{{ section.settings.padding_top }}px;
     --scent-editorial-pad-bottom:{{ section.settings.padding_bottom }}px;
@@ -71,7 +72,7 @@
 
     {% endif %}
 
-    <!-- BALANCED 50:50 LAYOUT -->
+    <!-- FRAGRANCE NOTES AND IMAGE -->
 
     <div class="oud-scent-editorial__layout">
 
@@ -102,7 +103,7 @@
                   | image_tag:
                     loading: 'lazy',
                     widths: '360,540,750,1100,1500,1800',
-                    sizes: '(max-width: 749px) 100vw, 50vw',
+                    sizes: '(max-width: 767px) 100vw, 50vw',
                     class: 'oud-scent-editorial__image'
                 }}
 
@@ -261,10 +262,8 @@
 
   #{{ sid }} .oud-scent-editorial__wrap {
     box-sizing: border-box;
-    width: 100%;
-    max-width: none;
+    width: min(var(--scent-editorial-max), calc(100% - 50px));
     margin: 0 auto;
-    {% comment %} padding-inline: clamp(24px, 2.63vw, 48px); {% endcomment %}
   }
 
   /* ==========================================
@@ -294,20 +293,15 @@
   }
 
   /* ==========================================
-     UPDATED 50:50 CENTERED GRID
-
-     The gap is positioned at the exact
-     horizontal center of the section.
+     FRAGRANCE NOTES AND IMAGE GRID
      ========================================== */
 
   #{{ sid }} .oud-scent-editorial__layout {
     display: grid;
     width: 100%;
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(0, 1fr);
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     grid-template-areas: "copy visual";
-    column-gap: var(--scent-editorial-gap);
+    column-gap: clamp(22px, 3.3vw, var(--scent-editorial-gap));
     row-gap: var(--scent-editorial-gap);
     align-items: start;
     margin: 0;
@@ -490,39 +484,18 @@
 
   }
 
-  /* ==========================================
-     SMALL DESKTOP AND LAPTOP
-
-     Equal columns are maintained at
-     every desktop screen size.
-     ========================================== */
-
-  @media screen and (min-width: 750px) and (max-width: 1300px) {
-
-    #{{ sid }} .oud-scent-editorial__layout {
-      grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
-
-      gap: min(var(--scent-editorial-gap), 40px);
+  @media screen and (min-width: 768px) and (max-width: 1300px) {
+    #{{ sid }} .oud-scent-editorial__wrap {
+      width: calc(100% - 50px);
     }
 
+    #{{ sid }} .oud-scent-editorial__layout {
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+      column-gap: clamp(20px, 2.8vw, 36px);
+    }
   }
 
-  /* ==========================================
-     TABLET RESPONSIVENESS
-     ========================================== */
-
-  @media screen and (min-width: 750px) and (max-width: 989px) {
-
-    #{{ sid }} .oud-scent-editorial__layout {
-      grid-template-columns:
-        minmax(0, 1fr)
-        minmax(0, 1fr);
-
-      gap: min(var(--scent-editorial-gap), 28px);
-    }
-
+  @media screen and (min-width: 768px) and (max-width: 989px) {
     #{{ sid }} .oud-scent-editorial__copy {
       gap: min(var(--scent-editorial-copy-gap), 32px);
     }
@@ -537,10 +510,10 @@
      MOBILE — EXISTING STACKED LAYOUT
      ========================================== */
 
-  @media screen and (max-width: 749px) {
+  @media screen and (max-width: 767px) {
 
     #{{ sid }} .oud-scent-editorial__wrap {
-      padding-inline: 24px;
+      width: calc(100% - 32px);
     }
 
     #{{ sid }} .oud-scent-editorial__intro {
@@ -582,6 +555,12 @@
 
   }
 
+  @media screen and (max-width: 380px) {
+    #{{ sid }} .oud-scent-editorial__wrap {
+      width: calc(100% - 28px);
+    }
+  }
+
   /* REDUCED MOTION ACCESSIBILITY */
 
   @media (prefers-reduced-motion: reduce) {
@@ -596,7 +575,7 @@
   }
 
   /* Sticky shorter column: the grid limits its travel. */
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 768px) {
     #{{ sid }} .oud-scent-editorial__layout > .oud-scent-editorial__sticky-short {
       position: sticky;
       top: {{ section.settings.sticky_offset | default: 90 }}px;
@@ -741,7 +720,7 @@
       const visual = root.querySelector('.oud-scent-editorial__visual');
       const copy = root.querySelector('.oud-scent-editorial__copy');
       if (visual && copy && {{ section.settings.sticky_columns | json }}) {
-        const desktop = window.matchMedia('(min-width: 750px)');
+        const desktop = window.matchMedia('(min-width: 768px)');
         const offset = {{ section.settings.sticky_offset | default: 90 | json }};
         let frame = 0;
         const stickyClass = 'oud-scent-editorial__sticky-short';
@@ -970,6 +949,16 @@
         }
       ],
       "default": "1 / 1"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum section width",
+      "min": 900,
+      "max": 1600,
+      "step": 10,
+      "default": 1340,
+      "unit": "px"
     },
     {
       "type": "range",
