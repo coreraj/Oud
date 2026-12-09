@@ -75,7 +75,7 @@
 
     <div class="oud-scent-editorial__layout">
 
-      <!-- LEFT SIDE: IMAGE -->
+      <!-- FRAGRANCE IMAGE -->
 
       <div
         class="oud-scent-editorial__visual"
@@ -120,7 +120,7 @@
 
       </div>
 
-      <!-- RIGHT SIDE: FRAGRANCE NOTES -->
+      <!-- FRAGRANCE NOTES -->
 
       <div class="oud-scent-editorial__copy">
 
@@ -306,6 +306,7 @@
     grid-template-columns:
       minmax(0, 1fr)
       minmax(0, 1fr);
+    grid-template-areas: "copy visual";
     column-gap: var(--scent-editorial-gap);
     row-gap: var(--scent-editorial-gap);
     align-items: start;
@@ -324,10 +325,11 @@
   }
 
   /* ==========================================
-     LEFT SIDE IMAGE
+     FRAGRANCE IMAGE
      ========================================== */
 
   #{{ sid }} .oud-scent-editorial__visual {
+    grid-area: visual;
     position: relative;
     aspect-ratio: var(--scent-editorial-img-ratio);
     border-radius: var(--scent-editorial-radius);
@@ -364,10 +366,11 @@
   }
 
   /* ==========================================
-     RIGHT SIDE CONTENT
+     FRAGRANCE CONTENT
      ========================================== */
 
   #{{ sid }} .oud-scent-editorial__copy {
+    grid-area: copy;
     display: flex;
     flex-direction: column;
     gap: var(--scent-editorial-copy-gap);
@@ -550,6 +553,9 @@
 
     #{{ sid }} .oud-scent-editorial__layout {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "visual"
+        "copy";
       gap: 24px;
     }
 
