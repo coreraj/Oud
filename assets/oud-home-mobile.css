@@ -2,12 +2,6 @@
   scroll-margin-top: 100px;
 }
 
-@media (min-width: 768px) {
-  #MainContent .oud-hero__cta[href="#shop-fragrances"] {
-    display: none;
-  }
-}
-
 @media (max-width: 767px) {
   body.template-index {
     --oud-mobile-h1: 34px;
@@ -69,11 +63,6 @@
   #MainContent .oud-nature .p-card__status {
     font-size: var(--oud-mobile-caption);
     line-height: 1.4;
-  }
-
-  #MainContent .oud-hero.oud-hero--fullscreen .oud-hero__viewport {
-    height: min(var(--oud-mobile-height), 58vh);
-    height: min(var(--oud-mobile-height), 58svh);
   }
 
   #MainContent .oud-hero .oud-hero__content {

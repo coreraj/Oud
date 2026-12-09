@@ -246,8 +246,7 @@
   #{{ slider_id }} .oud-hero__viewport { position: relative; height: var(--oud-desktop-height); overflow: hidden; isolation: isolate; }
 
   #{{ slider_id }}.oud-hero--fullscreen .oud-hero__viewport {
-    height: 84vh;
-    {% comment %} height: 100svh;  {% endcomment %}
+    height: var(--oud-home-hero-height, 84vh);
   }
   #{{ slider_id }}.oud-hero--first-image .oud-hero__viewport { height: auto; aspect-ratio: var(--oud-first-desktop-ratio); }
   #{{ slider_id }} .oud-hero__slide { position: absolute; inset: 0; z-index: 0; opacity: 0; visibility: hidden; transition: opacity var(--oud-animation) cubic-bezier(.22,.61,.36,1), visibility var(--oud-animation); pointer-events: none; }
@@ -490,6 +489,49 @@
 
       const viewport = root.querySelector('[data-hero-viewport]');
 
+      {% if request.page_type == 'index' and section.settings.height_mode == 'fullscreen' %}
+        const wrapper = root.closest('.shopify-section');
+        const viewportUnit = CSS.supports('height', '100svh') ? '100svh' : '100vh';
+        let frame = 0;
+        let marqueeSection;
+        const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(scheduleHeroFit) : null;
+
+        function fitHero() {
+          const followingSection = wrapper?.nextElementSibling;
+          const nextMarquee = followingSection?.querySelector('.itm') ? followingSection : null;
+          if (nextMarquee !== marqueeSection) {
+            if (marqueeSection) resizeObserver?.unobserve(marqueeSection);
+            if (nextMarquee) resizeObserver?.observe(nextMarquee);
+            marqueeSection = nextMarquee;
+          }
+          if (!marqueeSection) {
+            root.style.removeProperty('--oud-home-hero-height');
+            return;
+          }
+
+          const heroBounds = viewport.getBoundingClientRect();
+          const marqueeBottom = marqueeSection.getBoundingClientRect().bottom;
+          const reserved = Math.ceil(marqueeBottom + window.scrollY - heroBounds.height);
+          root.style.setProperty('--oud-home-hero-height', `max(0px, calc(${viewportUnit} - ${reserved}px))`);
+        }
+
+        function scheduleHeroFit() {
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            fitHero();
+          });
+        }
+
+        document.querySelectorAll('.shopify-section-group-header-group').forEach(header => resizeObserver?.observe(header));
+        window.addEventListener('resize', scheduleHeroFit);
+        document.addEventListener('DOMContentLoaded', fitHero, { once: true });
+        document.addEventListener('shopify:section:load', scheduleHeroFit);
+        document.addEventListener('shopify:section:reorder', scheduleHeroFit);
+        document.addEventListener('shopify:section:unload', scheduleHeroFit);
+        fitHero();
+      {% endif %}
+
       let touchStart = null;
 
       viewport.addEventListener('touchstart', e => { touchStart = {x:e.changedTouches[0].clientX, y:e.changedTouches[0].clientY}; }, {passive:true});
@@ -516,7 +558,20 @@
 
       root.addEventListener('shopify:block:deselect', onBlockDeselect);
 
-      root.oudHeroCleanup = () => { stop(); slides.forEach(s => { const v = getVideo(s); if (v) v.pause(); }); document.removeEventListener('visibilitychange', onVisibility); };
+      root.oudHeroCleanup = () => {
+        stop();
+        slides.forEach(s => { const v = getVideo(s); if (v) v.pause(); });
+        document.removeEventListener('visibilitychange', onVisibility);
+        {% if request.page_type == 'index' and section.settings.height_mode == 'fullscreen' %}
+          resizeObserver?.disconnect();
+          cancelAnimationFrame(frame);
+          window.removeEventListener('resize', scheduleHeroFit);
+          document.removeEventListener('DOMContentLoaded', fitHero);
+          document.removeEventListener('shopify:section:load', scheduleHeroFit);
+          document.removeEventListener('shopify:section:reorder', scheduleHeroFit);
+          document.removeEventListener('shopify:section:unload', scheduleHeroFit);
+        {% endif %}
+      };
 
       go(current);
 

@@ -125,31 +125,18 @@
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__slides {
-      display: block;
       height: auto;
       padding: 0;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__inner:has(.oud-announcement__close) {
       padding-inline: 44px;
     }
 
-    body.template-index #{{ announcement_id }} :is(.oud-announcement__track, .oud-announcement__group) {
-      width: 100%;
-      padding: 0;
-      gap: 0;
-      animation: none;
-      will-change: auto;
-    }
-
     body.template-index #{{ announcement_id }} .oud-announcement__slide {
-      flex: 0 0 100%;
+      max-width: min(320px, calc(100vw - 88px));
       min-width: 0;
       padding: 8px 4px;
-      scroll-snap-align: start;
       white-space: normal;
     }
 
@@ -173,6 +160,11 @@
       outline-offset: -3px;
     }
   }
+  @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    body.template-index #{{ announcement_id }} .oud-announcement__slides {
+      overflow-x: auto;
+    }
+  }
 </style>
 
 <script>
@@ -190,7 +182,7 @@
       if (!track || !group || !viewport) return;
       cleanClones(root);
       if ({{ request.page_type | json }} === 'index') {
-        if (window.matchMedia('(max-width: 767px)').matches) {
+        if (window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: reduce)').matches) {
           if (group.children.length > 1) viewport.tabIndex = 0;
           return;
         }
