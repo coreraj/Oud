@@ -1,0 +1,117 @@
+#shop-fragrances {
+  scroll-margin-top: 100px;
+}
+
+@media (min-width: 768px) {
+  #MainContent .oud-hero__cta[href="#shop-fragrances"] {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  #MainContent .oud-hero.oud-hero--fullscreen .oud-hero__viewport {
+    height: min(var(--oud-mobile-height), 58vh);
+    height: min(var(--oud-mobile-height), 58svh);
+  }
+
+  #MainContent .oud-hero .oud-hero__content {
+    align-items: flex-end;
+    padding: 24px 16px;
+  }
+
+  #MainContent .oud-hero .oud-hero__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 0;
+    padding: 10px 20px;
+  }
+
+  #MainContent .oud-tp .oud-tp__heading-area {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 6px !important;
+  }
+
+  #MainContent .oud-tp .oud-tp__title {
+    word-spacing: normal;
+  }
+
+  #MainContent .oud-tp .oud-tp__reviews {
+    justify-content: flex-start;
+    width: auto !important;
+    text-align: start !important;
+    white-space: normal;
+  }
+
+  #MainContent .oud-tp .oud-tp__main-image--original .oud-tp__photo {
+    max-height: 360px;
+    object-fit: contain;
+  }
+
+  #MainContent .oud-tp .oud-tp__cart,
+  #MainContent .oud-nature .p-card__cta {
+    min-height: 48px;
+    padding-block: 10px;
+    background: #142c21;
+    color: #fff;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  #MainContent .oud-tp .oud-tp__cart {
+    flex-wrap: wrap;
+    text-decoration: none;
+  }
+
+  #MainContent .oud-nature .p-card__cta:focus-visible,
+  #MainContent .oud-tp .oud-tp__cart:focus-visible,
+  #MainContent .oud-hero .oud-hero__cta:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  #MainContent .oud-notes .oud-notes__wrap,
+  #MainContent .of-wrap {
+    width: calc(100% - 32px);
+  }
+
+  #MainContent .oud-notes .oud-notes__item {
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #MainContent .oud-notes .oud-notes__visual {
+    max-height: 360px;
+  }
+
+  #MainContent .oud-nature .p-card__title {
+    font-size: clamp(18px, 8cqw, 28px);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    word-spacing: normal;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #MainContent .oud-nature .p-card__price-row {
+    flex-wrap: wrap;
+  }
+
+  #MainContent .oud-nature .p-card__cta {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 479px) {
+  #MainContent .oud-nature .p-card__media {
+    max-height: 320px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 640px) {
+  #MainContent .oud-nature .oud-nature__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

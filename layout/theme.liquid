@@ -95,6 +95,9 @@
 
     {% render 'oud-brand-typography' %}
     {% render 'oud-global-texture-head' %}
+    {% if request.page_type == 'index' %}
+      {{ 'oud-home-mobile.css' | asset_url | stylesheet_tag }}
+    {% endif %}
     {% if request.page_type == 'page' or request.design_mode %}
       {{ 'oud-about.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'oud-about.js' | asset_url }}" defer></script>

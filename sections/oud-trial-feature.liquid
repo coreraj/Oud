@@ -359,7 +359,9 @@
           {% endif %}
         {% endfor %}
 
-        {% if buy_block != blank %}
+        {% if buy_block != blank and request.page_type == 'index' and initial_variant_id == blank %}
+          <a class="oud-tp__cart" href="{{ routes.all_products_collection_url }}">Browse fragrances</a>
+        {% elsif buy_block != blank %}
           <button
             class="oud-tp__cart"
             type="submit"

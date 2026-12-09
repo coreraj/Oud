@@ -21,7 +21,7 @@
     {% endif %}
     <div class="oud-nature__overlay"></div>
   </div>
-  <div class="oud-nature__container">
+  <div class="oud-nature__container"{% if section.settings.anchor_id != blank %} id="{{ section.settings.anchor_id | handleize }}"{% endif %}>
     {% if section.settings.eyebrow != blank %}
       <p class="oud-nature__eyebrow">{{ section.settings.eyebrow | escape }}</p>
     {% endif %}
@@ -396,6 +396,7 @@
   "name": "Art of Nature cards",
   "tag": "section",
   "settings": [
+    {"type":"text","id":"anchor_id","label":"Section link anchor"},
     {"type":"range","id":"tags_limit","label":"Maximum tags per product","min":1,"max":12,"step":1,"default":6},
     {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
     {

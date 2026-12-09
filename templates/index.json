@@ -87,11 +87,11 @@
             "alt_text": "",
             "image_position": "center center",
             "mobile_image_position": "center center",
-            "link": "",
+            "link": "#shop-fragrances",
             "eyebrow": "",
             "heading": "",
             "description": "",
-            "button_label": "",
+            "button_label": "Shop fragrances",
             "content_alignment": "center"
           }
         }
@@ -726,6 +726,7 @@
       ],
       "name": "Art of Nature cards",
       "settings": {
+        "anchor_id": "shop-fragrances",
         "tags_limit": 6,
         "oud_texture_independent": false,
         "source": "manual",
