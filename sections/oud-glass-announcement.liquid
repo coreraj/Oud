@@ -134,19 +134,14 @@
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__slide {
-      max-width: min(320px, calc(100vw - 88px));
-      min-width: 0;
       padding: 8px 4px;
-      white-space: normal;
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__message {
-      width: auto;
       font-size: var(--oud-mobile-ui);
       line-height: 1.4;
       letter-spacing: normal;
       word-spacing: normal;
-      overflow-wrap: anywhere;
     }
 
     body.template-index #{{ announcement_id }} .oud-announcement__close {
@@ -183,7 +178,7 @@
       cleanClones(root);
       if ({{ request.page_type | json }} === 'index') {
         if (window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: reduce)').matches) {
-          if (group.children.length > 1) viewport.tabIndex = 0;
+          if (viewport.scrollWidth > viewport.clientWidth) viewport.tabIndex = 0;
           return;
         }
         viewport.removeAttribute('tabindex');
