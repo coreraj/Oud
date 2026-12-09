@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "oud_about_hero": {
@@ -8,6 +17,7 @@
         "heading_accent": "forest.",
         "description": "There are fragrances you wear,\nand fragrances you wander through.",
         "button_label": "Discover our story",
+        "button_link": "",
         "index_label": "01 / 04",
         "index_note": "THE ART OF DISCOVERY",
         "oud_texture_independent": false,
@@ -25,19 +35,6 @@
     },
     "oud_about_marquee": {
       "type": "oud-about-marquee",
-      "settings": {
-        "separator": "✳",
-        "oud_texture_independent": false,
-        "enable_motion": true,
-        "background_color": "#fbe65e",
-        "text_color": "#181818",
-        "accent_color": "#181818",
-        "padding_top": 15,
-        "padding_bottom": 15,
-        "mobile_padding_top": 12,
-        "mobile_padding_bottom": 12,
-        "speed": 30
-      },
       "blocks": {
         "phrase_1": {
           "type": "phrase",
@@ -62,7 +59,20 @@
         "phrase_1",
         "phrase_2",
         "phrase_3"
-      ]
+      ],
+      "settings": {
+        "separator": "✳",
+        "oud_texture_independent": false,
+        "enable_motion": true,
+        "background_color": "#fbe65e",
+        "text_color": "#181818",
+        "accent_color": "#181818",
+        "padding_top": 15,
+        "padding_bottom": 15,
+        "mobile_padding_top": 12,
+        "mobile_padding_bottom": 12,
+        "speed": 30
+      }
     },
     "oud_about_story": {
       "type": "oud-about-story",
@@ -75,6 +85,7 @@
         "heading_accent": "fascination.",
         "description": "<p>Oud Theory was born from a fascination with oud, one of perfumery’s most complex and expressive materials.</p><p>To us, oud is not simply a note. It is a landscape. A forest of endless paths, each revealing a different facet of its character.</p>",
         "button_label": "Get to know our philosophy",
+        "button_link": "",
         "image_alt": "A moss-covered branch with delicate new growth",
         "caption": "FIG. 01 — NATURE IN DETAIL",
         "oud_texture_independent": false,
@@ -93,6 +104,7 @@
     },
     "oud_about_philosophy": {
       "type": "oud-about-philosophy",
+      "name": ".",
       "settings": {
         "anchor_id": "philosophy",
         "eyebrow": "02 / OUR PHILOSOPHY",
@@ -127,6 +139,7 @@
         "heading_accent": "gates.",
         "description": "<p>Oud Theory exists to open the gates. To create modern fragrances that invite more people into the world of oud. To replace intimidation with curiosity.</p><p>Our mission is to make oud more approachable, inspiring discovery and a deeper appreciation of its many expressions.</p>",
         "button_label": "Explore our perspective",
+        "button_link": "",
         "image_alt": "Oud Theory green fragrance bottle surrounded by climbing foliage",
         "caption": "FOREST IN A BOTTLE.",
         "oud_texture_independent": false,
@@ -145,6 +158,46 @@
     },
     "oud_about_heritage": {
       "type": "oud-about-heritage",
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "title": "Heritage",
+            "subtitle": "A timeless fascination",
+            "heading": "Honouring the roots.",
+            "description": "<p>India’s oud heritage inspires our journey towards a deeper appreciation of this expressive material.</p>",
+            "image_alt": "A figure standing among immense forest trees",
+            "default_image": "heritage"
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "title": "Curiosity",
+            "subtitle": "Beyond the familiar",
+            "heading": "Find a new path.",
+            "description": "<p>We believe oud should invite exploration, not intimidation. There is always another perspective to discover.</p>",
+            "image_alt": "Looking upward through a canopy of green leaves",
+            "default_image": "curiosity"
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "title": "Expression",
+            "subtitle": "Infinite interpretations",
+            "heading": "One material. Many worlds.",
+            "description": "<p>Every fragrance is a new interpretation of oud, revealing another facet of its character.</p>",
+            "image_alt": "A sculptural arrangement of moss and natural textures",
+            "default_image": "expression"
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3"
+      ],
       "settings": {
         "anchor_id": "heritage",
         "index_label": "04 / OUR HERITAGE",
@@ -163,47 +216,7 @@
         "padding_bottom": 95,
         "mobile_padding_top": 47,
         "mobile_padding_bottom": 54
-      },
-      "blocks": {
-        "value_1": {
-          "type": "value",
-          "settings": {
-            "title": "Heritage",
-            "subtitle": "A timeless fascination",
-            "heading": "Honouring the roots.",
-            "description": "<p>India’s oud heritage inspires our journey towards a deeper appreciation of this expressive material.</p>",
-            "default_image": "heritage",
-            "image_alt": "A figure standing among immense forest trees"
-          }
-        },
-        "value_2": {
-          "type": "value",
-          "settings": {
-            "title": "Curiosity",
-            "subtitle": "Beyond the familiar",
-            "heading": "Find a new path.",
-            "description": "<p>We believe oud should invite exploration, not intimidation. There is always another perspective to discover.</p>",
-            "default_image": "curiosity",
-            "image_alt": "Looking upward through a canopy of green leaves"
-          }
-        },
-        "value_3": {
-          "type": "value",
-          "settings": {
-            "title": "Expression",
-            "subtitle": "Infinite interpretations",
-            "heading": "One material. Many worlds.",
-            "description": "<p>Every fragrance is a new interpretation of oud, revealing another facet of its character.</p>",
-            "default_image": "expression",
-            "image_alt": "A sculptural arrangement of moss and natural textures"
-          }
-        }
-      },
-      "block_order": [
-        "value_1",
-        "value_2",
-        "value_3"
-      ]
+      }
     },
     "oud_about_cta": {
       "type": "oud-about-cta",
@@ -212,6 +225,7 @@
         "heading": "Find your path\nthrough the",
         "heading_accent": "forest.",
         "button_label": "Discover our fragrances",
+        "button_link": "",
         "show_icon": true,
         "oud_texture_independent": false,
         "enable_motion": true,
