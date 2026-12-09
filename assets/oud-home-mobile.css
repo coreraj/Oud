@@ -48,7 +48,6 @@
 
   #MainContent .oud-hero .oud-hero__cta,
   #MainContent .oud-notes .oud-notes__item,
-  #MainContent .oud-tp .oud-tp__tag,
   #MainContent .of-list .of-question,
   #MainContent .of-intro .of-button {
     font-size: var(--oud-mobile-ui);
