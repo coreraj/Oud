@@ -297,7 +297,7 @@
       {%- endif %}
       {% comment %} cart  {% endcomment %}
       {% if section.settings.show_cart -%}
-        <a class="oth-action" href="{{ routes.cart_url }}" aria-label="Cart, {{ cart.item_count }} items">
+        <button type="button" class="oth-action" aria-label="Cart, {{ cart.item_count }} items" data-oc-open aria-haspopup="dialog" aria-controls="CartDrawer" commandfor="CartDrawer" command="show-modal">
           {% comment %} <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 8h16l-1.4 12H5.4L4 8ZM9 9V6a3 3 0 0 1 6 0v3"/>
           </svg> {% endcomment %}
@@ -339,7 +339,7 @@
           {% if section.settings.show_cart_count -%}
             <span class="oth-count">{{ cart.item_count }}</span>
           {%- endif -%}
-        </a>
+        </button>
       {%- endif %}
       {% if section.settings.show_localization and localization.available_languages.size > 1 %}
         {% form 'localization', class: 'oth-locale' %}

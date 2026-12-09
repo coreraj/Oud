@@ -1,0 +1,59 @@
+<script>
+  (() => {
+    const cartPath = {{ routes.cart_url | json }};
+    const normalize = path => path.replace(/\/$/, '');
+    let scriptFailed = false;
+    function showScriptError(drawer) {
+      drawer.querySelector('[data-oc-loading]').hidden = true;
+      drawer.querySelector('[data-oc-error]').hidden = false;
+      drawer.querySelector('[data-oc-error-text]').textContent = 'Your cart could not be loaded. Please try again.';
+    }
+
+    window.addEventListener('error', event => {
+      if (event.target.id !== 'OudCartScript') return;
+      scriptFailed = true;
+      const drawer = document.getElementById('CartDrawer');
+      if (drawer) showScriptError(drawer);
+    }, true);
+
+    window.OudCart = {
+      open(trigger) {
+        const drawer = document.getElementById('CartDrawer');
+        if (!drawer || drawer.open) return;
+        drawer.showModal();
+        document.documentElement.classList.add('oudcart-locked');
+        drawer.addEventListener('close', () => {
+          document.documentElement.classList.remove('oudcart-locked');
+          if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+        }, { once: true });
+        if (scriptFailed) showScriptError(drawer);
+        drawer.dispatchEvent(new Event('oudcart:open'));
+      }
+    };
+
+    window.addEventListener('click', event => {
+      if (scriptFailed && event.target.closest?.('#CartDrawer [data-oc-retry]')) {
+        const drawer = document.getElementById('CartDrawer');
+        const previous = document.getElementById('OudCartScript');
+        const script = document.createElement('script');
+        script.id = previous.id;
+        script.src = previous.src;
+        scriptFailed = false;
+        drawer.querySelector('[data-oc-error]').hidden = true;
+        drawer.querySelector('[data-oc-loading]').hidden = false;
+        previous.replaceWith(script);
+        return;
+      }
+      const trigger = event.target.closest?.('[data-oc-open], a[href]');
+      if (!trigger) return;
+      const isCartLink = trigger instanceof HTMLAnchorElement &&
+        trigger.origin === location.origin &&
+        normalize(trigger.pathname) === normalize(cartPath) && !trigger.search;
+      if (trigger.hasAttribute('data-oc-open') || isCartLink) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.OudCart.open(trigger);
+      }
+    }, true);
+  })();
+</script>

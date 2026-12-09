@@ -48,6 +48,9 @@
       echo 'hdt-policy.css' | asset_url | stylesheet_tag
       endif
     -%}
+    {% render 'oud-cart-bootstrap' %}
+    {{ 'oud-cart-drawer.css' | asset_url | stylesheet_tag }}
+    <script id="OudCartScript" src="{{ 'oud-cart-drawer.js' | asset_url }}" defer></script>
     {{ content_for_header }}
     {%- endunless -%}
 
@@ -111,6 +114,7 @@
     {%- endif -%}
     {%- render 's-dom-temp' -%}
     <a class="skip-to-content-link button sr-only" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
+    {%- section 'cart-drawer' -%}
     {%- sections 'header-group' -%}
     {%- endunless -%}
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
