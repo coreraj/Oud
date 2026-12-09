@@ -1,6 +1,6 @@
 {% assign title_id = 'OudAboutTitle-' | append: section.id %}
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-cta" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-{% render 'oud-about-texture', section: section %}<div class="oab-cta-content oab-reveal">{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: routes.all_products_collection_url, class: 'oab-btn oab-btn-light', arrow: '↗' %}</div>
+{% render 'oud-about-texture', section: section %}<div class="oab-cta-content oab-reveal">{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: routes.all_products_collection_url, class: 'oab-btn oab-btn-light', arrow: '↗' %}</div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -14,12 +14,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "The journey is yours"
-    },
     {
       "type": "textarea",
       "id": "heading",
@@ -87,26 +81,6 @@
       "id": "accent_color",
       "label": "Heading accent color",
       "default": "#d6feb9"
-    },
-    {
-      "type": "range",
-      "id": "heading_size",
-      "label": "Desktop heading maximum",
-      "default": 48,
-      "min": 30,
-      "max": 160,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "mobile_heading_size",
-      "label": "Mobile heading maximum",
-      "default": 36,
-      "min": 24,
-      "max": 90,
-      "step": 1,
-      "unit": "px"
     },
     {
       "type": "range",

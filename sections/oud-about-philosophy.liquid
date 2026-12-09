@@ -1,6 +1,6 @@
 {% assign title_id = 'OudAboutTitle-' | append: section.id %}
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-manifesto" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-forest.webp', class: '', alt: section.settings.image_alt, decorative: true, width: 1672, height: 941, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% render 'oud-about-texture', section: section %}<div class="oab-manifesto-inner oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p>{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}</div>
+{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-forest.webp', class: '', alt: section.settings.image_alt, decorative: true, width: 1672, height: 941, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% render 'oud-about-texture', section: section %}<div class="oab-manifesto-inner oab-reveal">{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p>{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% if section.settings.show_icon %}{% render 'oud-about-image', image: section.settings.icon, fallback: 'oud-about-oud-icon.png', class: 'oab-wood', alt: section.settings.image_alt, decorative: true, width: 406, height: 726, sizes: '100vw', loading: 'lazy', priority: 'auto' %}{% endif %}</div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -19,12 +19,6 @@
       "id": "anchor_id",
       "label": "Section anchor",
       "default": "philosophy"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "02 / OUR PHILOSOPHY"
     },
     {
       "type": "textarea",
@@ -93,26 +87,6 @@
       "id": "accent_color",
       "label": "Heading accent color",
       "default": "#fbe65e"
-    },
-    {
-      "type": "range",
-      "id": "heading_size",
-      "label": "Desktop heading maximum",
-      "default": 48,
-      "min": 30,
-      "max": 160,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "mobile_heading_size",
-      "label": "Mobile heading maximum",
-      "default": 36,
-      "min": 24,
-      "max": 90,
-      "step": 1,
-      "unit": "px"
     },
     {
       "type": "range",

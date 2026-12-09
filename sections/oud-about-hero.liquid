@@ -1,6 +1,6 @@
 {% assign title_id = 'OudAboutTitle-' | append: section.id %}
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-hero" {% render 'oud-about-attributes', section: section, surface: false %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-hero.webp', class: 'oab-hero-bg', alt: section.settings.image_alt, decorative: true, width: 1920, height: 1080, sizes: '100vw', loading: 'eager', priority: 'high' %}<div class="oab-hero-shade" aria-hidden="true"></div>{% render 'oud-about-texture', section: section %}<div class="oab-hero-content">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading"><span class="oab-dot" aria-hidden="true"></span>{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h1', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p class="oab-hero-desc">{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#story', class: 'oab-btn oab-btn-light', arrow: '↓' %}</div><div class="oab-hero-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div>
+{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-hero.webp', class: 'oab-hero-bg', alt: section.settings.image_alt, decorative: true, width: 1920, height: 1080, sizes: '100vw', loading: 'eager', priority: 'high' %}<div class="oab-hero-shade" aria-hidden="true"></div>{% render 'oud-about-texture', section: section %}<div class="oab-hero-content">{% render 'oud-about-heading', tag: 'h1', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<p class="oab-hero-desc">{{ section.settings.description | escape | newline_to_br }}</p>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#story', class: 'oab-btn oab-btn-light', arrow: '↓' %}</div><div class="oab-hero-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -14,12 +14,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "The world of Oud Theory"
-    },
     {
       "type": "textarea",
       "id": "heading",
@@ -99,26 +93,6 @@
       "id": "accent_color",
       "label": "Heading accent color",
       "default": "#d6feb9"
-    },
-    {
-      "type": "range",
-      "id": "heading_size",
-      "label": "Desktop heading maximum",
-      "default": 76,
-      "min": 30,
-      "max": 160,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "mobile_heading_size",
-      "label": "Mobile heading maximum",
-      "default": 48,
-      "min": 24,
-      "max": 90,
-      "step": 1,
-      "unit": "px"
     },
     {
       "type": "range",

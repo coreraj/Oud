@@ -1,6 +1,6 @@
 {% assign title_id = 'OudAboutTitle-' | append: section.id %}
 <section id="OudAbout-{{ section.id }}" class="oab-about oab-story" {% render 'oud-about-attributes', section: section, surface: true %}{% if section.settings.heading != blank or section.settings.heading_accent != blank %} aria-labelledby="{{ title_id }}"{% endif %}>
-{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}<div class="oab-wrap"><div class="oab-section-index"><span>{{ section.settings.index_label | escape }}</span><span>{{ section.settings.index_note | escape }}</span></div><div class="oab-story-grid"><div class="oab-story-text oab-reveal">{% if section.settings.eyebrow != blank %}<p class="oab-label" data-oud-type="subheading">{{ section.settings.eyebrow | escape }}</p>{% endif %}{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<div class="oab-rich" data-oud-type="body">{{ section.settings.description }}</div>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#philosophy', class: 'oab-text-link', arrow: '↘' %}</div><figure class="oab-story-image oab-reveal">{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-moss.webp', class: '', alt: section.settings.image_alt, decorative: false, width: 736, height: 475, sizes: '(min-width: 768px) 50vw, 100vw', loading: 'lazy', priority: 'auto' %}{% if section.settings.caption != blank %}<figcaption><span>{{ section.settings.caption | escape }}</span><span aria-hidden="true">✳</span></figcaption>{% endif %}</figure></div></div>
+{% if section.settings.anchor_id != blank %}<span class="oab-anchor" id="{{ section.settings.anchor_id | handleize }}" aria-hidden="true"></span>{% endif %}<div class="oab-wrap"><div class="oab-story-grid"><div class="oab-story-text oab-reveal">{% render 'oud-about-heading', tag: 'h2', heading: section.settings.heading, accent: section.settings.heading_accent, new_line: false, id: title_id %}{% if section.settings.description != blank %}<div class="oab-rich" data-oud-type="body">{{ section.settings.description }}</div>{% endif %}{% render 'oud-about-button', label: section.settings.button_label, link: section.settings.button_link, fallback: '#philosophy', class: 'oab-text-link', arrow: '↘' %}</div><figure class="oab-story-image oab-reveal">{% render 'oud-about-image', image: section.settings.image, fallback: 'oud-about-moss.webp', class: '', alt: section.settings.image_alt, decorative: false, width: 736, height: 475, sizes: '(min-width: 768px) 50vw, 100vw', loading: 'lazy', priority: 'auto' %}{% if section.settings.caption != blank %}<figcaption><span>{{ section.settings.caption | escape }}</span><span aria-hidden="true">✳</span></figcaption>{% endif %}</figure></div></div>
 </section>
 {% render 'oud-texture-section-setting', section: section %}
 {% schema %}
@@ -19,24 +19,6 @@
       "id": "anchor_id",
       "label": "Section anchor",
       "default": "story"
-    },
-    {
-      "type": "text",
-      "id": "index_label",
-      "label": "Section number and label",
-      "default": "01 / OUR STORY"
-    },
-    {
-      "type": "text",
-      "id": "index_note",
-      "label": "Section note",
-      "default": "ROOTED IN CURIOSITY"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "A different kind of fragrance"
     },
     {
       "type": "textarea",
@@ -123,26 +105,6 @@
       "id": "body_color",
       "label": "Body text color",
       "default": "#38443b"
-    },
-    {
-      "type": "range",
-      "id": "heading_size",
-      "label": "Desktop heading maximum",
-      "default": 36,
-      "min": 30,
-      "max": 160,
-      "step": 2,
-      "unit": "px"
-    },
-    {
-      "type": "range",
-      "id": "mobile_heading_size",
-      "label": "Mobile heading maximum",
-      "default": 32,
-      "min": 24,
-      "max": 90,
-      "step": 1,
-      "unit": "px"
     },
     {
       "type": "range",
