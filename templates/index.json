@@ -1,1 +1,963 @@
-{"sections":{"282a0160-505d-43ff-b601-043a5a327bc1":{"type":"collections-list","blocks":{"template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-1":{"type":"collection_item","settings":{"collection":"fashion-accessories","title":"Accessories Galore","collection_link":""}},"template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-2":{"type":"collection_item","settings":{"collection":"womens-fashion","title":"Statement Pieces","collection_link":""}}},"block_order":["template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-1","template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-2"],"disabled":true,"settings":{"oud_texture_independent":false,"heading_align":"hdt-align-center","sec_heading":"","heading_tag":"h3","heading_size":"h4","sec_subheading":"","subheading_size":"hdt-text-base","heading_reverse":false,"btn_heading_collection":false,"heading_gap":18,"sec_heading_spacing":30,"collection_list":[],"collection_des":"8","content_size":"10xl","content_weight":"normal","text_transform":false,"content_position":"end-center","content_padding":30,"image_ratio":"adapt_image","image_size":true,"col_dk":"2","col_tb":"2","col_mb":"1","space_items":"x","half_item":false,"navUI":false,"nav_des":"default","nav_pos":"middle_out","dotUI":true,"dots_pos":"default","section_fullwidth":true,"boxed_fullwidth":true,"boxed_content":false,"color_scheme":"","padding_top":10,"padding_bottom":80,"padding_rate":75}},"oud_forest_hero_slider_qfJx9x":{"type":"oud-forest-hero-slider","blocks":{"banner_C3z8K4":{"type":"banner","settings":{"media_type":"image","desktop_image":"shopify:\/\/shop_images\/Group_141.png","video_file_url":"","mobile_video_file_url":"","alt_text":"","image_position":"center center","mobile_image_position":"center center","link":"","eyebrow":"","heading":"","description":"","button_label":"","content_alignment":"center"}}},"block_order":["banner_C3z8K4"],"name":"OUD Forest hero slider","settings":{"oud_texture_independent":false,"contained":false,"accessibility_label":"Featured banners","height_mode":"fullscreen","desktop_height":800,"tablet_height":370,"mobile_height":380,"radius":0,"autoplay":true,"loop":true,"pause_hover":true,"advance_after_video":false,"slide_delay":5,"transition_speed":800,"zoom_amount":4,"show_arrows":true,"show_dots":true,"control_color":"#ffffff","glass_color":"#ffffff","glass_opacity":12,"glass_blur":12,"arrow_size":38,"arrow_offset":28,"dot_size":6,"dot_bottom":22,"overlay_color":"#000000","overlay_opacity":0}},"icon_text_marquee_bcqPVL":{"type":"icon-text-marquee","blocks":{"feature_kt6iVQ":{"type":"feature","settings":{"custom_svg":"","icon_type":"flower","text":"DIVINE\nWOOD","subtitle":""}},"feature_wJ7Vep":{"type":"feature","settings":{"custom_svg":"","icon_type":"lines","text":"AWAKENING\nENERGY","subtitle":""}},"feature_mFNL6p":{"type":"feature","settings":{"custom_svg":"","icon_type":"waves","text":"SUBLIME\nDREAM","subtitle":""}},"feature_paaWT8":{"type":"feature","settings":{"custom_svg":"","icon_type":"moon","text":"DEEP\nBEAUTY","subtitle":""}}},"block_order":["feature_kt6iVQ","feature_wJ7Vep","feature_mFNL6p","feature_paaWT8"],"name":"Icon + text marquee","settings":{"oud_texture_independent":false,"speed":45,"direction":"normal","pause_on_hover":true,"accessibility_label":"Our features","background":"#102018","background_image":"shopify:\/\/shop_images\/image_92.png","background_image_opacity":100,"glass_enabled":true,"glass_color":"#14251c","glass_opacity":30,"glass_blur":8,"glass_saturation":110,"text_color":"#ffe15b","icon_color":"#ffe15b","fade_color":"#102018","border_width":0,"border_color":"#324338","border_radius":0,"edge_fade":false,"fade_width":8,"height":50,"item_gap":44,"item_padding":0,"icon_text_gap":12,"icon_size":28,"svg_stroke_width":14,"font_size":11,"font_weight":"400","letter_spacing":8,"line_height":12,"text_transform":"uppercase","height_mobile":52,"item_gap_mobile":24,"icon_size_mobile":22,"font_size_mobile":10}},"oud_trial_feature_LNJ9VM":{"type":"oud-trial-feature","blocks":{"offer_banner_QH7n74":{"type":"offer_banner","settings":{"text":"<p>Fully redeemable on your next 100ml purchase<\/p>"}},"product_banner_WUM9WM":{"type":"product_banner","settings":{"text":"<p>Discover all six expressions of Oud<\/p>"}},"tag_link_zxWj9B":{"type":"tag_link","settings":{"label":"Black Leather Jacket","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"tag_link_HERH7R":{"type":"tag_link","settings":{"label":"Simply Dummy Text","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"tag_link_i8NBfq":{"type":"tag_link","settings":{"label":"Simply Dummy Text","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"tag_link_3RABGF":{"type":"tag_link","settings":{"label":"Black Leather Jacket","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"tag_link_HDCWjm":{"type":"tag_link","settings":{"label":"Black Leather Jacket","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"gallery_nEXRLb":{"type":"gallery","settings":{"image":"shopify:\/\/shop_images\/Boyfreind_shirt_-_PDPs_Post_6.webp"}},"gallery_BxwWCX":{"type":"gallery","settings":{"image":"shopify:\/\/shop_images\/1_1.webp"}},"gallery_PjkXqm":{"type":"gallery","settings":{"image":"shopify:\/\/shop_images\/8d8970cd-9ae8-4e1f-8927-2e6176e61a88_3.png"}},"rating_t4FVrC":{"type":"rating","settings":{"stars":5,"rating_value":"4.7","review_text":"156 reviews"}},"title_cejBkD":{"type":"title","settings":{}},"subtitle_fWbxCK":{"type":"subtitle","settings":{"text":"Find Your Oud | 6 Ouds x 5ml | Fully Redeemable"}},"tag_link_eGG4Qz":{"type":"tag_link","settings":{"label":"Black Leather Jacket","link":"","image":"shopify:\/\/shop_images\/image_95.png"}},"description_jazzNq":{"type":"description","settings":{}},"content_text_VX8diY":{"type":"content_text","disabled":true,"settings":{"content":"<p>Add your additional product information here.<\/p>","alignment":"left","space_top":0,"space_bottom":12}},"price_jTyamg":{"type":"price","settings":{}},"buy_buttons_79FRj4":{"type":"buy_buttons","settings":{"button_text":"Add to Cart"}},"faq_VQ7T9r":{"type":"faq","settings":{"question":"Are your products naturally derived?","answer":"<p><strong>Lorem Ipsum<\/strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle<\/p>","open_default":false}},"faq_mbdEL6":{"type":"faq","settings":{"question":"Are your products naturally derived?","answer":"<p><strong>Lorem Ipsum<\/strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle<\/p>","open_default":false}},"faq_MYdDgK":{"type":"faq","settings":{"question":"Are your products naturally derived?","answer":"<p><strong>Lorem Ipsum<\/strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle<br\/><br\/><\/p>","open_default":false}}},"block_order":["offer_banner_QH7n74","product_banner_WUM9WM","tag_link_zxWj9B","tag_link_HERH7R","tag_link_i8NBfq","tag_link_3RABGF","tag_link_HDCWjm","gallery_nEXRLb","gallery_BxwWCX","gallery_PjkXqm","rating_t4FVrC","title_cejBkD","subtitle_fWbxCK","tag_link_eGG4Qz","description_jazzNq","content_text_VX8diY","price_jTyamg","buy_buttons_79FRj4","faq_VQ7T9r","faq_mbdEL6","faq_MYdDgK"],"name":"OUD Trial product","settings":{"oud_texture_independent":false,"mode":"manual","product":"","manual_title":"The Explorer set","manual_description":"<p>Explore the collection and discover the scent that feels like you.<\/p>","manual_price":500,"manual_variant_id":"","description_words":60,"background_color":"#f2efe7","texture_opacity":100,"text_color":"#223e2f","muted_color":"#777777","accent_color":"#315f43","border_color":"#b3c6b1","button_bg":"#48a06b","button_text_color":"#ffffff","banner_bg":"#d4d4d4","offer_bg":"#d4d4d4","faq_answer_bg":"#f2efe7","max_width":1340,"column_gap":54,"thumb_gap":9,"title_size":35,"image_display":"original","image_fit":"cover","image_radius":0,"sticky_gallery":true,"sticky_offset":90,"tag_glass_color":"#142c21","tag_glass_opacity":40,"tag_blur":6,"tag_height":24,"padding_top":50,"padding_bottom":50}},"oud_values_slider_kzrgWd":{"type":"oud-values-slider","blocks":{"banner_iWxy3X":{"type":"banner","disabled":true,"settings":{"image_position":"center center","link":"","link_label":"Explore collection"}},"banner_afkedn":{"type":"banner","settings":{"image_position":"center center","link":"","link_label":"Explore collection"}},"feature_CwndRW":{"type":"feature","settings":{"heading":"Purity","description":"<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.<\/p>"}},"feature_yDgnki":{"type":"feature","settings":{"heading":"Elegance","description":"<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.<\/p>"}},"feature_gNbkUx":{"type":"feature","settings":{"heading":"Wellness","description":"<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.<\/p>"}},"feature_Q67rYp":{"type":"feature","settings":{"heading":"Authenticity","description":"<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.<\/p>"}}},"block_order":["banner_iWxy3X","banner_afkedn","feature_CwndRW","feature_yDgnki","feature_gNbkUx","feature_Q67rYp"],"name":"OUD Banner values","settings":{"oud_texture_independent":false,"background_color":"#f2efe7","texture_opacity":100,"overlay_color":"#f5f3eb","overlay_opacity":13,"text_color":"#1b3025","padding_top":60,"padding_bottom":60,"desktop_height":240,"mobile_height":200,"radius":0,"column_gap":34,"title_size":22,"body_size":13,"slider_label":"Botanical banners","autoplay":true,"pause_hover":true,"show_dots":true,"delay":5,"transition_speed":800,"dot_color":"#ffffff","glass_color":"#ffffff","glass_opacity":14,"glass_blur":12}},"oud_fragrance_notes_BN9ABc":{"type":"oud-fragrance-notes","blocks":{"note_NQWWBn":{"type":"note","settings":{"title":"Cedarwood","image":"shopify:\/\/shop_images\/Boyfreind_shirt_-_PDPs_Post_6.webp","content_heading":"The essence of nature","description":"<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.<\/p>"}},"note_9CRjJE":{"type":"note","settings":{"title":"Amber Resin","image":"shopify:\/\/shop_images\/Artboard2.webp","content_heading":"The essence of nature","description":"<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.<\/p>"}},"note_iKrHJ8":{"type":"note","settings":{"title":"White Jasmine","image":"shopify:\/\/shop_images\/1_1.webp","content_heading":"The essence of nature","description":"<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.<\/p>"}},"note_gm8Lbe":{"type":"note","settings":{"title":"Vanilla Orchid","image":"shopify:\/\/shop_images\/3721a15a-e676-4422-8dc6-c4c17d09e0e8.jpg","content_heading":"The essence of nature","description":"<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.<\/p>"}},"note_M84ajm":{"type":"note","settings":{"title":"Bergamot Citrus","image":"shopify:\/\/shop_images\/a779e7ff-9739-44ea-b348-059f165d0123.jpg","content_heading":"The essence of nature","description":"<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.<\/p>"}}},"block_order":["note_NQWWBn","note_9CRjJE","note_iKrHJ8","note_gm8Lbe","note_M84ajm"],"name":"OUD Fragrance notes","settings":{"oud_texture_independent":false,"heading":"KNOW YOUR OUD","subtitle":"FOUR THINGS YOU PROBABLY DIDN'T KNOW ABOUT THE WORLD'S MOST INTRIGUING PERFUME MATERIAL","eyebrow":"FRAGRANCE NOTES","background_color":"#f2efe7","texture_opacity":3,"overlay_color":"#f4f2eb","overlay_opacity":0,"text_color":"#173a2f","muted_color":"#66756b","active_color":"#183e2d","image_radius":5,"image_ratio":"4 \/ 5","column_gap":36,"padding_top":56,"padding_bottom":56,"heading_size":36,"note_size":20,"body_size":13}},"slideshow_MtizKj":{"type":"slideshow","blocks":{"slide_icon_9kc6WB":{"type":"slide_icon","settings":{"image":"shopify:\/\/shop_images\/Frame_11.png","url":"","banner_target":false,"color_scheme":"","custom_svg":"","heading":"","heading_fs":"base","heading_fw":"normal","btn_label":"","btn_link":"","target":false,"btn_size":"base","btn_style":"solid","btn_fw":"normal","btn_icon":"1","icon_size":40,"content_position":"center","alignment":"center","icon_size_mb":40,"content_position_mb":"center","alignment_mb":"center"}}},"block_order":["slide_icon_9kc6WB"],"name":"t:sections.slideshow.name","settings":{"full_width":true,"item_round":"rounded","image_height":"adapt_image","fixed_height":860,"image_height_mb":"adapt_image","fixed_height_mb":300,"color_scheme":"","loop":false,"auto_play":0,"pause_hover":false,"navUI":false,"dotUI":false,"dot_style":"default","dot_direction":"horizontal","dot_align":"center","dot_space":40,"padding_top":0,"padding_bottom":0,"padding_rate":75}},"oud_art_of_nature_cards_Hxydgf":{"type":"oud-art-of-nature-cards","blocks":{"product_card_4FjbPm":{"type":"product_card","settings":{"product":"product-1","title":"Black Leather Jacket","notes":"Mango | Frangipani | Cashmere","tags":"Natural Oud | 25% Parfum | 100ml","review":"4.7","discount_label":"","review_count":"166","notes_arrow_labels":""}},"product_card_pB37Bw":{"type":"product_card","settings":{"product":"product-1","image":"shopify:\/\/shop_images\/b033f056-116e-457d-aa0a-657cc9ad0b1a_1681faaa-2258-4513-9a07-44f396fff167.jpg","title":"Glitch In The Matrix","notes":"Mango | Frangipani | Cashmere","tags":"Natural Oud | 25% Parfum | 100ml","review":"4.7","discount_label":"","review_count":"166","notes_arrow_labels":""}},"product_card_KJfFWr":{"type":"product_card","settings":{"product":"product-1","image":"shopify:\/\/shop_images\/baae3b75-beea-4c9b-8061-ab60861ba3cf_3b8144ef-46bf-4882-99a4-1d517c945f54.jpg","title":"Black Leather Jacket","notes":"Mango | Frangipani | Cashmere","tags":"Natural Oud | 25% Parfum | 100ml","review":"4.7","discount_label":"","review_count":"166","notes_arrow_labels":""}},"product_card_FEQLm3":{"type":"product_card","settings":{"product":"product-1","image":"shopify:\/\/shop_images\/3721a15a-e676-4422-8dc6-c4c17d09e0e8_cd59bc48-d714-4d99-8feb-56816ac0921a.jpg","title":"Black Leather Jacket","notes":"Mango | Frangipani | Cashmere","tags":"Natural Oud | 25% Parfum | 100ml","review":"4.7","discount_label":"","review_count":"166","notes_arrow_labels":""}},"product_card_eiPHCL":{"type":"product_card","settings":{"product":"","title":"","notes":"Mango | Frangipani | Cashmere","tags":"","review":"","discount_label":"","review_count":"","notes_arrow_labels":""}}},"block_order":["product_card_4FjbPm","product_card_pB37Bw","product_card_KJfFWr","product_card_FEQLm3","product_card_eiPHCL"],"name":"Art of Nature cards","settings":{"tags_limit":6,"oud_texture_independent":false,"source":"manual","collection":"frontpage","products_limit":8,"eyebrow":"","heading":"FIND YOUR OBSESSION","heading_italic":"","description":"<p>FIND THE ONE THAT FEELS LIKE YOU<\/p>","heading_size":35,"desktop_columns":4,"mobile_columns":"1","image_ratio":"1\/1","image_fit":"contain","show_reviews":true,"show_notes":true,"show_tags":true,"button_label":"Add To Cart","texture_opacity":35,"texture_size":"100%","texture_repeat":"no-repeat","overlay_color":"#f4f3ee","overlay_opacity":0,"background":"#f2efe7","accent":"#347751","deep_green":"#214a31","text_color":"#213d2d","muted_color":"#777777","max_width":1340,"card_gap":18,"corner_radius":0,"section_padding":48,"image_border":5,"image_corner_cut":25,"title_row_height":40,"notes_row_height":34,"tags_row_height":28,"card_padding":0,"show_note_arrows":true,"show_compare":true,"show_discount":true,"image_background":"#ffffff","review_background":"#ffffff","review_star_color":"#d93747","cart_button_bg":"#48a06b","cart_button_text":"#ffffff","offer_color":"#c9f7b4","card_muted":"#cfd8d2","card_title_size":40,"card_button_size":28,"open_drawer_on_add":true}},"17920494575cbf7937":{"type":"apps","blocks":{"reelfy_videos_reelfy_section_VJPyFp":{"type":"shopify:\/\/apps\/reelfy-videos\/blocks\/reelfy-section\/4022ffb0-05c3-4ef3-a409-6df51f4b1b3f","settings":{"title":"Discover Oud theory in motion.","subtitle":"THEY TRIED, THEY FOUND","heading_size":"1","heading_align":"left","heading_color":"","desc_style":"subtitle","desc_color":"","custom_class":"","background_color":"#48a06b","padding_top":44,"padding_bottom":76,"padding_left_right":0}}},"block_order":["reelfy_videos_reelfy_section_VJPyFp"],"custom_css":["h2.rf__title {text-transform: uppercase;}"],"settings":{"oud_texture_independent":false,"include_margins":true}},"slideshow_mWpkd7":{"type":"slideshow","blocks":{"slide_icon_KTdMFC":{"type":"slide_icon","settings":{"image":"shopify:\/\/shop_images\/Frame_11.png","url":"","banner_target":false,"color_scheme":"","custom_svg":"","heading":"","heading_fs":"base","heading_fw":"normal","btn_label":"","btn_link":"","target":false,"btn_size":"base","btn_style":"solid","btn_fw":"normal","btn_icon":"1","icon_size":40,"content_position":"center","alignment":"center","icon_size_mb":40,"content_position_mb":"center","alignment_mb":"center"}}},"block_order":["slide_icon_KTdMFC"],"name":"t:sections.slideshow.name","settings":{"full_width":true,"item_round":"rounded","image_height":"adapt_image","fixed_height":860,"image_height_mb":"adapt_image","fixed_height_mb":300,"color_scheme":"","loop":false,"auto_play":0,"pause_hover":false,"navUI":false,"dotUI":false,"dot_style":"default","dot_direction":"horizontal","dot_align":"center","dot_space":40,"padding_top":0,"padding_bottom":0,"padding_rate":75}},"oud_faq_W8ztNB":{"type":"oud-faq","blocks":{"faq_3gpxMh":{"type":"faq","settings":{"question":"Are your products naturally derived?","answer":"<p><strong>Lorem Ipsum<\/strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley<\/p>"}},"faq_X4J3Ae":{"type":"faq","settings":{"question":"Are your fragrances long-lasting?","answer":"<p>Add your approved answer here.<\/p>"}},"faq_YqDfbB":{"type":"faq","settings":{"question":"Do you offer international shipping?","answer":"<p>Add your approved answer here.<\/p>"}},"faq_EURd84":{"type":"faq","settings":{"question":"Can I return or exchange a product?","answer":"<p>Add your approved answer here.<\/p>"}},"faq_d3qDmC":{"type":"faq","settings":{"question":"Are your products vegan and cruelty-free?","answer":"<p>Add your approved answer here.<\/p>"}},"faq_htCVxF":{"type":"faq","settings":{"question":"How should I store my fragrances?","answer":"<p>Add your approved answer here.<\/p>"}}},"block_order":["faq_3gpxMh","faq_X4J3Ae","faq_YqDfbB","faq_EURd84","faq_d3qDmC","faq_htCVxF"],"name":"OUD FAQ","settings":{"oud_texture_independent":false,"heading":"Frequently\nAsked Questions","description":"<p>Everything you need to know about our fragrances, ingredients, and more.<\/p>","button_label":"Contact Us","button_link":"","background_color":"#f2f0e7","text_color":"#181818","border_color":"#deded3","button_color":"#347751","button_text_color":"#ffffff","background_opacity":100,"heading_size":35,"mobile_heading_size":34,"body_size":14,"question_size":15,"padding_top":72,"padding_bottom":24,"mobile_padding_top":40,"mobile_padding_bottom":40,"single_open":true,"open_first":true}}},"order":["282a0160-505d-43ff-b601-043a5a327bc1","oud_forest_hero_slider_qfJx9x","icon_text_marquee_bcqPVL","oud_trial_feature_LNJ9VM","oud_values_slider_kzrgWd","oud_fragrance_notes_BN9ABc","slideshow_MtizKj","oud_art_of_nature_cards_Hxydgf","17920494575cbf7937","slideshow_mWpkd7","oud_faq_W8ztNB"]}
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "282a0160-505d-43ff-b601-043a5a327bc1": {
+      "type": "collections-list",
+      "blocks": {
+        "template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-1": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "fashion-accessories",
+            "title": "Accessories Galore",
+            "collection_link": ""
+          }
+        },
+        "template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-2": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "womens-fashion",
+            "title": "Statement Pieces",
+            "collection_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-1",
+        "template--20958100226352__282a0160-505d-43ff-b601-043a5a327bc1-collection_item-2"
+      ],
+      "disabled": true,
+      "settings": {
+        "oud_texture_independent": false,
+        "heading_align": "hdt-align-center",
+        "sec_heading": "",
+        "heading_tag": "h3",
+        "heading_size": "h4",
+        "sec_subheading": "",
+        "subheading_size": "hdt-text-base",
+        "heading_reverse": false,
+        "btn_heading_collection": false,
+        "heading_gap": 18,
+        "sec_heading_spacing": 30,
+        "collection_list": [],
+        "collection_des": "8",
+        "content_size": "10xl",
+        "content_weight": "normal",
+        "text_transform": false,
+        "content_position": "end-center",
+        "content_padding": 30,
+        "image_ratio": "adapt_image",
+        "image_size": true,
+        "col_dk": "2",
+        "col_tb": "2",
+        "col_mb": "1",
+        "space_items": "x",
+        "half_item": false,
+        "navUI": false,
+        "nav_des": "default",
+        "nav_pos": "middle_out",
+        "dotUI": true,
+        "dots_pos": "default",
+        "section_fullwidth": true,
+        "boxed_fullwidth": true,
+        "boxed_content": false,
+        "color_scheme": "",
+        "padding_top": 10,
+        "padding_bottom": 80,
+        "padding_rate": 75
+      }
+    },
+    "oud_forest_hero_slider_qfJx9x": {
+      "type": "oud-forest-hero-slider",
+      "blocks": {
+        "banner_C3z8K4": {
+          "type": "banner",
+          "settings": {
+            "media_type": "image",
+            "desktop_image": "shopify://shop_images/Group_141.png",
+            "video_file_url": "",
+            "mobile_video_file_url": "",
+            "alt_text": "",
+            "image_position": "center center",
+            "mobile_image_position": "center center",
+            "link": "",
+            "eyebrow": "",
+            "heading": "",
+            "description": "",
+            "button_label": "",
+            "content_alignment": "center"
+          }
+        }
+      },
+      "block_order": [
+        "banner_C3z8K4"
+      ],
+      "name": "OUD Forest hero slider",
+      "settings": {
+        "oud_texture_independent": false,
+        "contained": false,
+        "accessibility_label": "Featured banners",
+        "height_mode": "fullscreen",
+        "desktop_height": 800,
+        "tablet_height": 370,
+        "mobile_height": 380,
+        "radius": 0,
+        "autoplay": true,
+        "loop": true,
+        "pause_hover": true,
+        "advance_after_video": false,
+        "slide_delay": 5,
+        "transition_speed": 800,
+        "zoom_amount": 4,
+        "show_arrows": true,
+        "show_dots": true,
+        "control_color": "#ffffff",
+        "glass_color": "#ffffff",
+        "glass_opacity": 12,
+        "glass_blur": 12,
+        "arrow_size": 38,
+        "arrow_offset": 28,
+        "dot_size": 6,
+        "dot_bottom": 22,
+        "overlay_color": "#000000",
+        "overlay_opacity": 0
+      }
+    },
+    "icon_text_marquee_bcqPVL": {
+      "type": "icon-text-marquee",
+      "blocks": {
+        "feature_kt6iVQ": {
+          "type": "feature",
+          "settings": {
+            "custom_svg": "",
+            "icon_type": "flower",
+            "text": "DIVINE\nWOOD",
+            "subtitle": ""
+          }
+        },
+        "feature_wJ7Vep": {
+          "type": "feature",
+          "settings": {
+            "custom_svg": "",
+            "icon_type": "lines",
+            "text": "AWAKENING\nENERGY",
+            "subtitle": ""
+          }
+        },
+        "feature_mFNL6p": {
+          "type": "feature",
+          "settings": {
+            "custom_svg": "",
+            "icon_type": "waves",
+            "text": "SUBLIME\nDREAM",
+            "subtitle": ""
+          }
+        },
+        "feature_paaWT8": {
+          "type": "feature",
+          "settings": {
+            "custom_svg": "",
+            "icon_type": "moon",
+            "text": "DEEP\nBEAUTY",
+            "subtitle": ""
+          }
+        }
+      },
+      "block_order": [
+        "feature_kt6iVQ",
+        "feature_wJ7Vep",
+        "feature_mFNL6p",
+        "feature_paaWT8"
+      ],
+      "name": "Icon + text marquee",
+      "settings": {
+        "oud_texture_independent": false,
+        "speed": 45,
+        "direction": "normal",
+        "pause_on_hover": true,
+        "accessibility_label": "Our features",
+        "background": "#102018",
+        "background_image": "shopify://shop_images/image_92.png",
+        "background_image_opacity": 100,
+        "glass_enabled": true,
+        "glass_color": "#14251c",
+        "glass_opacity": 30,
+        "glass_blur": 8,
+        "glass_saturation": 110,
+        "text_color": "#ffe15b",
+        "icon_color": "#ffe15b",
+        "fade_color": "#102018",
+        "border_width": 0,
+        "border_color": "#324338",
+        "border_radius": 0,
+        "edge_fade": false,
+        "fade_width": 8,
+        "height": 50,
+        "item_gap": 44,
+        "item_padding": 0,
+        "icon_text_gap": 12,
+        "icon_size": 28,
+        "svg_stroke_width": 14,
+        "font_size": 11,
+        "font_weight": "400",
+        "letter_spacing": 8,
+        "line_height": 12,
+        "text_transform": "uppercase",
+        "height_mobile": 52,
+        "item_gap_mobile": 24,
+        "icon_size_mobile": 22,
+        "font_size_mobile": 10
+      }
+    },
+    "oud_trial_feature_LNJ9VM": {
+      "type": "oud-trial-feature",
+      "blocks": {
+        "offer_banner_QH7n74": {
+          "type": "offer_banner",
+          "settings": {
+            "text": "<p>Fully redeemable on your next 100ml purchase</p>"
+          }
+        },
+        "product_banner_WUM9WM": {
+          "type": "product_banner",
+          "settings": {
+            "text": "<p>Discover all six expressions of Oud</p>"
+          }
+        },
+        "tag_link_zxWj9B": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Black Leather Jacket",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "tag_link_HERH7R": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Simply Dummy Text",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "tag_link_i8NBfq": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Simply Dummy Text",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "tag_link_3RABGF": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Black Leather Jacket",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "tag_link_HDCWjm": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Black Leather Jacket",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "gallery_nEXRLb": {
+          "type": "gallery",
+          "settings": {
+            "image": "shopify://shop_images/Boyfreind_shirt_-_PDPs_Post_6.webp"
+          }
+        },
+        "gallery_BxwWCX": {
+          "type": "gallery",
+          "settings": {
+            "image": "shopify://shop_images/1_1.webp"
+          }
+        },
+        "gallery_PjkXqm": {
+          "type": "gallery",
+          "settings": {
+            "image": "shopify://shop_images/8d8970cd-9ae8-4e1f-8927-2e6176e61a88_3.png"
+          }
+        },
+        "rating_t4FVrC": {
+          "type": "rating",
+          "settings": {
+            "stars": 5,
+            "rating_value": "4.7",
+            "review_text": "156 reviews"
+          }
+        },
+        "title_cejBkD": {
+          "type": "title",
+          "settings": {}
+        },
+        "subtitle_fWbxCK": {
+          "type": "subtitle",
+          "settings": {
+            "text": "Find Your Oud | 6 Ouds x 5ml | Fully Redeemable"
+          }
+        },
+        "tag_link_eGG4Qz": {
+          "type": "tag_link",
+          "settings": {
+            "label": "Black Leather Jacket",
+            "link": "",
+            "image": "shopify://shop_images/image_95.png"
+          }
+        },
+        "description_jazzNq": {
+          "type": "description",
+          "settings": {}
+        },
+        "content_text_VX8diY": {
+          "type": "content_text",
+          "disabled": true,
+          "settings": {
+            "content": "<p>Add your additional product information here.</p>",
+            "alignment": "left",
+            "space_top": 0,
+            "space_bottom": 12
+          }
+        },
+        "price_jTyamg": {
+          "type": "price",
+          "settings": {}
+        },
+        "buy_buttons_79FRj4": {
+          "type": "buy_buttons",
+          "settings": {
+            "button_text": "Add to Cart"
+          }
+        },
+        "faq_VQ7T9r": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your products naturally derived?",
+            "answer": "<p><strong>Lorem Ipsum</strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle</p>",
+            "open_default": false
+          }
+        },
+        "faq_mbdEL6": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your products naturally derived?",
+            "answer": "<p><strong>Lorem Ipsum</strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle</p>",
+            "open_default": false
+          }
+        },
+        "faq_MYdDgK": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your products naturally derived?",
+            "answer": "<p><strong>Lorem Ipsum</strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosle<br/><br/></p>",
+            "open_default": false
+          }
+        }
+      },
+      "block_order": [
+        "offer_banner_QH7n74",
+        "product_banner_WUM9WM",
+        "tag_link_zxWj9B",
+        "tag_link_HERH7R",
+        "tag_link_i8NBfq",
+        "tag_link_3RABGF",
+        "tag_link_HDCWjm",
+        "gallery_nEXRLb",
+        "gallery_BxwWCX",
+        "gallery_PjkXqm",
+        "rating_t4FVrC",
+        "title_cejBkD",
+        "subtitle_fWbxCK",
+        "tag_link_eGG4Qz",
+        "description_jazzNq",
+        "content_text_VX8diY",
+        "price_jTyamg",
+        "buy_buttons_79FRj4",
+        "faq_VQ7T9r",
+        "faq_mbdEL6",
+        "faq_MYdDgK"
+      ],
+      "name": "OUD Trial product",
+      "settings": {
+        "oud_texture_independent": false,
+        "mode": "manual",
+        "product": "",
+        "manual_title": "The Explorer set",
+        "manual_description": "<p>Explore the collection and discover the scent that feels like you.</p>",
+        "manual_price": 500,
+        "manual_variant_id": "",
+        "description_words": 60,
+        "background_color": "#f2efe7",
+        "texture_opacity": 100,
+        "text_color": "#223e2f",
+        "muted_color": "#777777",
+        "accent_color": "#315f43",
+        "border_color": "#b3c6b1",
+        "button_bg": "#48a06b",
+        "button_text_color": "#ffffff",
+        "banner_bg": "#d4d4d4",
+        "offer_bg": "#d4d4d4",
+        "faq_answer_bg": "#f2efe7",
+        "max_width": 1340,
+        "column_gap": 54,
+        "thumb_gap": 9,
+        "title_size": 35,
+        "image_display": "original",
+        "image_fit": "cover",
+        "image_radius": 0,
+        "sticky_gallery": true,
+        "sticky_offset": 90,
+        "tag_glass_color": "#142c21",
+        "tag_glass_opacity": 40,
+        "tag_blur": 6,
+        "tag_height": 24,
+        "padding_top": 50,
+        "padding_bottom": 50
+      }
+    },
+    "oud_values_slider_kzrgWd": {
+      "type": "oud-values-slider",
+      "blocks": {
+        "banner_iWxy3X": {
+          "type": "banner",
+          "disabled": true,
+          "settings": {
+            "image_position": "center center",
+            "link": "",
+            "link_label": "Explore collection"
+          }
+        },
+        "banner_afkedn": {
+          "type": "banner",
+          "settings": {
+            "image_position": "center center",
+            "link": "",
+            "link_label": "Explore collection"
+          }
+        },
+        "feature_CwndRW": {
+          "type": "feature",
+          "settings": {
+            "heading": "Purity",
+            "description": "<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.</p>"
+          }
+        },
+        "feature_yDgnki": {
+          "type": "feature",
+          "settings": {
+            "heading": "Elegance",
+            "description": "<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.</p>"
+          }
+        },
+        "feature_gNbkUx": {
+          "type": "feature",
+          "settings": {
+            "heading": "Wellness",
+            "description": "<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.</p>"
+          }
+        },
+        "feature_Q67rYp": {
+          "type": "feature",
+          "settings": {
+            "heading": "Authenticity",
+            "description": "<p>Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.Inspired by nature, crafted with intention and care.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "banner_iWxy3X",
+        "banner_afkedn",
+        "feature_CwndRW",
+        "feature_yDgnki",
+        "feature_gNbkUx",
+        "feature_Q67rYp"
+      ],
+      "name": "OUD Banner values",
+      "settings": {
+        "oud_texture_independent": false,
+        "background_color": "#f2efe7",
+        "texture_opacity": 100,
+        "overlay_color": "#f5f3eb",
+        "overlay_opacity": 13,
+        "text_color": "#1b3025",
+        "padding_top": 60,
+        "padding_bottom": 60,
+        "desktop_height": 240,
+        "mobile_height": 200,
+        "radius": 0,
+        "column_gap": 34,
+        "title_size": 22,
+        "body_size": 13,
+        "slider_label": "Botanical banners",
+        "autoplay": true,
+        "pause_hover": true,
+        "show_dots": true,
+        "delay": 5,
+        "transition_speed": 800,
+        "dot_color": "#ffffff",
+        "glass_color": "#ffffff",
+        "glass_opacity": 14,
+        "glass_blur": 12
+      }
+    },
+    "oud_fragrance_notes_BN9ABc": {
+      "type": "oud-fragrance-notes",
+      "blocks": {
+        "note_NQWWBn": {
+          "type": "note",
+          "settings": {
+            "title": "Cedarwood",
+            "image": "shopify://shop_images/Boyfreind_shirt_-_PDPs_Post_6.webp",
+            "content_heading": "The essence of nature",
+            "description": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+          }
+        },
+        "note_9CRjJE": {
+          "type": "note",
+          "settings": {
+            "title": "Amber Resin",
+            "image": "shopify://shop_images/Artboard2.webp",
+            "content_heading": "The essence of nature",
+            "description": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+          }
+        },
+        "note_iKrHJ8": {
+          "type": "note",
+          "settings": {
+            "title": "White Jasmine",
+            "image": "shopify://shop_images/1_1.webp",
+            "content_heading": "The essence of nature",
+            "description": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+          }
+        },
+        "note_gm8Lbe": {
+          "type": "note",
+          "settings": {
+            "title": "Vanilla Orchid",
+            "image": "shopify://shop_images/3721a15a-e676-4422-8dc6-c4c17d09e0e8.jpg",
+            "content_heading": "The essence of nature",
+            "description": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+          }
+        },
+        "note_M84ajm": {
+          "type": "note",
+          "settings": {
+            "title": "Bergamot Citrus",
+            "image": "shopify://shop_images/a779e7ff-9739-44ea-b348-059f165d0123.jpg",
+            "content_heading": "The essence of nature",
+            "description": "<p>A rich fragrance note inspired by the finest botanical ingredients, crafted to leave a memorable impression.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "note_NQWWBn",
+        "note_9CRjJE",
+        "note_iKrHJ8",
+        "note_gm8Lbe",
+        "note_M84ajm"
+      ],
+      "name": "OUD Fragrance notes",
+      "settings": {
+        "oud_texture_independent": false,
+        "heading": "KNOW YOUR OUD",
+        "subtitle": "FOUR THINGS YOU PROBABLY DIDN'T KNOW ABOUT THE WORLD'S MOST INTRIGUING PERFUME MATERIAL",
+        "eyebrow": "FRAGRANCE NOTES",
+        "background_color": "#f2efe7",
+        "texture_opacity": 3,
+        "overlay_color": "#f4f2eb",
+        "overlay_opacity": 0,
+        "text_color": "#173a2f",
+        "muted_color": "#66756b",
+        "active_color": "#183e2d",
+        "image_radius": 5,
+        "image_ratio": "4 / 5",
+        "column_gap": 36,
+        "padding_top": 56,
+        "padding_bottom": 56,
+        "heading_size": 36,
+        "note_size": 20,
+        "body_size": 13
+      }
+    },
+    "slideshow_MtizKj": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_icon_9kc6WB": {
+          "type": "slide_icon",
+          "settings": {
+            "image": "shopify://shop_images/Frame_11.png",
+            "url": "",
+            "banner_target": false,
+            "color_scheme": "",
+            "custom_svg": "",
+            "heading": "",
+            "heading_fs": "base",
+            "heading_fw": "normal",
+            "btn_label": "",
+            "btn_link": "",
+            "target": false,
+            "btn_size": "base",
+            "btn_style": "solid",
+            "btn_fw": "normal",
+            "btn_icon": "1",
+            "icon_size": 40,
+            "content_position": "center",
+            "alignment": "center",
+            "icon_size_mb": 40,
+            "content_position_mb": "center",
+            "alignment_mb": "center"
+          }
+        }
+      },
+      "block_order": [
+        "slide_icon_9kc6WB"
+      ],
+      "name": "t:sections.slideshow.name",
+      "settings": {
+        "full_width": true,
+        "item_round": "rounded",
+        "image_height": "adapt_image",
+        "fixed_height": 860,
+        "image_height_mb": "adapt_image",
+        "fixed_height_mb": 300,
+        "color_scheme": "",
+        "loop": false,
+        "auto_play": 0,
+        "pause_hover": false,
+        "navUI": false,
+        "dotUI": false,
+        "dot_style": "default",
+        "dot_direction": "horizontal",
+        "dot_align": "center",
+        "dot_space": 40,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_rate": 75
+      }
+    },
+    "oud_art_of_nature_cards_Hxydgf": {
+      "type": "oud-art-of-nature-cards",
+      "blocks": {
+        "product_card_4FjbPm": {
+          "type": "product_card",
+          "settings": {
+            "product": "product-1",
+            "title": "Black Leather Jacket",
+            "notes": "Mango | Frangipani | Cashmere",
+            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "review": "4.7",
+            "discount_label": "",
+            "review_count": "166",
+            "notes_arrow_labels": ""
+          }
+        },
+        "product_card_pB37Bw": {
+          "type": "product_card",
+          "settings": {
+            "product": "product-1",
+            "image": "shopify://shop_images/b033f056-116e-457d-aa0a-657cc9ad0b1a_1681faaa-2258-4513-9a07-44f396fff167.jpg",
+            "title": "Glitch In The Matrix",
+            "notes": "Mango | Frangipani | Cashmere",
+            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "review": "4.7",
+            "discount_label": "",
+            "review_count": "166",
+            "notes_arrow_labels": ""
+          }
+        },
+        "product_card_KJfFWr": {
+          "type": "product_card",
+          "settings": {
+            "product": "product-1",
+            "image": "shopify://shop_images/baae3b75-beea-4c9b-8061-ab60861ba3cf_3b8144ef-46bf-4882-99a4-1d517c945f54.jpg",
+            "title": "Black Leather Jacket",
+            "notes": "Mango | Frangipani | Cashmere",
+            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "review": "4.7",
+            "discount_label": "",
+            "review_count": "166",
+            "notes_arrow_labels": ""
+          }
+        },
+        "product_card_FEQLm3": {
+          "type": "product_card",
+          "settings": {
+            "product": "product-1",
+            "image": "shopify://shop_images/3721a15a-e676-4422-8dc6-c4c17d09e0e8_cd59bc48-d714-4d99-8feb-56816ac0921a.jpg",
+            "title": "Black Leather Jacket",
+            "notes": "Mango | Frangipani | Cashmere",
+            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "review": "4.7",
+            "discount_label": "",
+            "review_count": "166",
+            "notes_arrow_labels": ""
+          }
+        },
+        "product_card_eiPHCL": {
+          "type": "product_card",
+          "settings": {
+            "product": "",
+            "title": "",
+            "notes": "Mango | Frangipani | Cashmere",
+            "tags": "",
+            "review": "",
+            "discount_label": "",
+            "review_count": "",
+            "notes_arrow_labels": ""
+          }
+        }
+      },
+      "block_order": [
+        "product_card_4FjbPm",
+        "product_card_pB37Bw",
+        "product_card_KJfFWr",
+        "product_card_FEQLm3",
+        "product_card_eiPHCL"
+      ],
+      "name": "Art of Nature cards",
+      "settings": {
+        "tags_limit": 6,
+        "oud_texture_independent": false,
+        "source": "manual",
+        "collection": "frontpage",
+        "products_limit": 8,
+        "eyebrow": "",
+        "heading": "FIND YOUR OBSESSION",
+        "heading_italic": "",
+        "description": "<p>FIND THE ONE THAT FEELS LIKE YOU</p>",
+        "heading_size": 35,
+        "desktop_columns": 4,
+        "mobile_columns": "1",
+        "image_ratio": "1/1",
+        "image_fit": "contain",
+        "show_reviews": true,
+        "show_notes": true,
+        "show_tags": true,
+        "button_label": "Add To Cart",
+        "texture_opacity": 35,
+        "texture_size": "100%",
+        "texture_repeat": "no-repeat",
+        "overlay_color": "#f4f3ee",
+        "overlay_opacity": 0,
+        "background": "#f2efe7",
+        "accent": "#347751",
+        "deep_green": "#214a31",
+        "text_color": "#213d2d",
+        "muted_color": "#777777",
+        "max_width": 1340,
+        "card_gap": 18,
+        "corner_radius": 0,
+        "section_padding": 48,
+        "image_border": 5,
+        "image_corner_cut": 25,
+        "title_row_height": 40,
+        "notes_row_height": 34,
+        "tags_row_height": 28,
+        "card_padding": 0,
+        "show_note_arrows": true,
+        "show_compare": true,
+        "show_discount": true,
+        "image_background": "#ffffff",
+        "review_background": "#ffffff",
+        "review_star_color": "#d93747",
+        "cart_button_bg": "#48a06b",
+        "cart_button_text": "#ffffff",
+        "offer_color": "#c9f7b4",
+        "card_muted": "#cfd8d2",
+        "card_title_size": 40,
+        "card_button_size": 28,
+        "open_drawer_on_add": true
+      }
+    },
+    "17920494575cbf7937": {
+      "type": "apps",
+      "blocks": {
+        "reelfy_videos_reelfy_section_VJPyFp": {
+          "type": "shopify://apps/reelfy-videos/blocks/reelfy-section/4022ffb0-05c3-4ef3-a409-6df51f4b1b3f",
+          "settings": {
+            "title": "Discover Oud theory in motion.",
+            "subtitle": "THEY TRIED, THEY FOUND",
+            "heading_size": "1",
+            "heading_align": "left",
+            "heading_color": "#FFFFFF",
+            "desc_style": "subtitle",
+            "desc_color": "#FFFFFF",
+            "custom_class": "",
+            "background_color": "#48a06b",
+            "padding_top": 44,
+            "padding_bottom": 76,
+            "padding_left_right": 0
+          }
+        }
+      },
+      "block_order": [
+        "reelfy_videos_reelfy_section_VJPyFp"
+      ],
+      "custom_css": [
+        "h2.rf__title {text-transform: uppercase;}"
+      ],
+      "settings": {
+        "oud_texture_independent": false,
+        "include_margins": true
+      }
+    },
+    "slideshow_mWpkd7": {
+      "type": "slideshow",
+      "blocks": {
+        "slide_icon_KTdMFC": {
+          "type": "slide_icon",
+          "settings": {
+            "image": "shopify://shop_images/Frame_11.png",
+            "url": "",
+            "banner_target": false,
+            "color_scheme": "",
+            "custom_svg": "",
+            "heading": "",
+            "heading_fs": "base",
+            "heading_fw": "normal",
+            "btn_label": "",
+            "btn_link": "",
+            "target": false,
+            "btn_size": "base",
+            "btn_style": "solid",
+            "btn_fw": "normal",
+            "btn_icon": "1",
+            "icon_size": 40,
+            "content_position": "center",
+            "alignment": "center",
+            "icon_size_mb": 40,
+            "content_position_mb": "center",
+            "alignment_mb": "center"
+          }
+        }
+      },
+      "block_order": [
+        "slide_icon_KTdMFC"
+      ],
+      "name": "t:sections.slideshow.name",
+      "settings": {
+        "full_width": true,
+        "item_round": "rounded",
+        "image_height": "adapt_image",
+        "fixed_height": 860,
+        "image_height_mb": "adapt_image",
+        "fixed_height_mb": 300,
+        "color_scheme": "",
+        "loop": false,
+        "auto_play": 0,
+        "pause_hover": false,
+        "navUI": false,
+        "dotUI": false,
+        "dot_style": "default",
+        "dot_direction": "horizontal",
+        "dot_align": "center",
+        "dot_space": 40,
+        "padding_top": 0,
+        "padding_bottom": 0,
+        "padding_rate": 75
+      }
+    },
+    "oud_faq_W8ztNB": {
+      "type": "oud-faq",
+      "blocks": {
+        "faq_3gpxMh": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your products naturally derived?",
+            "answer": "<p><strong>Lorem Ipsum</strong> is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley</p>"
+          }
+        },
+        "faq_X4J3Ae": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your fragrances long-lasting?",
+            "answer": "<p>Add your approved answer here.</p>"
+          }
+        },
+        "faq_YqDfbB": {
+          "type": "faq",
+          "settings": {
+            "question": "Do you offer international shipping?",
+            "answer": "<p>Add your approved answer here.</p>"
+          }
+        },
+        "faq_EURd84": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I return or exchange a product?",
+            "answer": "<p>Add your approved answer here.</p>"
+          }
+        },
+        "faq_d3qDmC": {
+          "type": "faq",
+          "settings": {
+            "question": "Are your products vegan and cruelty-free?",
+            "answer": "<p>Add your approved answer here.</p>"
+          }
+        },
+        "faq_htCVxF": {
+          "type": "faq",
+          "settings": {
+            "question": "How should I store my fragrances?",
+            "answer": "<p>Add your approved answer here.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_3gpxMh",
+        "faq_X4J3Ae",
+        "faq_YqDfbB",
+        "faq_EURd84",
+        "faq_d3qDmC",
+        "faq_htCVxF"
+      ],
+      "name": "OUD FAQ",
+      "settings": {
+        "oud_texture_independent": false,
+        "heading": "Frequently\nAsked Questions",
+        "description": "<p>Everything you need to know about our fragrances, ingredients, and more.</p>",
+        "button_label": "Contact Us",
+        "button_link": "",
+        "background_color": "#f2f0e7",
+        "text_color": "#181818",
+        "border_color": "#deded3",
+        "button_color": "#347751",
+        "button_text_color": "#ffffff",
+        "background_opacity": 100,
+        "heading_size": 35,
+        "mobile_heading_size": 34,
+        "body_size": 14,
+        "question_size": 15,
+        "padding_top": 72,
+        "padding_bottom": 24,
+        "mobile_padding_top": 40,
+        "mobile_padding_bottom": 40,
+        "single_open": true,
+        "open_first": true
+      }
+    }
+  },
+  "order": [
+    "282a0160-505d-43ff-b601-043a5a327bc1",
+    "oud_forest_hero_slider_qfJx9x",
+    "icon_text_marquee_bcqPVL",
+    "oud_trial_feature_LNJ9VM",
+    "oud_values_slider_kzrgWd",
+    "oud_fragrance_notes_BN9ABc",
+    "slideshow_MtizKj",
+    "oud_art_of_nature_cards_Hxydgf",
+    "17920494575cbf7937",
+    "slideshow_mWpkd7",
+    "oud_faq_W8ztNB"
+  ]
+}
