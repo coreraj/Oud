@@ -117,29 +117,6 @@
         "overlay_opacity": 59
       }
     },
-    "oud_about_mission": {
-      "type": "oud-about-mission",
-      "settings": {
-        "anchor_id": "mission",
-        "heading": "Open\nthe",
-        "heading_accent": "gates.",
-        "description": "<p>Oud Theory exists to open the gates. To create modern fragrances that invite more people into the world of oud. To replace intimidation with curiosity.</p><p>Our mission is to make oud more approachable, inspiring discovery and a deeper appreciation of its many expressions.</p>",
-        "button_label": "Explore our perspective",
-        "button_link": "",
-        "image_alt": "Oud Theory green fragrance bottle surrounded by climbing foliage",
-        "caption": "FOREST IN A BOTTLE.",
-        "oud_texture_independent": false,
-        "enable_motion": true,
-        "background_color": "#f9fff3",
-        "text_color": "#181818",
-        "accent_color": "#347751",
-        "body_color": "#38443b",
-        "padding_top": 78,
-        "padding_bottom": 95,
-        "mobile_padding_top": 47,
-        "mobile_padding_bottom": 54
-      }
-    },
     "oud_about_heritage": {
       "type": "oud-about-heritage",
       "blocks": {
@@ -189,7 +166,7 @@
         "description": "Inspired by India's oud heritage, we look towards a modern, curious and expressive future for fragrance.",
         "oud_texture_independent": false,
         "enable_motion": true,
-        "background_color": "#d6feb9",
+        "background_color": "#F2EEE6",
         "text_color": "#181818",
         "accent_color": "#347751",
         "padding_top": 77,
@@ -216,6 +193,29 @@
         "mobile_padding_top": 58,
         "mobile_padding_bottom": 66
       }
+    },
+    "oud_about_mission": {
+      "type": "oud-about-mission",
+      "settings": {
+        "anchor_id": "mission",
+        "heading": "Open\nthe",
+        "heading_accent": "gates.",
+        "description": "<p>Oud Theory exists to open the gates. To create modern fragrances that invite more people into the world of oud. To replace intimidation with curiosity.</p><p>Our mission is to make oud more approachable, inspiring discovery and a deeper appreciation of its many expressions.</p>",
+        "button_label": "Explore our perspective",
+        "button_link": "",
+        "image_alt": "Oud Theory green fragrance bottle surrounded by climbing foliage",
+        "caption": "FOREST IN A BOTTLE.",
+        "oud_texture_independent": false,
+        "enable_motion": true,
+        "background_color": "#f9fff3",
+        "text_color": "#181818",
+        "accent_color": "#347751",
+        "body_color": "#38443b",
+        "padding_top": 78,
+        "padding_bottom": 95,
+        "mobile_padding_top": 47,
+        "mobile_padding_bottom": 54
+      }
     }
   },
   "order": [
@@ -223,8 +223,8 @@
     "oud_about_marquee",
     "oud_about_story",
     "oud_about_philosophy",
-    "oud_about_mission",
     "oud_about_heritage",
-    "oud_about_cta"
+    "oud_about_cta",
+    "oud_about_mission"
   ]
 }
