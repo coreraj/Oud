@@ -9,16 +9,38 @@
   const confirmedCarts = new WeakSet();
   const moving = new Set();
   const bouncing = new WeakMap();
-  const cartSelector = '[data-oc-open]';
+  const cartSelector = '[data-oud-fly-cart-target]';
+  const headerOffsets = new WeakMap();
   const productSurface = '.hdt-card-product, .p-card, .hdt-quick-add-modal, .hdt-quick-view-modal, .oud-tp, .oudcart__rec';
 
   function target() {
-    for (const control of document.querySelectorAll(cartSelector)) {
-      const icon = control.querySelector('svg') || control;
-      const point = visibleCenter(icon);
-      if (point) return { control, icon, point };
+    const control = document.querySelector('[data-oud-fly-cart-target="primary"]')
+      || document.querySelector(cartSelector);
+    const header = control?.closest('header, hdt-sticky-header');
+    const icon = control && ([...control.querySelectorAll('svg')].find(svg => svg.getClientRects().length) || control);
+    const box = icon?.getBoundingClientRect();
+    const headerBox = header?.getBoundingClientRect();
+
+    if (box?.width && box.height && headerBox?.height) {
+      const x = box.left + box.width / 2;
+      const top = box.top + box.height / 2 - headerBox.top;
+      if (x >= 0 && x < innerWidth && top >= 0 && top <= headerBox.height) {
+        headerOffsets.set(control, { right: innerWidth - x, top });
+      }
     }
-    return null;
+
+    const point = icon && visibleCenter(icon);
+    if (point) return { icon, point };
+
+    // A translated or scrolled-out header still gives the icon's position within its row.
+    const offset = headerOffsets.get(control);
+    return {
+      icon: null,
+      point: {
+        x: Math.max(0, innerWidth - (offset?.right ?? 34)),
+        y: Math.min(innerHeight / 2, offset?.top ?? 32)
+      }
+    };
   }
 
   function visibleCenter(icon) {
@@ -28,7 +50,8 @@
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     if (!box.width || !box.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
-    if (getComputedStyle(icon).visibility !== 'visible') return null;
+    if (getComputedStyle(icon).visibility !== 'visible'
+      || icon.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) return null;
     const hit = document.elementFromPoint(x, y);
     if (!control.contains(hit)) return null;
     return { x, y };
@@ -100,7 +123,7 @@
       if (point) destination.point = point;
       else destination = target();
       const retargeted = destination?.icon !== previousDestination;
-      const end = destination?.point || { x: startX, y: Math.max(size / 2, startY - 76) };
+      const end = destination.point;
       const horizontal = bezier(progress, 0, -.1, 1, .32);
       const vertical = bezier(progress, 0, .92, .92, 1.04);
       const shrink = bezier(progress, .86, .08, .98, .98);
@@ -116,10 +139,10 @@
         y += correction.y * remaining;
       }
       previousPoint = { x, y };
-      const scale = 1 - (destination ? 1 - 10 / size : .28) * shrink;
+      const scale = 1 - (1 - 10 / size) * shrink;
       thumbnail.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0) scale(${scale})`;
       const emerge = Math.min(1, progress * 14);
-      thumbnail.style.opacity = destination ? emerge : emerge * Math.min(1, (1 - progress) * 3);
+      thumbnail.style.opacity = emerge;
       if (progress === 1) finish(destination);
       else frame = requestAnimationFrame(draw);
     }
@@ -131,7 +154,7 @@
     const actual = item?.featured_image?.url || item?.image;
     if (actual && task.image?.isConnected && actual !== task.image.src) task.image.src = actual;
     const arrival = await task.finished;
-    if (!arrival?.icon.animate || !bounceEnabled || reducedMotion.matches || !visibleCenter(arrival.icon)) return;
+    if (!arrival?.icon?.animate || !bounceEnabled || reducedMotion.matches || !visibleCenter(arrival.icon)) return;
     bouncing.get(arrival.icon)?.cancel();
     const bounce = arrival.icon.animate([
       { scale: '1' }, { scale: '1.15', offset: .4 }, { scale: '.98', offset: .75 }, { scale: '1' }
