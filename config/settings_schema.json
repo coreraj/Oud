@@ -1671,7 +1671,7 @@
         "max": 1000,
         "step": 50,
         "unit": "ms",
-        "default": 600
+        "default": 700
       },
       {
         "type": "range",

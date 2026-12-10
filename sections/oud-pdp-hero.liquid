@@ -1883,6 +1883,7 @@
 
       /* AJAX add to cart */
 
+      let successTimer;
       root.querySelector('[data-product-form]')?.addEventListener('submit', async event => {
 
         event.preventDefault();
@@ -1895,6 +1896,8 @@
         ) {
 
           if (notice) {
+            clearTimeout(successTimer);
+            notice.classList.remove('is-cart-success');
             notice.textContent = 'Select a valid Shopify product variant.';
           }
 
@@ -1902,6 +1905,9 @@
         }
 
         if (!add || add.disabled) return;
+
+        clearTimeout(successTimer);
+        notice?.classList.remove('is-cart-success');
 
         const flight = window.OudFlyCart?.start(add);
         add.disabled = true;
@@ -1946,6 +1952,11 @@
 
           if (notice) {
             notice.textContent = 'Added to cart';
+            notice.classList.add('is-cart-success');
+            successTimer = setTimeout(() => {
+              notice.textContent = '';
+              notice.classList.remove('is-cart-success');
+            }, 3600);
           }
 
           if (flight) {

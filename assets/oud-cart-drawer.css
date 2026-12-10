@@ -33,17 +33,17 @@ html.oudcart-locked {
 }
 
 #CartDrawer[open] {
-  animation: oudcart-enter 290ms cubic-bezier(.22, 1, .36, 1) both;
+  animation: oudcart-enter 460ms cubic-bezier(.25, .66, .32, 1) both;
 }
 
 #CartDrawer::backdrop {
   background: #11271d91;
-  animation: oudcart-backdrop 200ms ease-out both;
+  animation: oudcart-backdrop 380ms ease-out both;
 }
 
 @keyframes oudcart-enter {
-  from { opacity: .45; transform: translate(34px, 8px) scale(.98); }
-  to { opacity: 1; transform: translate(0, 0) scale(1); }
+  from { opacity: .72; transform: translateX(54px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes oudcart-backdrop { from { opacity: 0; } to { opacity: 1; } }
@@ -208,8 +208,17 @@ html.oudcart-locked {
 @keyframes oudcart-pulse { to { opacity: .5; } }
 
 @keyframes oudcart-enter-mobile {
-  from { opacity: .4; transform: translateY(28px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: .72; transform: translateY(46px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:is(.p-card__status, .oud-tp__notice).is-cart-success {
+  animation: oudcart-confirmation 3600ms ease both;
+}
+
+@keyframes oudcart-confirmation {
+  0%, 100% { opacity: 0; }
+  5%, 93% { opacity: 1; }
 }
 
 @media (max-width: 480px) {
@@ -223,7 +232,8 @@ html.oudcart-locked {
 }
 @media (prefers-reduced-motion: reduce) {
   #CartDrawer[open], #CartDrawer::backdrop,
-  #CartDrawer .oudcart__loading div, #CartDrawer .oudcart__sparkle { animation: none; }
+  #CartDrawer .oudcart__loading div, #CartDrawer .oudcart__sparkle,
+  :is(.p-card__status, .oud-tp__notice).is-cart-success { animation: none; }
 }
 
 #CartDrawer .oudcart__item[data-pending] .oudcart__lineprice { opacity: .65; }

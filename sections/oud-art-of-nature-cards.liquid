@@ -214,9 +214,12 @@
       const root=document.getElementById(id);
       if(!root || root.dataset.natureReady==='true')return;
       root.dataset.natureReady='true';
+      const successTimers = new WeakMap();
       root.querySelectorAll('[data-nature-add]').forEach(button=>button.addEventListener('click',async()=>{
         const status=button.closest('.p-card__body').querySelector('.p-card__status');
         const variantId=button.dataset.variantId;
+        clearTimeout(successTimers.get(status));
+        status.classList.remove('is-cart-success');
         if(!variantId){status.textContent='Product unavailable.';return;}
         const flight=window.OudFlyCart?.start(button);
         button.disabled=true;
@@ -227,6 +230,12 @@
           const item=await response.json();
           if(!response.ok)throw new Error(item.description||item.message||'Unable to add to cart');
           status.textContent='Added to cart';
+          status.classList.add('is-cart-success');
+          successTimers.set(status, setTimeout(() => {
+            status.textContent = '';
+            status.classList.remove('is-cart-success');
+            successTimers.delete(status);
+          }, 3600));
           const detail={source:'oud-nature',item,flight};
           document.dispatchEvent(new CustomEvent('cart:refresh',{detail}));
           document.dispatchEvent(new CustomEvent('cart:updated',{detail}));

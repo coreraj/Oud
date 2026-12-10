@@ -1,6 +1,6 @@
 (() => {
   const script = document.getElementById('OudFlyCartScript');
-  const duration = Number(script.dataset.duration) || 600;
+  const duration = Number(script.dataset.duration) || 700;
   const size = Number(script.dataset.size) || 56;
   const autoOpen = script.dataset.open === 'true';
   const bounceEnabled = script.dataset.bounce === 'true';
@@ -22,13 +22,15 @@
   }
 
   function visibleCenter(icon) {
+    const control = icon.closest(cartSelector);
+    if (!control || control.closest('[hidden], [inert], [aria-hidden="true"]')) return null;
     const box = icon.getBoundingClientRect();
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     if (!box.width || !box.height || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
-    if (icon.closest('[hidden], [inert], [aria-hidden="true"]') || getComputedStyle(icon).visibility !== 'visible') return null;
+    if (getComputedStyle(icon).visibility !== 'visible') return null;
     const hit = document.elementFromPoint(x, y);
-    if (!icon.closest(cartSelector)?.contains(hit)) return null;
+    if (!control.contains(hit)) return null;
     return { x, y };
   }
 
@@ -56,7 +58,6 @@
     if (!source || reducedMotion.matches || document.hidden || document.querySelector('#CartDrawer[open]')) return task;
 
     let destination = target();
-    if (!destination) return task;
     const originRect = trigger.getBoundingClientRect();
     const startX = originRect.left + originRect.width / 2;
     const startY = originRect.top + originRect.height / 2;
@@ -94,14 +95,12 @@
     function draw(now) {
       const progress = Math.min(1, Math.max(0, (now - started) / duration));
       if (document.hidden || reducedMotion.matches) return finish(null);
-      const point = visibleCenter(destination.icon);
-      const retargeted = !point;
+      const previousDestination = destination?.icon;
+      const point = previousDestination && visibleCenter(previousDestination);
       if (point) destination.point = point;
-      else {
-        destination = target();
-        if (!destination) return finish(null);
-      }
-      const end = destination.point;
+      else destination = target();
+      const retargeted = destination?.icon !== previousDestination;
+      const end = destination?.point || { x: startX, y: Math.max(size / 2, startY - 76) };
       const horizontal = bezier(progress, 0, -.1, 1, .32);
       const vertical = bezier(progress, 0, .92, .92, 1.04);
       const shrink = bezier(progress, .86, .08, .98, .98);
@@ -117,9 +116,10 @@
         y += correction.y * remaining;
       }
       previousPoint = { x, y };
-      const scale = 1 - (1 - 10 / size) * shrink;
+      const scale = 1 - (destination ? 1 - 10 / size : .28) * shrink;
       thumbnail.style.transform = `translate3d(${x - size / 2}px, ${y - size / 2}px, 0) scale(${scale})`;
-      thumbnail.style.opacity = Math.min(1, progress * 12);
+      const emerge = Math.min(1, progress * 14);
+      thumbnail.style.opacity = destination ? emerge : emerge * Math.min(1, (1 - progress) * 3);
       if (progress === 1) finish(destination);
       else frame = requestAnimationFrame(draw);
     }
