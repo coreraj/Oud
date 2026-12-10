@@ -6,6 +6,7 @@
   - section_id: {String} The ID of the section that contains this card. (required)
   - class: {String} a list class. (optional)
   - disable_sr_only: {Boolean} remove class sr_only (optional)
+  - nature_card: {Boolean} Use the Art of Nature full-width button (optional)
   - placement: {String} position tooltip (optional)
 
   Usage:
@@ -14,6 +15,12 @@
 
 {%- liquid
   assign product_form_id = 'form-' | append: section_id | append: product.id
+  assign form_class = 'hdt-product-form hdt-flex hdt-align-center hdt-justify-center'
+  if nature_card
+    assign class = 'p-card__cta'
+    assign form_class = form_class | append: ' p-card__form'
+    assign disable_sr_only = true
+  endif
   assign qty_rules = false
   assign quantity_rule = product.selected_or_first_available_variant.quantity_rule
   if quantity_rule.min > 1 or quantity_rule.max != null or quantity_rule.increment > 1
@@ -24,18 +31,18 @@
 {%- if product.available -%}
   {%- if product.variants.size > 1 or qty_rules or product.selling_plan_groups.size > 0 -%}
     {%- if settings.show_quick_add -%}
-    <button type="button" handle="{{ product.handle }}" aria-controls="hdt-quick-add-modal" aria-expanded="false" class="hdt-card-product__btn-ultra {{ class }}" is="hdt-open-modal-btn" placement="{{ placement | default: 'none' }}">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>
+    <button type="button" handle="{{ product.handle }}" aria-controls="hdt-quick-add-modal" aria-expanded="false" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-open-modal-btn" placement="{{ placement | default: 'none' }}">
+      {% unless nature_card %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>{% endunless %}
       <span {% unless disable_sr_only %}class="sr-only"{% endunless %}>{{ 'products.product.quick_add' | t }}</span>
     </button>
     {%- else -%}
-    <a data-pr-url href="{{ product_url }}" class="hdt-card-product__btn-ultra {{ class }}" is="hdt-a-tooltip" placement="{{ placement | default: 'none' }}">
-      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>
+    <a data-pr-url href="{{ product_url }}" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-a-tooltip" placement="{{ placement | default: 'none' }}">
+      {% unless nature_card %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>{% endunless %}
       <span {% unless disable_sr_only %}class="sr-only"{% endunless %}>{{ 'products.product.choose_options' | t }}</span>
     </a>
     {%- endif -%}
   {%- else -%}
-    {%- form 'product', product, id: product_form_id, is: 'hdt-product-form', class: 'hdt-product-form hdt-flex hdt-align-center hdt-justify-center', novalidate: 'novalidate' -%}
+    {%- form 'product', product, id: product_form_id, is: 'hdt-product-form', class: form_class, novalidate: 'novalidate' -%}
       {%- if show_qty -%}
       <hdt-quantity-wrapp class="hdt-quantity-wrapp hdt-flex hdt-align-center hdt-justify-between">
         <button class="hdt-quantity__button no-js-hidden disabled" name="minus" type="button">
@@ -56,15 +63,17 @@
       <input type="hidden" name="quantity" value="{{ quantity_rule_min }}">
       {%- endif -%}
       <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-      <button type="submit" name="add" class="hdt-card-product__btn-ultra {{ class }}" is="hdt-btn-tooltip" placement="{{ placement | default: 'none' }}">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>
+      <button type="submit" name="add" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-btn-tooltip" placement="{{ placement | default: 'none' }}">
+        {% unless nature_card %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>{% endunless %}
         <span {% unless disable_sr_only %}class="sr-only"{% endunless %}>{{ 'products.product.add_to_cart' | t }}</span>
       </button>
     {%- endform -%}
   {%- endif -%}
+{%- elsif nature_card -%}
+  <button class="p-card__cta" type="button" disabled>{{ 'products.product.sold_out' | t }}</button>
 {%- else -%}
-<a data-pr-url href="{{ product_url }}" class="hdt-card-product__btn-ultra {{ class }}" is="hdt-a-tooltip" placement="{{ placement | default: 'none' }}">
-  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>
+<a data-pr-url href="{{ product_url }}" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-a-tooltip" placement="{{ placement | default: 'none' }}">
+  {% unless nature_card %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>{% endunless %}
   <span {% unless disable_sr_only %}class="sr-only"{% endunless %}>{{ 'products.product.view_product' | t }}</span>
 </a>
 {%- endif -%}

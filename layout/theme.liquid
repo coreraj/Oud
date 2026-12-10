@@ -97,6 +97,7 @@
     </style>
 
     {% render 'oud-brand-typography' %}
+    {{ 'oud-product-card.css' | asset_url | stylesheet_tag }}
     {% render 'oud-global-texture-head' %}
     {% if request.page_type == 'index' %}
       {{ 'oud-home-mobile.css' | asset_url | stylesheet_tag }}

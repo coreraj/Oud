@@ -57,9 +57,9 @@
   endif
   -%}
   
-  <hdt-card-product class="hdt-card-product {{ class }}{% if card_product.available == false %} hdt-pr-sold_out{% endif %}">
+  <hdt-card-product class="hdt-card-product p-card oud-default-card {{ class }}{% if card_product.available == false %} hdt-pr-sold_out{% endif %}">
     <div class="hdt-card-product__wrapper">
-      <div class="hdt-card-product__media hdt-relative hdt-oh{% if size_count > 0 %} hdt-has-size-list{% endif %}">
+      <div class="hdt-card-product__media p-card__media hdt-relative hdt-oh{% if size_count > 0 %} hdt-has-size-list{% endif %}">
         {%- if featured_media -%}
           <a data-pr-url href="{{ product_url }}" data-instant calc-nav class="hdt-card-product__media-wrapp hdt-ratio"{% if image_ratio == 'adapt_image' %} style="--aspect-ratioapt: {{ featured_media.aspect_ratio }}"{% endif %}>
             {%- liquid
@@ -69,6 +69,10 @@
                 echo next_media | image_url: width: next_media.width | image_tag: loading: 'lazy', sizes: sizes, widths: '165, 360, 533, 668, 720, 940, 940, 1066, 1200, 1450', class: 'hdt-card-product__media--hover'
               endif
             -%}
+          </a>
+        {%- else -%}
+          <a data-pr-url href="{{ product_url }}" class="hdt-card-product__media-wrapp hdt-ratio" calc-nav aria-label="{{ card_product.title | escape }}">
+            {{ 'product-1' | placeholder_svg_tag: 'hdt-card-product__media--main p-card__placeholder' }}
           </a>
         {%- endif -%}
         {%- render 'badges', product: card_product, use_variant: false -%}
@@ -86,24 +90,23 @@
             render 'size-list', size_variants: size_variants, size_variants_avai: size_variants_avai, size_count: size_count, product_url: product_url
           endif -%}
       </div>
-      <div class="hdt-card-product__info hdt-card-align-{{ settings.pr_card_alignment }} hdt-relative {% if settings.show_ultra_btn %} hdt-has-ultra_btn{% endif %}">
-        {%- if settings.show_rating %}{% render 'hdt-pr-card-rating', product: card_product %}{% endif -%}
+      <div class="hdt-card-product__info p-card__body hdt-card-align-{{ settings.pr_card_alignment }} hdt-relative">
         {%- liquid
         if card_product.vendor.size > 0 and show_vendor
           render 'vendor' with card_product.vendor, class: 'hdt-inline-block hdt-text-base hdt-font-normal'
         endif -%}
-        <a data-pr-url href="{{ product_url }}" class="hdt-card-product__title hdt-text-{{ settings.pr_title_size }} hdt-font-{{ settings.pr_title_weight }} hdt-line-clamp" data-instant>{{ card_product.title | escape }}</a>
+        <a data-pr-url href="{{ product_url }}" class="hdt-card-product__title p-card__title" data-instant>{{ card_product.title | escape }}</a>
+        {%- render 'oud-card-meta', product: card_product, show_notes: true, show_reviews: settings.show_rating -%}
         {%- liquid
-          render 'card-price', product: card_product, show_volume_note: true, price_class: "hdt-text-base hdt-font-semibold"
+          render 'card-price', nature_card: true, product: card_product, show_volume_note: true, price_class: "hdt-text-base hdt-font-semibold"
           if color_count > 0
             render 'color-list', section_id: section_id, product: card_product, product_url: product_url, color_variants: color_variants, color_variants_avai: color_variants_avai, color_count: color_count, color_option_index: color_option_index, placement: 'top'
           endif
         -%}
-        {%- if settings.show_ultra_btn %}
-          <div class="hdt-product-btns hdt-pr-btns-group1">
-            {% render 'btn-ultra', class: 'hdt-pr_btn', product: card_product, product_url: product_url, section_id: section_id, disable_sr_only: true, show_qty: settings.show_qty %}
-          </div>
-        {% endif -%}
+        {%- render 'oud-card-tags', product: card_product -%}
+        {%- if settings.show_ultra_btn -%}
+          {%- render 'btn-ultra', product: card_product, product_url: product_url, section_id: section_id, nature_card: true, show_qty: settings.show_qty -%}
+        {%- endif -%}
       </div>
     </div>
   </hdt-card-product>

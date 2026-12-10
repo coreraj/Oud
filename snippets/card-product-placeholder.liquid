@@ -12,10 +12,10 @@
   assign product_url = '/admin/products'
 -%}
 
-<hdt-card-product class="hdt-card-product {{ class }}{% if card_product.available == false %} hdt-pr-sold_out{% endif %}">
-  <div class="hdt-card-product-wrapper">
-    <div class="hdt-card-product__media">
-      <a href="{{ product_url }}"  data-not-instant calc-nav class="hdt-ratio"{% if image_ratio == 'adapt_image' %} style="--aspect-ratioapt: 1"{% endif %}>
+<hdt-card-product class="hdt-card-product p-card oud-default-card {{ class }}{% if card_product.available == false %} hdt-pr-sold_out{% endif %}">
+  <div class="hdt-card-product__wrapper">
+    <div class="hdt-card-product__media p-card__media">
+      <a href="{{ product_url }}"  data-not-instant calc-nav class="hdt-card-product__media-wrapp hdt-ratio"{% if image_ratio == 'adapt_image' %} style="--aspect-ratioapt: 1"{% endif %}>
         {%- liquid
         if placeholder_image
           echo placeholder_image | placeholder_svg_tag: 'hdt-placeholder-svg'
@@ -24,9 +24,10 @@
         endif -%}
       </a>
     </div>
-    <div class="hdt-card-product__info">
-      <a href="{{ product_url }}" class="hdt-card-product__title hdt-h6" data-not-instant>{{ 'onboarding.product_title' | t }}</a>
-      {%- render 'card-price', product: card_product, price_class: '', show_compare_at_price: true -%}
+    <div class="hdt-card-product__info p-card__body">
+      <a href="{{ product_url }}" class="hdt-card-product__title p-card__title" data-not-instant>{{ 'onboarding.product_title' | t }}</a>
+      {%- render 'card-price', nature_card: true, product: card_product, price_class: '', show_compare_at_price: true -%}
+      <button class="p-card__cta" type="button" disabled>{{ 'products.product.add_to_cart' | t }}</button>
     </div>
   </div>
 </hdt-card-product>
