@@ -1640,6 +1640,21 @@
     ]
   },
   {
+    "name": "Mobile Bottom Navigation",
+    "settings": [
+      {
+        "type": "range",
+        "id": "oud_mobile_nav_scroll_threshold",
+        "label": "Homepage reveal scroll distance",
+        "min": 40,
+        "max": 600,
+        "step": 10,
+        "unit": "px",
+        "default": 180
+      }
+    ]
+  },
+  {
     "name": "Fly-to-Cart Animation",
     "settings": [
       {

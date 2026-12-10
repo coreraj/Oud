@@ -1,5 +1,5 @@
-<div class="oud-mobile-nav-space">
-  <nav class="oud-mobile-nav" aria-label="Mobile navigation">
+<div class="oud-mobile-nav-space"{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
+  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' %} inert{% endif %}>
     <a class="oud-mobile-nav__item" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
@@ -33,3 +33,32 @@
     </a>
   </nav>
 </div>
+{% if request.page_type == 'index' %}
+  <script>
+    (() => {
+      const mobile = window.matchMedia('(max-width: 767px)');
+      let frame = 0;
+
+      function update() {
+        frame = 0;
+        const wrapper = document.querySelector('[data-oud-nav-threshold]');
+        const nav = wrapper?.querySelector('.oud-mobile-nav');
+        if (!nav) return;
+
+        const visible = mobile.matches && window.scrollY >= Number(wrapper.dataset.oudNavThreshold);
+        wrapper.toggleAttribute('data-nav-visible', visible);
+        nav.toggleAttribute('inert', !visible);
+      }
+
+      function scheduleUpdate() {
+        if (!frame) frame = window.requestAnimationFrame(update);
+      }
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('pageshow', scheduleUpdate);
+      mobile.addEventListener('change', scheduleUpdate);
+      document.addEventListener('shopify:section:load', scheduleUpdate);
+      update();
+    })();
+  </script>
+{% endif %}
