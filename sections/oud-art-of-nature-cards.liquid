@@ -50,8 +50,6 @@
           assign custom_image = blank
           assign custom_notes = blank
           assign custom_tags = blank
-          assign custom_review = blank
-          assign custom_count = blank
           assign custom_discount = blank
           if is_manual
             if entry.type != 'product_card'
@@ -62,8 +60,6 @@
             assign custom_image = entry.settings.image
             assign custom_notes = entry.settings.notes
             assign custom_tags = entry.settings.tags
-            assign custom_review = entry.settings.review
-            assign custom_count = entry.settings.review_count
             assign custom_discount = entry.settings.discount_label
           endif
           if card_product == blank
@@ -101,7 +97,7 @@
             <a href="{{ card_product.url }}" class="p-card__title" title="{{ card_title | escape }}">
               {{- card_title | escape -}}
             </a>
-            {% render 'oud-card-meta', product: card_product, card_notes: custom_notes, rating_value: custom_review, rating_count: custom_count, show_notes: section.settings.show_notes, show_reviews: section.settings.show_reviews %}
+            {% render 'oud-card-meta', product: card_product, card_notes: custom_notes, show_notes: section.settings.show_notes, show_reviews: section.settings.show_reviews %}
             <div class="p-card__price-row">
               <strong class="p-card__price">{{ variant_price | money_without_trailing_zeros | replace: 'Rs.', '₹' }}</strong>
               {% if section.settings.show_compare and compare_price > variant_price -%}
@@ -629,18 +625,8 @@
         },
         {
           "type": "text",
-          "id": "review",
-          "label": "Review rating override"
-        },
-        {
-          "type": "text",
           "id": "discount_label",
           "label": "Discount badge override"
-        },
-        {
-          "type": "text",
-          "id": "review_count",
-          "label": "Review count override"
         },
         {
           "type": "text",

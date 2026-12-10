@@ -96,7 +96,7 @@
           render 'vendor' with card_product.vendor, class: 'hdt-inline-block hdt-text-base hdt-font-normal hdt-s-text'
         endif -%}
         <a data-pr-url href="{{ product_url }}" class="hdt-card-product__title p-card__title" data-instant>{{ card_product.title | escape }}</a>
-        {%- render 'oud-card-meta', product: card_product, show_notes: true, show_reviews: settings.show_rating -%}
+        {%- render 'oud-card-meta', product: card_product, show_notes: true -%}
         {%- liquid
           if color_count > 0
             render 'color-list', section_id: section_id, product: card_product, product_url: product_url, color_variants: color_variants, color_variants_avai: color_variants_avai, color_count: color_count, color_option_index: color_option_index, placement: 'top'

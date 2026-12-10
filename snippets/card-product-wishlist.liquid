@@ -96,7 +96,7 @@
           render 'vendor' with card_product.vendor, class: 'hdt-inline-block hdt-text-base hdt-font-normal'
         endif -%}
         <a data-pr-url href="{{ product_url }}" class="hdt-card-product__title p-card__title" data-instant>{{ card_product.title | escape }}</a>
-        {%- render 'oud-card-meta', product: card_product, show_notes: true, show_reviews: settings.show_rating -%}
+        {%- render 'oud-card-meta', product: card_product, show_notes: true -%}
         {%- liquid
           render 'card-price', nature_card: true, section_id: section_id, product: card_product, show_volume_note: true, price_class: "hdt-text-base hdt-font-semibold"
           if color_count > 0
