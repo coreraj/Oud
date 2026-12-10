@@ -2,6 +2,7 @@
   data-route="{{ routes.root_url }}" data-currency="{{ cart.currency.iso_code }}"
   style="--oc-accent:{{ section.settings.accent }};--oc-bg:{{ section.settings.background }};--oc-text:{{ section.settings.text }};--oc-muted:{{ section.settings.muted }};--oc-soft:{{ section.settings.soft }};--oc-width:{{ section.settings.width }}px;--oc-radius:{{ section.settings.radius }}px">
   <div class="oudcart__panel">
+    <div class="oudcart__sparkles" data-oc-sparkles aria-hidden="true"></div>
     <header class="oudcart__header">
       <h2 id="OudCartTitle">{{ section.settings.title | escape }} <span data-oc-count>{{ cart.item_count }}</span></h2>
       <form method="dialog"><button type="submit" aria-label="Close cart" autofocus>×</button></form>
@@ -32,30 +33,6 @@
         <p>{{ section.settings.empty_text | escape }}</p>
         <form method="dialog"><button type="submit">Continue shopping</button></form>
       </div>
-      {% if section.settings.show_discount or section.settings.offer_title != blank %}
-        <div class="oudcart__offers" data-oc-offers hidden>
-          <h3>Offers &amp; discounts</h3>
-          {% if section.settings.offer_title != blank %}
-            <div class="oudcart__offer">
-              <strong>{{ section.settings.offer_title | escape }}</strong>
-              {% if section.settings.offer_details != blank %}<p>{{ section.settings.offer_details | escape }}</p>{% endif %}
-              {% if section.settings.show_discount and section.settings.offer_code != blank %}
-                <button type="button" data-oc-offer="{{ section.settings.offer_code | escape }}">Apply {{ section.settings.offer_code | escape }}</button>
-              {% endif %}
-            </div>
-          {% endif %}
-          {% if section.settings.show_discount %}
-            <form class="oudcart__discount" data-oc-discount>
-              <label for="OudCartDiscount">Discount code</label>
-              <div>
-                <input id="OudCartDiscount" name="discount" placeholder="Enter code" required autocapitalize="characters" autocomplete="off">
-                <button type="submit">Apply</button>
-              </div>
-            </form>
-            <p class="oudcart__feedback" data-oc-discount-message role="status"></p>
-          {% endif %}
-        </div>
-      {% endif %}
       {% if section.settings.show_recommendations and section.settings.recommendations != blank %}
         <div class="oudcart__recs" data-oc-recs hidden>
           <h3>{{ section.settings.recommend_title | escape }}</h3>
@@ -91,8 +68,8 @@
         {{ section.settings.checkout_text | escape }} <span aria-hidden="true">→</span>
       </button>
       {% if section.settings.secure_text != blank %}<p class="oudcart__secure">{{ section.settings.secure_text | escape }}</p>{% endif %}
-      <span class="oudcart__sr" data-oc-status role="status"></span>
     </footer>
+    <span class="oudcart__sr" data-oc-status role="status"></span>
   </div>
 </dialog>
 {% schema %}
@@ -105,11 +82,6 @@
 {"type":"checkbox","id":"show_shipping_note","label":"Show shipping note","default":true},
 {"type":"text","id":"shipping_note","label":"Shipping note","default":"Shipping and any applicable taxes calculated at checkout."},
 {"type":"text","id":"secure_text","label":"Footer reassurance","default":"Secure checkout"},
-{"type":"header","content":"Offers"},
-{"type":"checkbox","id":"show_discount","label":"Show discount code field","default":true},
-{"type":"text","id":"offer_title","label":"Featured offer title"},
-{"type":"text","id":"offer_details","label":"Featured offer terms"},
-{"type":"text","id":"offer_code","label":"Featured Shopify discount code"},
 {"type":"header","content":"Goal progress"},
 {"type":"checkbox","id":"show_progress","label":"Show free shipping/progress bar","default":false},
 {"type":"text","id":"progress_title","label":"Progress heading","default":"Your reward progress"},

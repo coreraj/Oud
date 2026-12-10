@@ -6,8 +6,12 @@
     const find = name => drawer.querySelector(`[data-oc-${name}]`);
     const items = find('items');
     const checkout = find('checkout');
-    const discount = find('discount');
     const progress = find('progress');
+    const sparkles = find('sparkles');
+    const count = find('count');
+    const pending = new Map();
+    const markup = new WeakMap();
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const closeButton = drawer.querySelector('[autofocus]');
     const connections = new AbortController();
     const options = { signal: connections.signal };
@@ -17,6 +21,13 @@
     let syncNeeded = false;
     let retryNeeded = false;
     let errorMessage = '';
+    let activeChange;
+    let refreshScheduled = false;
+    let firstItemPending = false;
+    let lastCount = Number(count.textContent);
+    let sparkleTimer;
+    let formatter;
+    let formattedCurrency;
 
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -24,12 +35,16 @@
 
     function money(cents) {
       const currency = cart?.currency || drawer.dataset.currency || 'INR';
-      return new Intl.NumberFormat(document.documentElement.lang || 'en-IN', {
-        style: 'currency', currency
-      }).format(cents / 100);
+      if (formattedCurrency !== currency) {
+        formatter = new Intl.NumberFormat(document.documentElement.lang || 'en-IN', {
+          style: 'currency', currency
+        });
+        formattedCurrency = currency;
+      }
+      return formatter.format(cents / 100);
     }
 
-    function renderLine(item, index) {
+    function renderLine(item) {
       const name = escape(item.product_title);
       const url = escape(item.url);
       const variant = item.variant_title === 'Default Title' ? '' : item.variant_title;
@@ -45,7 +60,7 @@
       const badges = (item.line_level_discount_allocations || [])
         .map(allocation => `<span>${escape(allocation.discount_application.title)}</span>`).join('');
 
-      return `<article class="oudcart__item" data-line="${index}" data-key="${escape(item.key)}">
+      return `<article class="oudcart__item" data-key="${escape(item.key)}">
         <a class="oudcart__image" href="${url}" tabindex="-1" aria-hidden="true">
           ${image ? `<img src="${escape(image.href)}" alt="" width="180" height="180">` : ''}
         </a>
@@ -56,7 +71,7 @@
           <div class="oudcart__item-bottom">
             <div class="oudcart__qty" role="group" aria-label="Quantity for ${name}">
               <button type="button" data-oc-quantity="decrease" aria-label="Decrease quantity for ${name}">−</button>
-              <span>${item.quantity}</span>
+              <span data-oc-line-quantity>${item.quantity}</span>
               <button type="button" data-oc-quantity="increase" aria-label="Increase quantity for ${name}">+</button>
             </div>
             <div class="oudcart__lineprice">${original}<strong>${escape(money(item.final_line_price))}</strong></div>
@@ -75,14 +90,15 @@
       find('retry').hidden = !retryNeeded || busy;
       find('empty').hidden = !cart || hasItems;
       find('footer').hidden = !hasItems;
-      if (find('offers')) find('offers').hidden = !hasItems;
       if (find('recs')) find('recs').hidden = !cart;
       drawer.toggleAttribute('data-busy', busy);
       items.setAttribute('aria-busy', String(busy));
-      checkout.disabled = busy || retryNeeded;
-      // Keep controls focusable while Shopify is working.
-      for (const control of drawer.querySelectorAll('[data-oc-quantity], [data-oc-add], [data-oc-offer], [data-oc-discount] button')) {
-        control.setAttribute('aria-disabled', String(busy || retryNeeded));
+      checkout.disabled = writing || pending.size > 0 || retryNeeded || !cart;
+      for (const control of drawer.querySelectorAll('[data-oc-add]')) {
+        control.setAttribute('aria-disabled', String(writing || retryNeeded || !cart));
+      }
+      for (const control of items.querySelectorAll('[data-oc-quantity]')) {
+        control.setAttribute('aria-disabled', String(retryNeeded));
       }
     }
 
@@ -91,8 +107,29 @@
       const activeLine = focused?.closest('[data-line]');
       const activeAction = focused?.dataset.ocQuantity;
       cart = nextCart;
-      items.innerHTML = cart.items.map(renderLine).join('');
-      find('count').textContent = cart.item_count;
+      const existing = new Map([...items.children].map(line => [line.dataset.key, line]));
+      const template = document.createElement('template');
+      cart.items.forEach((item, index) => {
+        const html = renderLine(item);
+        const previous = existing.get(item.key);
+        let line = previous;
+        if (!line || markup.get(line) !== html) {
+          template.innerHTML = html;
+          line = template.content.firstElementChild;
+          markup.set(line, html);
+          previous?.replaceWith(line);
+        }
+        existing.delete(item.key);
+        line.dataset.line = index;
+        if (items.children[index] !== line) items.insertBefore(line, items.children[index] || null);
+      });
+      existing.forEach(line => line.remove());
+      preview();
+      if (lastCount === 0 && cart.item_count > 0) firstItemPending = true;
+      if (!cart.item_count) firstItemPending = false;
+      lastCount = cart.item_count;
+      celebrate();
+      count.textContent = cart.item_count;
       find('subtotal').textContent = money(cart.original_total_price);
       find('total').textContent = money(cart.total_price);
       const savings = cart.original_total_price - cart.total_price;
@@ -122,7 +159,7 @@
       });
       showState();
       if (activeLine && activeAction && drawer.open) {
-        const lines = [...items.children];
+        const lines = [...items.children].filter(line => !line.hidden);
         const line = lines.find(element => element.dataset.key === activeLine.dataset.key)
           || lines[Math.min(Number(activeLine.dataset.line), lines.length - 1)];
         (line?.querySelector(`[data-oc-quantity="${activeAction}"]`) || closeButton).focus({ preventScroll: true });
@@ -148,7 +185,7 @@
     }
 
     async function refresh() {
-      if (writing || reading) return;
+      if (writing || reading || connections.signal.aborted) return;
       const controller = new AbortController();
       reading = controller;
       const timeout = setTimeout(() => controller.abort(), 10000);
@@ -180,11 +217,7 @@
         return;
       }
       if (!incoming) {
-        if (drawer.open) {
-          reading?.abort();
-          reading = null;
-          refresh();
-        }
+        if (drawer.open) scheduleRefresh();
         return;
       }
       reading?.abort();
@@ -194,10 +227,112 @@
       render(incoming);
     }
 
-    async function mutate(endpoint, payload, success) {
-      if (!cart || writing || reading || retryNeeded) return;
+    function scheduleRefresh() {
+      if (refreshScheduled) return;
+      refreshScheduled = true;
+      queueMicrotask(() => {
+        refreshScheduled = false;
+        if (writing) {
+          syncNeeded = true;
+          return;
+        }
+        reading?.abort();
+        reading = null;
+        refresh();
+      });
+    }
+
+    function celebrate() {
+      if (!firstItemPending || !drawer.open) return;
+      firstItemPending = false;
+      if (motion.matches) return;
+      clearTimeout(sparkleTimer);
+      sparkles.replaceChildren();
+      const burst = document.createDocumentFragment();
+      for (let index = 0; index < 12; index++) {
+        const spark = document.createElement('span');
+        const angle = index * Math.PI / 6;
+        const distance = 35 + index % 4 * 15;
+        spark.className = 'oudcart__sparkle';
+        spark.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+        spark.style.setProperty('--y', `${Math.sin(angle) * distance * .55}px`);
+        spark.style.setProperty('--size', `${7 + index % 4 * 2}px`);
+        spark.style.setProperty('--delay', `${index % 4 * 28}ms`);
+        spark.style.setProperty('--spark', ['var(--oc-accent)', '#7ba881', '#c9a963'][index % 3]);
+        burst.append(spark);
+      }
+      sparkles.append(burst);
+      sparkleTimer = setTimeout(() => sparkles.replaceChildren(), 780);
+    }
+
+    function signature(item) {
+      const properties = Object.entries(item.properties || {}).sort(([a], [b]) => a.localeCompare(b));
+      return JSON.stringify([item.variant_id, item.selling_plan_allocation?.selling_plan?.id, properties]);
+    }
+
+    function findLine(change) {
+      const exact = cart.items.find(item => item.key === change.key);
+      if (exact) return exact;
+      const matches = cart.items.filter(item => signature(item) === change.signature);
+      return matches.length === 1 ? matches[0] : null;
+    }
+
+    function preview() {
+      for (const line of items.children) {
+        const item = cart.items[Number(line.dataset.line)];
+        const queued = pending.get(item.key)
+          || [...pending.values()].find(change => findLine(change) === item);
+        const change = queued || (activeChange && findLine(activeChange) === item ? activeChange : null);
+        const quantity = change?.quantity ?? item.quantity;
+        line.hidden = quantity === 0;
+        line.toggleAttribute('data-pending', Boolean(change));
+        line.querySelector('[data-oc-line-quantity]').textContent = quantity;
+      }
+    }
+
+    function queueQuantity(item, action, button) {
+      const queued = [...pending.values()].find(change => findLine(change) === item);
+      const current = queued || (activeChange && findLine(activeChange) === item ? activeChange : null);
+      const initial = current?.quantity ?? item.quantity;
+      const { min = 1, increment = 1, max } = item.quantity_rule || {};
+      let quantity = 0;
+      if (action === 'increase') {
+        quantity = initial + increment;
+        if (max != null && quantity > max) return;
+      } else if (action === 'decrease' && initial > min) {
+        quantity = Math.max(min, initial - increment);
+      }
+      if (queued) pending.delete(queued.key);
+      pending.set(item.key, { key: item.key, signature: signature(item), quantity });
+      preview();
+      if (quantity === 0 && document.activeElement === button) {
+        const next = [...items.children].find(line => !line.hidden);
+        (next?.querySelector('.oudcart__name') || closeButton).focus({ preventScroll: true });
+      }
+      flushQuantities();
+    }
+
+    function flushQuantities() {
+      if (writing || retryNeeded || connections.signal.aborted) return;
+      for (const [key, change] of pending) {
+        pending.delete(key);
+        const item = findLine(change);
+        if (!item || item.quantity === change.quantity) continue;
+        activeChange = change;
+        mutate('/change', { id: item.key, quantity: change.quantity });
+        return;
+      }
+      preview();
+      showState();
+    }
+
+    async function mutate(endpoint, payload) {
+      if (!cart || writing || retryNeeded || connections.signal.aborted) return;
+      reading?.abort();
+      reading = null;
       writing = true;
       errorMessage = '';
+      find('status').textContent = 'Updating cart…';
       showState();
       try {
         const sections = [];
@@ -207,46 +342,39 @@
           const requested = [...new Set([cartSection, ...sections].filter(Boolean))];
           payload.sections = requested.slice(0, 5);
         }
-        const result = await request(endpoint, payload, AbortSignal.timeout(12000));
-        const nextCart = endpoint === '/add' ? await request('', null, AbortSignal.timeout(10000)) : result;
+        const signal = AbortSignal.any([connections.signal, AbortSignal.timeout(12000)]);
+        const result = await request(endpoint, payload, signal);
+        const nextCart = endpoint === '/add' ? await request('', null, signal) : result;
+        if (connections.signal.aborted) return;
         nextCart.sections = result.sections || {};
+        activeChange = null;
         render(nextCart);
-        success?.(nextCart);
         find('status').textContent = `Cart updated. Estimated total ${money(cart.total_price)}.`;
         document.dispatchEvent(new CustomEvent('cart:change', {
           detail: { baseEvent: 'oudcart:change', cart }
         }));
       } catch (error) {
+        if (connections.signal.aborted) return;
+        activeChange = null;
+        pending.clear();
+        preview();
         errorMessage = error.name === 'TimeoutError'
           ? 'The update took too long. Refresh your cart to check its status.'
           : error.message;
+        find('status').textContent = '';
         retryNeeded = true;
       } finally {
         writing = false;
-        showState();
-        if (errorMessage) find('error').scrollIntoView({ block: 'nearest' });
-        if (syncNeeded && !retryNeeded) refresh();
-        syncNeeded = false;
+        if (!connections.signal.aborted) {
+          showState();
+          if (errorMessage) find('error').scrollIntoView({ block: 'nearest' });
+          flushQuantities();
+          if (!writing && syncNeeded && !retryNeeded) {
+            syncNeeded = false;
+            refresh();
+          }
+        }
       }
-    }
-
-    function applyDiscount(value) {
-      const code = value.trim();
-      if (!code || writing || reading || retryNeeded) return;
-      const previousCodes = (cart?.discount_codes || []).filter(entry => entry.applicable).map(entry => entry.code);
-      const codes = [...new Set([...previousCodes, code])];
-      const message = find('discount-message');
-      message.textContent = '';
-      mutate('/update', { discount: codes.join(',') }, updated => {
-        const sameCode = value => value?.toLowerCase() === code.toLowerCase();
-        const applied = updated.discount_codes?.some(entry => entry.applicable && sameCode(entry.code))
-          || updated.cart_level_discount_applications?.some(offer => sameCode(offer.title))
-          || updated.items.some(item => item.line_level_discount_allocations?.some(
-            allocation => sameCode(allocation.discount_application.title)
-          ));
-        message.textContent = applied ? `${code} applied.` : `${code} is not currently reflected in your cart total. Check eligibility at checkout.`;
-        if (applied) discount.reset();
-      });
     }
 
     drawer.addEventListener('click', event => {
@@ -260,41 +388,41 @@
         refresh();
         return;
       }
-      if (writing || reading || retryNeeded) return;
-      if (button === checkout) location.assign(checkout.dataset.url);
-      if (button.hasAttribute('data-oc-add')) mutate('/add', { id: Number(button.dataset.ocAdd), quantity: 1 });
-      if (button.hasAttribute('data-oc-offer')) applyDiscount(button.dataset.ocOffer);
+      if (!cart || retryNeeded) return;
+      if (button === checkout && !checkout.disabled) location.assign(checkout.dataset.url);
+      if (button.hasAttribute('data-oc-add') && !writing) {
+        mutate('/add', { id: Number(button.dataset.ocAdd), quantity: 1 });
+      }
       const action = button.dataset.ocQuantity;
       if (action) {
         const item = cart.items[Number(button.closest('[data-line]').dataset.line)];
-        const { min = 1, increment = 1 } = item.quantity_rule || {};
-        let quantity = 0;
-        if (action === 'increase') quantity = item.quantity + increment;
-        if (action === 'decrease' && item.quantity > min) quantity = Math.max(min, item.quantity - increment);
-        mutate('/change', { id: item.key, quantity });
+        if (item) queueQuantity(item, action, button);
       }
     }, options);
 
-    discount?.addEventListener('submit', event => {
-      event.preventDefault();
-      applyDiscount(discount.elements.discount.value);
+    drawer.addEventListener('oudcart:open', () => {
+      celebrate();
+      refresh();
     }, options);
-
-    drawer.addEventListener('oudcart:open', refresh, options);
     document.addEventListener('cart:change', receive, options);
     document.addEventListener('cart:updated', receive, options);
     document.addEventListener('cart:refresh', receive, options);
     document.addEventListener('variant:add', event => {
       const action = event.detail?.actionAfterATC || window.themeHDN?.settings?.actionAfterATC;
-      if (action === 'open_cart_drawer') window.OudCart.open();
+      if (drawer.open) scheduleRefresh();
+      else if (action === 'open_cart_drawer') window.OudCart.open();
     }, options);
     document.addEventListener('oud:cart:added', event => {
-      if (event.detail?.open) window.OudCart.open();
+      if (drawer.open) scheduleRefresh();
+      else if (event.detail?.open) window.OudCart.open();
     }, options);
     document.addEventListener('shopify:section:unload', event => {
       if (!event.target.contains(drawer)) return;
       if (drawer.open) drawer.close();
-      reading?.abort();
+      const controller = reading;
+      reading = null;
+      controller?.abort();
+      clearTimeout(sparkleTimer);
       connections.abort();
     }, options);
 

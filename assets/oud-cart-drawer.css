@@ -20,7 +20,10 @@ html.oudcart-locked {
   height: 100%;
   height: 100dvh;
   max-height: none;
-  background: var(--oc-bg);
+  --oc-wash: color-mix(in srgb, var(--oc-soft) 65%, var(--oc-bg));
+  --oc-line: color-mix(in srgb, var(--oc-accent) 20%, var(--oc-soft));
+  transform-origin: top right;
+  background: linear-gradient(155deg, var(--oc-wash), var(--oc-bg) 42%);
   color: var(--oc-text);
   font: inherit;
   font-size: 14px;
@@ -30,17 +33,20 @@ html.oudcart-locked {
 }
 
 #CartDrawer[open] {
-  animation: oudcart-enter 220ms ease-out both;
+  animation: oudcart-enter 290ms cubic-bezier(.22, 1, .36, 1) both;
 }
 
 #CartDrawer::backdrop {
-  background: #121b16a1;
+  background: #11271d91;
+  animation: oudcart-backdrop 200ms ease-out both;
 }
 
 @keyframes oudcart-enter {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from { opacity: .45; transform: translate(34px, 8px) scale(.98); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
 }
+
+@keyframes oudcart-backdrop { from { opacity: 0; } to { opacity: 1; } }
 
 #CartDrawer *, #CartDrawer *::before, #CartDrawer *::after { box-sizing: border-box; }
 #CartDrawer [hidden] { display: none !important; }
@@ -52,7 +58,8 @@ html.oudcart-locked {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--oc-soft);
+  background: linear-gradient(105deg, var(--oc-soft), var(--oc-wash));
+  border-bottom: 1px solid var(--oc-line);
 }
 #CartDrawer h2, #CartDrawer h3, #CartDrawer p { margin: 0; color: inherit; }
 #CartDrawer h2 { font-size: 23px; line-height: 1.2; letter-spacing: -.025em; word-spacing: normal; }
@@ -66,8 +73,8 @@ html.oudcart-locked {
   padding: 2px 6px;
   margin-inline-start: 5px;
   border-radius: 999px;
-  background: var(--oc-soft);
-  color: var(--oc-accent);
+  background: var(--oc-accent);
+  color: #fff;
   font-size: 12px;
   letter-spacing: 0;
 }
@@ -88,7 +95,6 @@ html.oudcart-locked {
   padding: 0 20px 18px;
 }
 #CartDrawer .oudcart__progress,
-#CartDrawer .oudcart__offers,
 #CartDrawer .oudcart__recs,
 #CartDrawer .oudcart__error { margin-top: 16px; padding: 14px; border-radius: var(--oc-radius); }
 #CartDrawer .oudcart__progress { background: var(--oc-soft); }
@@ -133,7 +139,8 @@ html.oudcart-locked {
 #CartDrawer .oudcart__qty {
   display: flex;
   align-items: center;
-  border: 1px solid color-mix(in srgb, var(--oc-text) 28%, transparent);
+  background: var(--oc-wash);
+  border: 1px solid var(--oc-line);
   border-radius: var(--oc-radius);
 }
 #CartDrawer .oudcart__qty button { width: 40px; height: 40px; font-size: 17px; }
@@ -141,26 +148,7 @@ html.oudcart-locked {
 #CartDrawer .oudcart__lineprice { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; }
 #CartDrawer .oudcart__lineprice s, #CartDrawer .oudcart__remove { color: var(--oc-muted); font-size: 12px; }
 #CartDrawer .oudcart__remove { min-height: 32px; padding: 0; text-decoration: underline; }
-#CartDrawer .oudcart__offers { border: 1px solid var(--oc-soft); }
-#CartDrawer .oudcart__offer { background: var(--oc-soft); padding: 10px; margin-top: 8px; border-radius: var(--oc-radius); }
-#CartDrawer .oudcart__offer p { font-size: 12px; margin-top: 4px; }
-#CartDrawer .oudcart__offer button, #CartDrawer .oudcart__error button { min-height: 40px; padding: 0; text-decoration: underline; }
-#CartDrawer .oudcart__discount label { display: block; margin: 10px 0 4px; font-size: 12px; }
-#CartDrawer .oudcart__discount div { display: flex; gap: 8px; }
-#CartDrawer .oudcart__discount input {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 10px;
-  font: inherit;
-  font-size: 16px;
-  color: inherit;
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--oc-text) 40%, transparent);
-  border-radius: var(--oc-radius);
-}
-#CartDrawer .oudcart__discount button,
+#CartDrawer .oudcart__error button { min-height: 40px; padding: 0; text-decoration: underline; }
 #CartDrawer .oudcart__rec button,
 #CartDrawer .oudcart__empty button {
   min-height: 44px;
@@ -169,7 +157,6 @@ html.oudcart-locked {
   border-radius: var(--oc-radius);
   font-weight: 650;
 }
-#CartDrawer .oudcart__feedback:not(:empty) { margin-top: 8px; font-size: 12px; }
 #CartDrawer .oudcart__empty { text-align: center; padding: 48px 0; }
 #CartDrawer .oudcart__empty button { margin-top: 12px; }
 #CartDrawer .oudcart__error { background: #f8e8e0; color: #732c1a; }
@@ -181,7 +168,8 @@ html.oudcart-locked {
 
 #CartDrawer .oudcart__footer {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--oc-soft);
+  background: var(--oc-wash);
+  border-top: 1px solid var(--oc-line);
   box-shadow: 0 -6px 24px #172b1f0a;
 }
 #CartDrawer .oudcart__row { align-items: start; }
@@ -219,8 +207,14 @@ html.oudcart-locked {
 }
 @keyframes oudcart-pulse { to { opacity: .5; } }
 
+@keyframes oudcart-enter-mobile {
+  from { opacity: .4; transform: translateY(28px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 @media (max-width: 480px) {
-  #CartDrawer { width: 100%; }
+  #CartDrawer { width: 100%; transform-origin: bottom center; }
+  #CartDrawer[open] { animation-name: oudcart-enter-mobile; }
   #CartDrawer .oudcart__header, #CartDrawer .oudcart__footer { padding-inline: 16px; }
   #CartDrawer .oudcart__scroll { padding-inline: 16px; }
 }
@@ -228,5 +222,29 @@ html.oudcart-locked {
   #CartDrawer .oudcart__header, #CartDrawer .oudcart__footer { padding-block: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #CartDrawer[open], #CartDrawer .oudcart__loading div { animation: none; }
+  #CartDrawer[open], #CartDrawer::backdrop,
+  #CartDrawer .oudcart__loading div, #CartDrawer .oudcart__sparkle { animation: none; }
+}
+
+#CartDrawer .oudcart__item[data-pending] .oudcart__lineprice { opacity: .65; }
+#CartDrawer .oudcart__sparkles {
+  position: absolute;
+  top: 54px;
+  right: 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+#CartDrawer .oudcart__sparkle {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  background: var(--spark);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: oudcart-sparkle 640ms var(--delay) ease-out both;
+}
+@keyframes oudcart-sparkle {
+  0% { opacity: 0; transform: translate(0, 0) scale(.25); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(33deg) scale(.6); }
 }
