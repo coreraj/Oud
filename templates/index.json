@@ -661,28 +661,26 @@
             "notes_arrow_labels": ""
           }
         },
-        "product_card_pB37Bw": {
+        "product_card_LREE8Y": {
           "type": "product_card",
           "settings": {
-            "product": "product-1",
-            "image": "shopify://shop_images/b033f056-116e-457d-aa0a-657cc9ad0b1a_1681faaa-2258-4513-9a07-44f396fff167.jpg",
-            "title": "Glitch In The Matrix",
-            "notes": "Mango | Frangipani | Cashmere",
-            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "product": "demo2",
+            "title": "{{ block.settings.product.title }}",
+            "notes": "{{ block.settings.product.metafields.custom.fragrance_notes_separate_with.value }}",
+            "tags": "{{ block.settings.product.metafields.custom.tags_separate_with.value }}",
             "review": "4.7",
             "discount_label": "",
             "review_count": "166",
             "notes_arrow_labels": ""
           }
         },
-        "product_card_KJfFWr": {
+        "product_card_7xKBq6": {
           "type": "product_card",
           "settings": {
-            "product": "product-1",
-            "image": "shopify://shop_images/baae3b75-beea-4c9b-8061-ab60861ba3cf_3b8144ef-46bf-4882-99a4-1d517c945f54.jpg",
-            "title": "Black Leather Jacket",
-            "notes": "Mango | Frangipani | Cashmere",
-            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "product": "tester-kit",
+            "title": "{{ block.settings.product.title }}",
+            "notes": "{{ block.settings.product.metafields.custom.fragrance_notes_separate_with.value }}",
+            "tags": "{{ block.settings.product.metafields.custom.tags_separate_with.value }}",
             "review": "4.7",
             "discount_label": "",
             "review_count": "166",
@@ -719,8 +717,8 @@
       },
       "block_order": [
         "product_card_4FjbPm",
-        "product_card_pB37Bw",
-        "product_card_KJfFWr",
+        "product_card_LREE8Y",
+        "product_card_7xKBq6",
         "product_card_FEQLm3",
         "product_card_eiPHCL"
       ],
