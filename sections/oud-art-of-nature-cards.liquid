@@ -36,7 +36,7 @@
     {% if section.settings.description != blank %}
       <div class="oud-nature__intro rte">{{ section.settings.description }}</div>
     {% endif %}
-    <div class="oud-nature__grid">
+    <div class="oud-nature__grid" data-mobile-columns="{{ section.settings.mobile_columns }}">
       {% if is_manual %}
         {% assign card_source = section.blocks %}
       {% else %}
@@ -160,6 +160,52 @@
   #{{ section_uid }} .oud-nature__grid{display:grid;grid-template-columns:repeat({{ section.settings.desktop_columns }},minmax(0,1fr));gap:var(--on-gap);align-items:stretch}
   @media(max-width:1100px){#{{ section_uid }} .oud-nature__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){#{{ section_uid }} .oud-nature__container{width:calc(100% - 28px)}#{{ section_uid }} .oud-nature__grid{grid-template-columns:repeat({{ section.settings.mobile_columns }},minmax(0,1fr));gap:10px}#{{ section_uid }} .oud-nature__heading{font-size:clamp(28px,7vw,38px)}#{{ section_uid }} .oud-nature__intro{margin-bottom:17px}}
+  @media (max-width: 640px) {
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__body {
+      padding: 0 clamp(4px, 3cqw, 8px) 7px;
+      text-align: start;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__title {
+      margin-top: 7px;
+      font-size: clamp(13px, 8.3cqw, 20px);
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      word-spacing: normal;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] :is(.p-card__meta, .p-card__tag, .p-card__status) {
+      font-size: clamp(10px, 5.6cqw, 12px);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__price-row {
+      gap: 3px 5px;
+      margin-top: 7px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__price {
+      font-size: clamp(16px, 9cqw, 24px);
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] :is(.p-card__price-cut, .p-card__price-off) {
+      font-size: clamp(10px, 6cqw, 15px);
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__tags {
+      margin: 7px 0 9px;
+      gap: 4px;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__price-row:has(+ .p-card__cta) {
+      margin-bottom: 9px;
+    }
+    #{{ section_uid }} [data-mobile-columns="2"] .p-card__cta {
+      min-height: 44px;
+      padding: 6px 4px;
+      background: #142c21;
+      font-size: clamp(12px, 6.5cqw, 14px);
+      overflow-wrap: anywhere;
+    }
+  }
 </style>
 <script>
   (function(){

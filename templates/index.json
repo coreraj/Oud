@@ -736,7 +736,7 @@
         "description": "<p>FIND THE ONE THAT FEELS LIKE YOU</p>",
         "heading_size": 35,
         "desktop_columns": 4,
-        "mobile_columns": "1",
+        "mobile_columns": "2",
         "image_ratio": "1/1",
         "image_fit": "contain",
         "show_reviews": true,
