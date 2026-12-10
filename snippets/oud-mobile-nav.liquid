@@ -1,22 +1,27 @@
 {% liquid
-  assign carousel = false
-  if request.page_type == 'index' and settings.oud_sticky_enabled != false
-    assign carousel = true
-  endif
-  assign trial = settings.oud_sticky_product
-  assign show_atc = false
-  if carousel and settings.oud_sticky_atc != false and trial != blank and trial.selected_or_first_available_variant != blank
-    assign show_atc = true
+  assign sticky_mode = 'navigation'
+  assign sticky_product = blank
+  if request.page_type == 'index' and settings.oud_sticky_enabled != false and settings.oud_sticky_atc != false
+    assign sticky_mode = 'home'
+    assign sticky_product = settings.oud_sticky_product
+  elsif request.page_type == 'product' and settings.oud_sticky_enabled != false and settings.oud_sticky_pdp_atc != false
+    assign sticky_mode = 'product'
+    assign sticky_product = product
   endif
 %}
-{% if carousel %}
+{% unless settings.oud_bottom_nav_enabled == false %}
+<script src="{{ 'oud-sticky-carousel.js' | asset_url }}" defer></script>
+{% if sticky_mode != 'navigation' %}
   {{ 'oud-sticky-carousel.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'oud-sticky-carousel.js' | asset_url }}" defer></script>
   {% assign glass_opacity = settings.oud_sticky_opacity | default: 84 | divided_by: 100.0 %}
   <div class="oud-sticky-space">
     <div class="oud-sticky" data-oud-sticky
-      data-threshold="{{ settings.oud_sticky_threshold | default: 180 }}"
+      data-sticky-mode="{{ sticky_mode }}"
+      data-threshold="{% if sticky_mode == 'home' %}{{ settings.oud_sticky_threshold | default: 180 }}{% else %}0{% endif %}"
       data-trigger="{{ settings.oud_sticky_trigger | strip | escape }}"
+      data-product-configured="{% if sticky_product != blank %}true{% else %}false{% endif %}"
+      data-currency="{{ cart.currency.iso_code | default: shop.currency | escape }}"
+      {% if request.design_mode %}data-design-mode{% endif %}
       style="--sticky-glass:{{ settings.oud_sticky_glass | default: '#f8f7f0' | color_modify: 'alpha', glass_opacity }};
         --sticky-blur:{{ settings.oud_sticky_blur | default: 22 }}px;
         --sticky-radius:{{ settings.oud_sticky_outer_radius | default: 18 }}px;
@@ -34,9 +39,10 @@
         <div class="oud-sticky__track">
           <div class="oud-sticky__slide" data-sticky-slide>
 {% else %}
-  <div class="oud-mobile-nav-space"{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
+  <div class="oud-mobile-nav-space" data-oud-navigation{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
 {% endif %}
-  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' and carousel == false %} inert{% endif %}>
+
+  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' and sticky_mode == 'navigation' %} inert{% endif %}>
     <a class="oud-mobile-nav__item" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
@@ -69,54 +75,22 @@
       <span>Cart</span>
     </a>
   </nav>
-{% if carousel %}
+{% if sticky_mode != 'navigation' %}
           </div>
-          {% if show_atc %}
-            {% render 'oud-sticky-trial', trial: trial %}
-          {% endif %}
+          {% render 'oud-sticky-trial', sticky_product: sticky_product, sticky_mode: sticky_mode %}
         </div>
       </div>
-      {% if show_atc %}
-        <div class="oud-sticky__controls">
-          {% unless settings.oud_sticky_pagination == false %}
-            <button type="button" data-sticky-page="0" aria-label="Show navigation" aria-pressed="true"></button>
-            <button type="button" data-sticky-page="1" aria-label="Show Trial Kit" aria-pressed="false"></button>
-          {% endunless %}
-          <button type="button" class="oud-sticky__switch" data-sticky-switch aria-label="Show Trial Kit">›</button>
-        </div>
-        <div class="oud-sticky__status" data-sticky-status role="status"></div>
-      {% endif %}
+      <div class="oud-sticky__controls">
+        {% unless settings.oud_sticky_pagination == false %}
+          <button type="button" data-sticky-page="0" aria-label="Show navigation" aria-pressed="true"></button>
+          <button type="button" data-sticky-page="1" aria-label="Show Add to Cart" aria-pressed="false"></button>
+        {% endunless %}
+        <button type="button" class="oud-sticky__switch" data-sticky-switch aria-label="Show Add to Cart">›</button>
+      </div>
+      <div class="oud-sticky__status" data-sticky-status role="status"></div>
     </div>
   </div>
 {% else %}
   </div>
 {% endif %}
-{% if request.page_type == 'index' and carousel == false %}
-  <script>
-    (() => {
-      const mobile = window.matchMedia('(max-width: 767px)');
-      let frame = 0;
-
-      function update() {
-        frame = 0;
-        const wrapper = document.querySelector('[data-oud-nav-threshold]');
-        const nav = wrapper?.querySelector('.oud-mobile-nav');
-        if (!nav) return;
-
-        const visible = mobile.matches && window.scrollY >= Number(wrapper.dataset.oudNavThreshold);
-        wrapper.toggleAttribute('data-nav-visible', visible);
-        nav.toggleAttribute('inert', !visible);
-      }
-
-      function scheduleUpdate() {
-        if (!frame) frame = window.requestAnimationFrame(update);
-      }
-
-      window.addEventListener('scroll', scheduleUpdate, { passive: true });
-      window.addEventListener('pageshow', scheduleUpdate);
-      mobile.addEventListener('change', scheduleUpdate);
-      document.addEventListener('shopify:section:load', scheduleUpdate);
-      update();
-    })();
-  </script>
-{% endif %}
+{% endunless %}

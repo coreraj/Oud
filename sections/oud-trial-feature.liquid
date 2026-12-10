@@ -61,6 +61,7 @@
   id="{{ uid }}"
   class="oud-tp"
   data-oud-trial
+  data-sticky-trial-title="{{ section.settings.manual_title | strip | escape }}"
   style="
     --tp-bg:{{ section.settings.background_color }};
     --tp-accent:{{ section.settings.accent_color }};
@@ -467,6 +468,24 @@
       {% endfor %}
     </div>
   </div>
+  {% if request.page_type == 'index' and settings.oud_bottom_nav_enabled != false and settings.oud_sticky_enabled != false and settings.oud_sticky_atc != false and settings.oud_sticky_product == blank %}
+    {% liquid
+      assign sticky_trial = section.settings.product
+      if sticky_trial == blank and section.settings.manual_title != blank
+        assign trial_handle = section.settings.manual_title | handleize
+        assign catalog_match = all_products[trial_handle]
+        assign catalog_title = catalog_match.title | handleize
+        if catalog_title == trial_handle
+          assign sticky_trial = catalog_match
+        endif
+      endif
+    %}
+    {% if sticky_trial != blank %}
+      <template data-sticky-product-source{% unless sticky_trial.has_only_default_variant %} data-multiple{% endunless %}>
+        {% render 'oud-sticky-trial', sticky_product: sticky_trial, options_only: true %}
+      </template>
+    {% endif %}
+  {% endif %}
 </section>
 
 <style>

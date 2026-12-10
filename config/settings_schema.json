@@ -1702,6 +1702,12 @@
     "settings": [
       {
         "type": "checkbox",
+        "id": "oud_bottom_nav_enabled",
+        "label": "Enable global mobile bottom navigation",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "oud_sticky_enabled",
         "label": "Enable sticky bottom carousel",
         "default": true
@@ -1709,13 +1715,20 @@
       {
         "type": "checkbox",
         "id": "oud_sticky_atc",
-        "label": "Enable Trial Kit sticky Add to Cart",
+        "label": "Enable homepage Trial Kit carousel",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "oud_sticky_pdp_atc",
+        "label": "Enable product page carousel",
         "default": true
       },
       {
         "type": "product",
         "id": "oud_sticky_product",
-        "label": "Trial Kit product"
+        "label": "Trial Kit product",
+        "info": "Overrides the product assigned to the homepage Trial Kit section."
       },
       {
         "type": "text",

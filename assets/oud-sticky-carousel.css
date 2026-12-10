@@ -39,6 +39,14 @@
     transition-delay: 0s;
   }
 
+  body:has([data-sticky-mode="product"]) {
+    --hdt-sticky-atc-height: 0px !important;
+  }
+
+  body:has([data-sticky-mode="product"]) .hdt-sticky-btn-atc {
+    display: none;
+  }
+
   .oud-sticky__viewport {
     overflow: hidden;
     border-radius: var(--sticky-button-radius);
@@ -72,7 +80,7 @@
   .oud-sticky .oud-mobile-nav {
     position: static;
     height: 58px;
-    padding-inline: 4px;
+    padding: 0 4px;
   }
 
   .oud-sticky__purchase {

@@ -6,7 +6,7 @@
   .oud-mobile-nav-space {
     --oud-mobile-nav-height: 58px;
     display: block;
-    height: var(--oud-mobile-nav-height);
+    height: calc(var(--oud-mobile-nav-height) + env(safe-area-inset-bottom, 0px));
   }
 
   .oud-mobile-nav {
@@ -16,7 +16,8 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     box-sizing: border-box;
-    height: var(--oud-mobile-nav-height);
+    height: calc(var(--oud-mobile-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
     border-top: 1px solid #d9e2d5;
     background: #f8f7f0;
@@ -103,6 +104,12 @@
 
   .oud-mobile-nav [aria-label="Cart, 0 items"] .oud-mobile-nav__count {
     display: none;
+  }
+
+  .oud-mobile-nav-space[data-nav-covered] .oud-mobile-nav {
+    visibility: hidden;
+    pointer-events: none;
+    transition: none;
   }
 
   body:has(.oud-mobile-nav) .hdt-sticky-btn-atc {
