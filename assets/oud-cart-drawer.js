@@ -28,6 +28,7 @@
     let sparkleTimer;
     let formatter;
     let formattedCurrency;
+    let pendingOpen;
 
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -99,6 +100,12 @@
       }
       for (const control of items.querySelectorAll('[data-oc-quantity]')) {
         control.setAttribute('aria-disabled', String(retryNeeded));
+      }
+      if (pendingOpen && retryNeeded) pendingOpen = null;
+      if (pendingOpen && !busy && !syncNeeded && !refreshScheduled && cart?.item_count) {
+        const trigger = pendingOpen;
+        pendingOpen = null;
+        if (!drawer.open) window.OudCart.open(trigger, true);
       }
     }
 
@@ -211,7 +218,7 @@
 
     function receive(event) {
       const incoming = event.detail?.cart;
-      if (event.detail?.baseEvent === 'oudcart:change') return;
+      if (event.detail?.baseEvent === 'oudcart:change' || event.detail?.flight) return;
       if (writing) {
         syncNeeded = true;
         return;
@@ -400,19 +407,40 @@
       }
     }, options);
 
-    drawer.addEventListener('oudcart:open', () => {
+    async function finishFlight(flight, item, confirmed) {
+      const animation = window.OudFlyCart;
+      if (!confirmed) scheduleRefresh();
+      await animation.complete(flight, item);
+      await animation.waitForMotion();
+      if (!animation.autoOpen || drawer.open || connections.signal.aborted || retryNeeded) return;
+      pendingOpen = flight.trigger;
+      showState();
+    }
+
+    drawer.addEventListener('oudcart:open', event => {
       celebrate();
-      refresh();
+      if (!event.detail?.synced) refresh();
     }, options);
     document.addEventListener('cart:change', receive, options);
     document.addEventListener('cart:updated', receive, options);
     document.addEventListener('cart:refresh', receive, options);
     document.addEventListener('variant:add', event => {
       const action = event.detail?.actionAfterATC || window.themeHDN?.settings?.actionAfterATC;
+      const flight = window.OudFlyCart?.takeFormTask(event);
+      if (flight && !action?.startsWith('go_')) {
+        window.OudFlyCart.markCart(event.detail?.cart);
+        finishFlight(flight, event.detail?.items?.[0], Boolean(event.detail?.cart));
+        return;
+      }
+      flight?.cancel();
       if (!drawer.open && action === 'open_cart_drawer') window.OudCart.open();
       else scheduleRefresh();
     }, options);
     document.addEventListener('oud:cart:added', event => {
+      if (event.detail?.flight) {
+        finishFlight(event.detail.flight, event.detail.item, false);
+        return;
+      }
       if (!drawer.open && event.detail?.open) window.OudCart.open();
       else scheduleRefresh();
     }, options);

@@ -1903,6 +1903,7 @@
 
         if (!add || add.disabled) return;
 
+        const flight = window.OudFlyCart?.start(add);
         add.disabled = true;
 
         if (notice) {
@@ -1947,15 +1948,20 @@
             notice.textContent = 'Added to cart';
           }
 
-          if (window.OudCart) {
-            window.OudCart.open(true);
+          if (flight) {
+            document.dispatchEvent(new CustomEvent('oud:cart:added', {
+              detail: { source: 'oud-trial', item: data, flight }
+            }));
+          } else {
+            window.OudCart?.open();
           }
 
           document.dispatchEvent(
             new CustomEvent('cart:refresh', {
               detail: {
                 source: 'oud-trial',
-                item: data
+                item: data,
+                flight
               }
             })
           );
@@ -1964,12 +1970,14 @@
             new CustomEvent('cart:updated', {
               detail: {
                 source: 'oud-trial',
-                item: data
+                item: data,
+                flight
               }
             })
           );
 
         } catch (error) {
+          flight?.cancel();
 
           if (notice) {
 

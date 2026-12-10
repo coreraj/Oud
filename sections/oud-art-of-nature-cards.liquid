@@ -218,6 +218,7 @@
         const status=button.closest('.p-card__body').querySelector('.p-card__status');
         const variantId=button.dataset.variantId;
         if(!variantId){status.textContent='Product unavailable.';return;}
+        const flight=window.OudFlyCart?.start(button);
         button.disabled=true;
         status.textContent='Adding…';
         try{
@@ -226,10 +227,11 @@
           const item=await response.json();
           if(!response.ok)throw new Error(item.description||item.message||'Unable to add to cart');
           status.textContent='Added to cart';
-          document.dispatchEvent(new CustomEvent('cart:refresh',{detail:{source:'oud-nature',item}}));
-          document.dispatchEvent(new CustomEvent('cart:updated',{detail:{source:'oud-nature',item}}));
-          document.dispatchEvent(new CustomEvent('oud:cart:added',{detail:{source:'oud-nature',item,open:{{ section.settings.open_drawer_on_add | json }}}}));
-        }catch(error){status.textContent=error.message||'Unable to add to cart';}
+          const detail={source:'oud-nature',item,flight};
+          document.dispatchEvent(new CustomEvent('cart:refresh',{detail}));
+          document.dispatchEvent(new CustomEvent('cart:updated',{detail}));
+          document.dispatchEvent(new CustomEvent('oud:cart:added',{detail:{...detail,open:{{ section.settings.open_drawer_on_add | json }}}}));
+        }catch(error){flight?.cancel();status.textContent=error.message||'Unable to add to cart';}
         finally{button.disabled=false;}
       }));
     }

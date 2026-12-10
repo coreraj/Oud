@@ -17,7 +17,7 @@
     }, true);
 
     window.OudCart = {
-      open(trigger) {
+      open(trigger, synced = false) {
         const drawer = document.getElementById('CartDrawer');
         if (!drawer || drawer.open) return;
         drawer.showModal();
@@ -27,7 +27,7 @@
           if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
         }, { once: true });
         if (scriptFailed) showScriptError(drawer);
-        drawer.dispatchEvent(new Event('oudcart:open'));
+        drawer.dispatchEvent(new CustomEvent('oudcart:open', { detail: { synced } }));
       }
     };
 

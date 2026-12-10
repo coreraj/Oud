@@ -1638,5 +1638,48 @@
         "content": "In each content section, turn on Keep independent background to preserve its own background and texture. Header, footer, image banners and dark sections are preserved automatically. Shopify checkout and externally hosted app pages are outside this theme."
       }
     ]
+  },
+  {
+    "name": "Fly-to-Cart Animation",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "oud_fly_enabled",
+        "label": "Enable Fly-to-Cart animation",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "oud_fly_duration",
+        "label": "Animation duration",
+        "min": 400,
+        "max": 1000,
+        "step": 50,
+        "unit": "ms",
+        "default": 600
+      },
+      {
+        "type": "range",
+        "id": "oud_fly_size",
+        "label": "Initial thumbnail size",
+        "min": 48,
+        "max": 64,
+        "step": 2,
+        "unit": "px",
+        "default": 56
+      },
+      {
+        "type": "checkbox",
+        "id": "oud_fly_bounce",
+        "label": "Bounce the cart icon",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "oud_fly_open",
+        "label": "Automatically open the cart drawer",
+        "default": true
+      }
+    ]
   }
 ]

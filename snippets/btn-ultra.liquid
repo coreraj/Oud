@@ -27,6 +27,7 @@
     assign qty_rules = true
   endif
   assign quantity_rule_min = quantity_rule.min | default: 1
+  assign fly_image = product.selected_or_first_available_variant.featured_image | default: product.featured_image
 -%}
 {%- if product.available -%}
   {%- if product.variants.size > 1 or qty_rules or product.selling_plan_groups.size > 0 -%}
@@ -63,7 +64,7 @@
       <input type="hidden" name="quantity" value="{{ quantity_rule_min }}">
       {%- endif -%}
       <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-      <button type="submit" name="add" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-btn-tooltip" placement="{{ placement | default: 'none' }}">
+      <button type="submit" name="add" class="{% unless nature_card %}hdt-card-product__btn-ultra {% endunless %}{{ class }}" is="hdt-btn-tooltip" placement="{{ placement | default: 'none' }}" data-oud-fly-add{% if fly_image %} data-oud-fly-image="{{ fly_image | image_url: width: 160 | escape }}"{% endif %}>
         {% unless nature_card %}<svg xmlns="http://www.w3.org/2000/svg" width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><use xlink:href="#hdt-icon-cart"></use></svg>{% endunless %}
         <span {% unless disable_sr_only %}class="sr-only"{% endunless %}>{{ 'products.product.add_to_cart' | t }}</span>
       </button>
