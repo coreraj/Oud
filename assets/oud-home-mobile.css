@@ -40,6 +40,11 @@
     padding-inline: 0;
   }
 
+  #MainContent section[id$="__17920494575cbf7937"] :is(.rf__title, .rf__subtitle) {
+    box-sizing: border-box;
+    padding-inline: 15px;
+  }
+
   body.template-index #MainContent p,
   #MainContent .oud-tp .oud-tp__description,
   #MainContent .oud-notes .oud-notes__detail,
