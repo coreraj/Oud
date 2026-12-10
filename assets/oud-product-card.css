@@ -1,4 +1,8 @@
 /* Art of Nature product cards */
+:is(.hdt-card-product, .p-card) .hdt-badge__on-sale {
+  display: none !important;
+}
+
 .oud-default-card {
   --on-green: #347751;
   --on-dark: #214a31;
