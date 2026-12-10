@@ -34,6 +34,12 @@
   /* The Reelfy title has a theme-level desktop override. */
   #MainContent h2.rf__title { font-size: var(--oud-mobile-h2) !important; }
 
+  #MainContent section[id$="__17920494575cbf7937"] > .hdt-container {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+  }
+
   body.template-index #MainContent p,
   #MainContent .oud-tp .oud-tp__description,
   #MainContent .oud-notes .oud-notes__detail,
