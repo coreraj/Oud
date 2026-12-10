@@ -652,9 +652,9 @@
           "type": "product_card",
           "settings": {
             "product": "product-1",
-            "title": "Black Leather Jacket",
-            "notes": "Mango | Frangipani | Cashmere",
-            "tags": "Natural Oud | 25% Parfum | 100ml",
+            "title": "{{ block.settings.product.title }}",
+            "notes": "{{ block.settings.product.metafields.custom.fragrance_notes_separate_with.value }}",
+            "tags": "{{ block.settings.product.metafields.custom.tags_separate_with.value }}",
             "review": "4.7",
             "discount_label": "",
             "review_count": "166",
@@ -724,7 +724,7 @@
         "product_card_FEQLm3",
         "product_card_eiPHCL"
       ],
-      "name": "Art of Nature cards",
+      "name": "codex",
       "settings": {
         "anchor_id": "shop-fragrances",
         "tags_limit": 6,
@@ -790,9 +790,9 @@
             "subtitle": "THEY TRIED, THEY FOUND",
             "heading_size": "1",
             "heading_align": "left",
-            "heading_color": "#FFFFFF",
+            "heading_color": "#ffffff",
             "desc_style": "subtitle",
-            "desc_color": "#FFFFFF",
+            "desc_color": "#ffffff",
             "custom_class": "",
             "background_color": "#48a06b",
             "padding_top": 44,
