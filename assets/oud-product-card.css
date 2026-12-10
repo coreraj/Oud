@@ -115,12 +115,6 @@
   white-space: nowrap;
 }
 
-.p-card .p-card__reviews--sample {
-  flex-wrap: wrap;
-  gap: 2px 4px;
-  white-space: normal;
-}
-
 .p-card .p-card__star,
 .p-card .p-card__star svg {
   display: block;

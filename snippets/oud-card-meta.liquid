@@ -12,7 +12,6 @@
   if show_reviews != false and product != blank
     assign has_reviews = true
     if rating_value == blank or rating_value <= 0
-      assign sample_rating = true
       assign rating_value = product.id | modulo: 9 | plus: 41 | divided_by: 10.0
       assign rating_scale = 5
       assign rating_count = blank
@@ -34,14 +33,13 @@
     {% endif %}
     {% if has_reviews %}
       <span
-        class="p-card__reviews{% if sample_rating %} p-card__reviews--sample{% endif %}"
-        aria-label="{% if sample_rating %}Sample rating{% else %}Rating{% endif %} {{ rating_value | escape }} out of {{ rating_scale | escape }}{% if rating_count != blank %}, {{ rating_count }} reviews{% endif %}"
+        class="p-card__reviews"
+        aria-label="Rating {{ rating_value | escape }} out of {{ rating_scale | escape }}{% if rating_count != blank %}, {{ rating_count }} reviews{% endif %}"
       >
         <span class="p-card__star" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" focusable="false"><path d="m12 2 3.09 6.26 6.91 1.01-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"/></svg></span><span>
           {{- rating_value | escape -}}
           {%- if rating_count != blank %} ({{ rating_count }}){% endif -%}
         </span>
-        {% if sample_rating %}<span class="p-card__sample-label">Sample rating</span>{% endif %}
       </span>
     {% endif %}
   </div>
