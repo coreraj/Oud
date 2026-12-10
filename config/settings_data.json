@@ -9,7 +9,6 @@
  */
 {
   "current": {
-    "oud_sticky_product": "tester-kit",
     "purchase_code": "",
     "color_scheme_dialog": "scheme-1",
     "color_accent": "#db1215",
@@ -38,6 +37,7 @@
     "wis_atc_added": "2",
     "enable_compare_popup": true,
     "effect_secondary_image": "zoom",
+    "show_quick_view": false,
     "color_event": "hover",
     "remove_collection_url": true,
     "empty_cart_link": "shopify://collections/all",
@@ -77,6 +77,7 @@
     "oud_texture_scale": 100,
     "oud_texture_mobile_scale": 100,
     "oud_texture_reveal": true,
+    "oud_sticky_product": "tester-kit",
     "enable_compare": true,
     "only_search_prs": false,
     "body_scale": 100,
@@ -264,6 +265,33 @@
           "padding_bottom": 100,
           "padding_rate": 75
         }
+      },
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {
+          "oud_texture_independent": false,
+          "title": "Your cart",
+          "empty_text": "Your cart is currently empty.",
+          "checkout_text": "CHECKOUT",
+          "show_shipping_note": true,
+          "shipping_note": "Shipping and any applicable taxes calculated at checkout.",
+          "secure_text": "Secure checkout",
+          "show_progress": false,
+          "progress_title": "Your reward progress",
+          "threshold": 1500,
+          "progress_remaining": "You're {amount} away from your reward!",
+          "progress_success": "Your reward is unlocked!",
+          "show_recommendations": true,
+          "recommendations": "",
+          "recommend_title": "You may also like",
+          "accent": "#2e6046",
+          "background": "#faf8f3",
+          "text": "#203a2d",
+          "muted": "#77796f",
+          "soft": "#e8eee7",
+          "width": 430,
+          "radius": 8
+        }
       }
     },
     "content_for_index": [],
@@ -379,7 +407,7 @@
         "settings": {
           "text": "#ffffff",
           "text2": "#e7e7e7",
-          "background": "#3B855A",
+          "background": "#3b855a",
           "background_gradient": "",
           "background2": "#444444",
           "button": "#ffffff",
