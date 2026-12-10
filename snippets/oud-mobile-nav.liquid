@@ -1,0 +1,35 @@
+<div class="oud-mobile-nav-space">
+  <nav class="oud-mobile-nav" aria-label="Mobile navigation">
+    <a class="oud-mobile-nav__item" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a class="oud-mobile-nav__item" href="{{ routes.collections_url }}"{% if request.page_type == 'list-collections' %} aria-current="page"{% elsif request.page_type == 'collection' %} aria-current="true"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="4" y="4" width="6" height="6" rx="1"/>
+        <rect x="14" y="4" width="6" height="6" rx="1"/>
+        <rect x="4" y="14" width="6" height="6" rx="1"/>
+        <rect x="14" y="14" width="6" height="6" rx="1"/>
+      </svg>
+      <span>Categories</span>
+    </a>
+    <a class="oud-mobile-nav__item" href="{{ routes.account_url }}"{% if request.page_type contains 'customers/' %} aria-current="true"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>
+      </svg>
+      <span>Account</span>
+    </a>
+    <a class="oud-mobile-nav__item oth-action" href="{{ routes.cart_url }}" data-oc-open aria-haspopup="dialog" aria-controls="CartDrawer" aria-label="Cart, {{ cart.item_count }} items"{% if request.page_type == 'cart' %} aria-current="page"{% endif %}>
+      <span class="oud-mobile-nav__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M5 8h14l1 12H4L5 8Zm4 2V7a3 3 0 0 1 6 0v3"/>
+        </svg>
+        <span class="oud-mobile-nav__count oth-count">{{ cart.item_count }}</span>
+      </span>
+      <span>Cart</span>
+    </a>
+  </nav>
+</div>

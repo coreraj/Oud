@@ -1,0 +1,90 @@
+.oud-mobile-nav-space {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .oud-mobile-nav-space {
+    --oud-mobile-nav-height: 58px;
+    display: block;
+    height: var(--oud-mobile-nav-height);
+  }
+
+  .oud-mobile-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 24;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    box-sizing: border-box;
+    height: var(--oud-mobile-nav-height);
+    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+    border-top: 1px solid #d9e2d5;
+    background: #f8f7f0;
+    color: #214a35;
+  }
+
+  .oud-mobile-nav .oud-mobile-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    color: inherit;
+    font-size: 11px;
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .oud-mobile-nav .oud-mobile-nav__item:focus-visible {
+    outline: 2px solid #347751;
+    outline-offset: -3px;
+  }
+
+  .oud-mobile-nav .oud-mobile-nav__item[aria-current],
+  .oud-mobile-nav .oud-mobile-nav__item:active {
+    background: #e5eee1;
+    color: #163c28;
+  }
+
+  .oud-mobile-nav .oud-mobile-nav__icon {
+    position: relative;
+  }
+
+  .oud-mobile-nav svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+
+  .oud-mobile-nav .oud-mobile-nav__count {
+    position: absolute;
+    top: -3px;
+    inset-inline-start: 14px;
+    min-width: 15px;
+    padding: 2px 3px;
+    border-radius: 999px;
+    background: #347751;
+    color: #fff;
+    font-size: 9px;
+    line-height: 11px;
+    text-align: center;
+  }
+
+  .oud-mobile-nav [aria-label="Cart, 0 items"] .oud-mobile-nav__count {
+    display: none;
+  }
+
+  body:has(.oud-mobile-nav) .hdt-sticky-btn-atc {
+    bottom: 58px;
+    transform: translateY(calc(100% + 58px));
+  }
+
+}

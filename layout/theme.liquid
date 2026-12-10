@@ -50,6 +50,7 @@
     -%}
     {% render 'oud-cart-bootstrap' %}
     {{ 'oud-cart-drawer.css' | asset_url | stylesheet_tag }}
+    {{ 'oud-mobile-nav.css' | asset_url | stylesheet_tag }}
     <script id="OudCartScript" src="{{ 'oud-cart-drawer.js' | asset_url }}" defer></script>
     {{ content_for_header }}
     {%- endunless -%}
@@ -137,6 +138,7 @@
       render 'system-bottom'
       # theme-check-enable NestedSnippet
       render 'structured-data'
+      render 'oud-mobile-nav'
     -%}
     {%- endunless -%}
   </body>

@@ -409,12 +409,12 @@
     document.addEventListener('cart:refresh', receive, options);
     document.addEventListener('variant:add', event => {
       const action = event.detail?.actionAfterATC || window.themeHDN?.settings?.actionAfterATC;
-      if (drawer.open) scheduleRefresh();
-      else if (action === 'open_cart_drawer') window.OudCart.open();
+      if (!drawer.open && action === 'open_cart_drawer') window.OudCart.open();
+      else scheduleRefresh();
     }, options);
     document.addEventListener('oud:cart:added', event => {
-      if (drawer.open) scheduleRefresh();
-      else if (event.detail?.open) window.OudCart.open();
+      if (!drawer.open && event.detail?.open) window.OudCart.open();
+      else scheduleRefresh();
     }, options);
     document.addEventListener('shopify:section:unload', event => {
       if (!event.target.contains(drawer)) return;
