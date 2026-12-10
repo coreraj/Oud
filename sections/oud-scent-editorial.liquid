@@ -75,15 +75,22 @@
 
     {% assign note_groups = 'top,heart,bottom' | split: ',' %}
     {% assign note_blocks = section.blocks | where: 'type', 'note' %}
+    {% assign group_labels = 'Top notes,Heart notes,Bottom notes' | split: ',' %}
+    {% assign group_subtitles = 'The first impression,The heart of the fragrance,The lasting impression' | split: ',' %}
     {% assign first_note_id = blank %}
+    {% assign first_group_index = 0 %}
     {% capture note_groups_markup %}
       {% for group in note_groups %}
+        {% assign group_index = forloop.index0 %}
+        {% assign note_number = 0 %}
         {% capture group_items %}
           {% for block in note_blocks %}
             {% assign note_group = block.settings.note_group | default: 'heart' %}
             {% if note_group == group %}
+              {% assign note_number = note_number | plus: 1 %}
               {% if first_note_id == blank %}
                 {% assign first_note_id = block.id %}
+                {% assign first_group_index = group_index %}
               {% endif %}
               <li>
                 <button
@@ -93,24 +100,32 @@
                   aria-pressed="{% if block.id == first_note_id %}true{% else %}false{% endif %}"
                   {{ block.shopify_attributes }}
                 >
-                  {{ block.settings.title | escape }}
+                  <span class="oud-scent-editorial__mobile oud-scent-editorial__number" aria-hidden="true">{% if note_number < 10 %}0{% endif %}{{ note_number }}</span>
+                  <span class="oud-scent-editorial__ingredient">{{ block.settings.title | escape }}</span>
                 </button>
               </li>
             {% endif %}
           {% endfor %}
         {% endcapture %}
         {% assign group_items = group_items | strip %}
-        {% if group_items != blank %}
-          {% assign group_heading_id = sid | append: '-' | append: group %}
-          <div class="oud-scent-editorial__group">
+        {% assign group_heading_id = sid | append: '-' | append: group %}
+        <div
+          id="{{ group_heading_id }}-panel"
+          class="oud-scent-editorial__group{% if group_items == blank %} oud-scent-editorial__mobile{% endif %}"
+          data-scent-category
+        >
+          <p class="oud-scent-editorial__mobile oud-scent-editorial__category-subtitle">{{ group_subtitles[group_index] }}</p>
+          {% if group_items != blank %}
             <h3 id="{{ group_heading_id }}" class="oud-scent-editorial__group-title">
               {{ group | capitalize }} Note
             </h3>
             <ul class="oud-scent-editorial__group-items" aria-labelledby="{{ group_heading_id }}">
               {{ group_items }}
             </ul>
-          </div>
-        {% endif %}
+          {% else %}
+            <p class="oud-scent-editorial__category-empty">No notes in this category</p>
+          {% endif %}
+        </div>
       {% endfor %}
     {% endcapture %}
 
@@ -143,7 +158,7 @@
                 | image_tag:
                   loading: 'lazy',
                   widths: '360,540,750,1100,1500,1800',
-                  sizes: '(max-width: 767px) 100vw, 50vw',
+                  sizes: '(max-width: 767px) calc(100vw - 40px), 50vw',
                   class: 'oud-scent-editorial__image'
               }}
 
@@ -157,27 +172,56 @@
 
         {% endfor %}
 
+        <div class="oud-scent-editorial__visual-panel oud-scent-editorial__mobile{% if first_note_id == blank %} is-active{% endif %}" data-scent-placeholder aria-hidden="true">
+          {{ 'product-1' | placeholder_svg_tag: 'oud-scent-editorial__placeholder' }}
+        </div>
+
       </div>
 
       <!-- FRAGRANCE NOTES -->
 
-      <div class="oud-scent-editorial__copy">
+      <div class="oud-scent-editorial__copy" style="--scent-category:{{ first_group_index }}">
 
-        <div
-          class="oud-scent-editorial__list"
-          aria-label="Fragrance notes"
-        >
+        <div class="oud-scent-editorial__mobile oud-scent-editorial__tabs" role="tablist" aria-label="Fragrance categories">
+          {% for group in note_groups %}
+            {% assign group_heading_id = sid | append: '-' | append: group %}
+            <button
+              type="button"
+              id="{{ group_heading_id }}-tab"
+              role="tab"
+              aria-controls="{{ group_heading_id }}-panel"
+              aria-selected="{% if forloop.index0 == first_group_index %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.index0 == first_group_index %}0{% else %}-1{% endif %}"
+              data-scent-tab="{{ forloop.index0 }}"
+            >{{ group_labels[forloop.index0] }}</button>
+          {% endfor %}
+        </div>
 
-          {% if section.settings.eyebrow != blank %}
+        <div class="oud-scent-editorial__viewport" data-scent-viewport>
+          <div class="oud-scent-editorial__list" aria-label="Fragrance notes">
 
-            <p class="oud-scent-editorial__eyebrow">
-              {{ section.settings.eyebrow | escape }}
-            </p>
+            {% if section.settings.eyebrow != blank %}
+              <p class="oud-scent-editorial__eyebrow">
+                {{ section.settings.eyebrow | escape }}
+              </p>
+            {% endif %}
 
-          {% endif %}
+            {{ note_groups_markup }}
+          </div>
+        </div>
 
-          {{ note_groups_markup }}
-
+        <div class="oud-scent-editorial__mobile oud-scent-editorial__navigation" role="group" aria-label="Fragrance carousel navigation">
+          <button type="button" data-scent-step="-1" aria-label="Previous fragrance category">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg>
+          </button>
+          <div class="oud-scent-editorial__pagination">
+            {% for label in group_labels %}
+              <button type="button" data-scent-page="{{ forloop.index0 }}" aria-label="{{ label }}"{% if forloop.index0 == first_group_index %} aria-current="true"{% endif %}></button>
+            {% endfor %}
+          </div>
+          <button type="button" data-scent-step="1" aria-label="Next fragrance category">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>
+          </button>
         </div>
 
         <!-- FRAGRANCE DESCRIPTION -->
@@ -544,14 +588,21 @@
 
   }
 
-  /* ==========================================
-     MOBILE — EXISTING STACKED LAYOUT
-     ========================================== */
+  #{{ sid }} .oud-scent-editorial__mobile {
+    display: none;
+  }
+
+  #{{ sid }} .oud-scent-editorial__viewport {
+    display: contents;
+  }
 
   @media screen and (max-width: 767px) {
+    #{{ sid }} .oud-scent-editorial__mobile {
+      display: block;
+    }
 
     #{{ sid }} .oud-scent-editorial__wrap {
-      width: calc(100% - 32px);
+      width: calc(100% - 40px);
     }
 
     #{{ sid }} .oud-scent-editorial__intro {
@@ -560,37 +611,244 @@
 
     #{{ sid }} .oud-scent-editorial__intro h2 {
       font-size: min(var(--scent-editorial-title-size), 32px);
+      margin-bottom: 0;
+    }
+
+    #{{ sid }} .oud-scent-editorial__subtitle {
+      margin-top: 10px;
     }
 
     #{{ sid }} .oud-scent-editorial__layout {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "visual"
-        "copy";
-      gap: 24px;
-    }
-
-    #{{ sid }} .oud-scent-editorial__copy {
-      gap: 24px;
-    }
-
-    #{{ sid }} .oud-scent-editorial__eyebrow {
-      margin-bottom: 16px;
+      grid-template-areas: "visual" "copy";
+      gap: 20px;
     }
 
     #{{ sid }} .oud-scent-editorial__visual {
-      max-height: 480px;
+      aspect-ratio: 1;
     }
 
-    #{{ sid }} .oud-scent-editorial__details {
-      max-width: none;
+    #{{ sid }} .oud-scent-editorial__image,
+    #{{ sid }} .oud-scent-editorial__placeholder {
+      object-fit: contain;
     }
 
-  }
+    #{{ sid }} .oud-scent-editorial__visual-panel {
+      transform: none;
+      background: var(--scent-editorial-bg);
+      background: color-mix(in srgb, var(--scent-editorial-bg), #1e281c 8%);
+      transition: opacity 450ms ease, visibility 0s 450ms;
+    }
 
-  @media screen and (max-width: 380px) {
-    #{{ sid }} .oud-scent-editorial__wrap {
-      width: calc(100% - 28px);
+    #{{ sid }} .oud-scent-editorial__visual-panel.is-previous {
+      opacity: 1;
+      visibility: visible;
+      z-index: 0;
+      transition: none;
+    }
+
+    #{{ sid }} .oud-scent-editorial__visual-panel.is-active {
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    #{{ sid }} .oud-scent-editorial__copy {
+      display: grid;
+      gap: 0;
+      min-width: 0;
+      text-align: center;
+      --scent-slide-offset: calc(var(--scent-category) * -100%);
+    }
+
+    #{{ sid }}:dir(rtl) .oud-scent-editorial__copy {
+      --scent-slide-offset: calc(var(--scent-category) * 100%);
+    }
+
+    #{{ sid }} .oud-scent-editorial__eyebrow,
+    #{{ sid }} .oud-scent-editorial__details,
+    #{{ sid }} .oud-scent-editorial__group-title {
+      display: none;
+    }
+
+    #{{ sid }} .oud-scent-editorial__tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      isolation: isolate;
+    }
+
+    #{{ sid }} .oud-scent-editorial__tabs::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: calc((100% / 3) * var(--scent-category) + 6px);
+      bottom: 0;
+      width: calc(100% / 3 - 12px);
+      height: 1px;
+      background: var(--scent-editorial-accent);
+      transition: inset-inline-start 325ms ease;
+      pointer-events: none;
+    }
+
+    #{{ sid }} .oud-scent-editorial__tabs button,
+    #{{ sid }} .oud-scent-editorial__navigation button {
+      appearance: none;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    #{{ sid }} .oud-scent-editorial__tabs button {
+      min-height: 40px;
+      font-size: clamp(11px, 2.9vw, 13px);
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    #{{ sid }} .oud-scent-editorial__tabs [aria-selected="true"] {
+      color: var(--scent-editorial-accent);
+      font-weight: 600;
+    }
+
+    #{{ sid }} .oud-scent-editorial__viewport {
+      display: block;
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
+    }
+
+    #{{ sid }} .oud-scent-editorial__list {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 100%;
+      align-items: start;
+      gap: 0;
+      transform: translate3d(var(--scent-slide-offset), 0, 0);
+      transition: transform 325ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    #{{ sid }} .oud-scent-editorial__group {
+      min-width: 0;
+      padding: 15px 2px 9px;
+      text-align: center;
+    }
+
+    #{{ sid }} .oud-scent-editorial__category-subtitle,
+    #{{ sid }} .oud-scent-editorial__category-empty {
+      margin: 0 0 12px;
+      font-size: min(var(--scent-editorial-body-size), 13px);
+      line-height: 1.4;
+      color: var(--scent-editorial-muted);
+    }
+
+    #{{ sid }} .oud-scent-editorial__group-items {
+      display: flex;
+      flex-flow: row wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 0;
+    }
+
+    #{{ sid }} .oud-scent-editorial__group-items li {
+      flex: 0 0 calc((100% - 16px) / 3);
+      min-width: 0;
+    }
+
+    #{{ sid }} .oud-scent-editorial__item {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      width: 100%;
+      min-height: 44px;
+      padding: 4px 0;
+      color: var(--scent-editorial-ink);
+      font-size: min(var(--scent-editorial-note-size), clamp(12px, 3.15vw, 14px));
+      letter-spacing: 0;
+      line-height: 1.25;
+      text-align: center;
+      text-transform: none;
+    }
+
+    #{{ sid }} .oud-scent-editorial__number {
+      color: var(--scent-editorial-muted);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #{{ sid }} .oud-scent-editorial__ingredient {
+      max-width: 100%;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__item.is-active {
+      color: var(--scent-editorial-accent);
+    }
+
+    #{{ sid }} .oud-scent-editorial__item.is-active .oud-scent-editorial__ingredient {
+      text-decoration-line: underline;
+    }
+
+    #{{ sid }} .oud-scent-editorial__navigation {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+    }
+
+    #{{ sid }} .oud-scent-editorial__navigation button {
+      display: grid;
+      place-items: center;
+      min-height: 40px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__navigation button:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    #{{ sid }}:dir(rtl) .oud-scent-editorial__navigation svg {
+      transform: scaleX(-1);
+    }
+
+    #{{ sid }} .oud-scent-editorial__pagination {
+      display: flex;
+      justify-content: center;
+    }
+
+    #{{ sid }} .oud-scent-editorial__pagination button {
+      width: 26px;
+    }
+
+    #{{ sid }} .oud-scent-editorial__pagination button::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 10px;
+      background: currentColor;
+      opacity: .5;
+      transition: width 325ms ease, opacity 325ms ease;
+    }
+
+    #{{ sid }} .oud-scent-editorial__pagination [aria-current="true"]::after {
+      width: 17px;
+      opacity: 1;
+      background: var(--scent-editorial-accent);
+    }
+
+    #{{ sid }} .oud-scent-editorial__copy button:focus-visible {
+      outline: 1px solid var(--scent-editorial-accent);
+      outline-offset: -1px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #{{ sid }} .oud-scent-editorial__list,
+      #{{ sid }} .oud-scent-editorial__tabs::after,
+      #{{ sid }} .oud-scent-editorial__pagination button::after {
+        transition: none;
+      }
     }
   }
 
@@ -652,104 +910,191 @@
         )
       ];
 
+      const mobile = window.matchMedia('(max-width: 767px)');
+      const viewport = root.querySelector('[data-scent-viewport]');
+      const carousel = viewport.parentElement;
+      const tabs = [...root.querySelectorAll('[data-scent-tab]')];
+      const categories = [...root.querySelectorAll('[data-scent-category]')];
+      const pages = [...root.querySelectorAll('[data-scent-page]')];
+      const previous = root.querySelector('[data-scent-step="-1"]');
+      const next = root.querySelector('[data-scent-step="1"]');
+      const placeholder = root.querySelector('[data-scent-placeholder]');
+      const panels = [...images, placeholder];
+      const categoryNotes = categories.map(category => controls.filter(control => category.contains(control)));
+      const firstCategory = Number(carousel.style.getPropertyValue('--scent-category'));
+      let category = firstCategory;
       let selected = -1;
+      let shown = panels.find(panel => panel.classList.contains('is-active'));
+      let imageRequest = 0;
+      let touch;
+      let blockClickUntil = 0;
 
-      function select(index) {
+      async function showImage(noteId) {
+        const request = ++imageRequest;
+        let panel = images.find(image => image.dataset.scentEditorialImage === noteId) || placeholder;
+        const img = panel.querySelector('img');
 
-        if (
-          index === selected ||
-          index < 0 ||
-          index >= controls.length
-        ) return;
+        if (mobile.matches && panel !== shown && img) {
+          try {
+            img.loading = 'eager';
+            await img.decode();
+          } catch {
+            if (!img.naturalWidth) panel = placeholder;
+          }
+          if (request !== imageRequest) return;
+        }
 
+        const outgoing = mobile.matches && panel !== shown ? shown : null;
+        panels.forEach(el => {
+          const active = el === panel;
+          el.classList.toggle('is-previous', el === outgoing);
+          el.classList.toggle('is-active', active);
+          el.setAttribute('aria-hidden', String(!active));
+        });
+        shown = panel;
+      }
+
+      function select(index, force = false) {
+        if (index === selected && !force) return;
         selected = index;
-        const noteId = controls[index].dataset.scentEditorialControl;
+        const noteId = controls[index]?.dataset.scentEditorialControl;
 
         controls.forEach((el, i) => {
-
           const active = i === index;
-
-          el.classList.toggle(
-            'is-active',
-            active
-          );
-
-          el.setAttribute(
-            'aria-pressed',
-            String(active)
-          );
-
-        });
-
-        images.forEach(el => {
-
-          const active = el.dataset.scentEditorialImage === noteId;
-
-          el.classList.toggle(
-            'is-active',
-            active
-          );
-
-          el.setAttribute(
-            'aria-hidden',
-            String(!active)
-          );
-
+          el.classList.toggle('is-active', active);
+          el.setAttribute('aria-pressed', String(active));
         });
 
         descriptions.forEach(el => {
-
           const active = el.dataset.scentEditorialContent === noteId;
           el.hidden = !active;
-
-          el.classList.toggle(
-            'is-active',
-            active
-          );
-
+          el.classList.toggle('is-active', active);
         });
 
+        showImage(noteId);
       }
 
-      /* HOVER, CLICK AND KEYBOARD SUPPORT */
+      function setCategory(index, note = categoryNotes[index]?.[0], force = false) {
+        if (!mobile.matches || !categories[index]) return;
+        if (index !== category || force) {
+          if (categories[category].contains(document.activeElement) && index !== category) {
+            tabs[index].focus({ preventScroll: true });
+          }
+          category = index;
+          carousel.style.setProperty('--scent-category', index);
+          categories.forEach((panel, i) => {
+            const active = i === index;
+            panel.inert = !active;
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', tabs[i].id);
+            panel.setAttribute('aria-hidden', String(!active));
+            panel.tabIndex = active && !categoryNotes[i].length ? 0 : -1;
+            tabs[i].setAttribute('aria-selected', String(active));
+            tabs[i].tabIndex = active ? 0 : -1;
+            if (active) pages[i].setAttribute('aria-current', 'true');
+            else pages[i].removeAttribute('aria-current');
+          });
+          previous.disabled = index === 0;
+          next.disabled = index === categories.length - 1;
+        }
+        select(controls.indexOf(note), force);
+      }
+
+      function switchCategory(index) {
+        if (category !== index) setCategory(index);
+      }
+
+      const isRTL = () => getComputedStyle(carousel).direction === 'rtl';
+      const lifecycle = new AbortController();
+      const options = { signal: lifecycle.signal };
 
       controls.forEach((el, i) => {
-
-        el.addEventListener(
-          'mouseenter',
-          () => select(i)
-        );
-
-        el.addEventListener(
-          'focus',
-          () => select(i)
-        );
-
-        el.addEventListener(
-          'click',
-          () => select(i)
-        );
-
+        const desktopSelect = () => {
+          if (!mobile.matches) select(i);
+        };
+        el.addEventListener('mouseenter', desktopSelect, options);
+        el.addEventListener('focus', desktopSelect, options);
+        el.addEventListener('click', () => select(i), options);
       });
 
-      /* SHOPIFY THEME EDITOR BLOCK SUPPORT */
-
-      root.addEventListener(
-        'shopify:block:select',
-        event => {
-
-          const el = event.target.closest(
-            '[data-scent-editorial-control]'
-          );
-
-          if (el) {
-            select(controls.indexOf(el));
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => switchCategory(index), options);
+        tab.addEventListener('keydown', event => {
+          let target;
+          switch (event.key) {
+            case 'Home': target = 0; break;
+            case 'End': target = tabs.length - 1; break;
+            case 'ArrowRight': target = index + (isRTL() ? -1 : 1); break;
+            case 'ArrowLeft': target = index + (isRTL() ? 1 : -1); break;
+            default: return;
           }
+          event.preventDefault();
+          target = (target + tabs.length) % tabs.length;
+          tabs[target].focus({ preventScroll: true });
+          switchCategory(target);
+        }, options);
+      });
+      pages.forEach((page, index) => page.addEventListener('click', () => switchCategory(index), options));
+      previous.addEventListener('click', () => switchCategory(category - 1), options);
+      next.addEventListener('click', () => switchCategory(category + 1), options);
 
+      viewport.addEventListener('touchstart', event => {
+        const point = event.touches[0];
+        touch = event.touches.length === 1 ? { x: point.clientX, y: point.clientY, id: point.identifier } : null;
+      }, { ...options, passive: true });
+
+      viewport.addEventListener('touchend', event => {
+        const point = [...event.changedTouches].find(item => item.identifier === touch?.id);
+        if (!point) return;
+        const x = point.clientX - touch.x;
+        const y = point.clientY - touch.y;
+        touch = null;
+        if (Math.abs(x) < 32 || Math.abs(x) < Math.abs(y) * 1.35) return;
+        if (event.cancelable) event.preventDefault();
+        blockClickUntil = performance.now() + 350;
+        const forward = isRTL() ? x > 0 : x < 0;
+        switchCategory(category + (forward ? 1 : -1));
+      }, { ...options, passive: false });
+
+      viewport.addEventListener('touchcancel', () => { touch = null; }, { ...options, passive: true });
+      viewport.addEventListener('click', event => {
+        if (mobile.matches && event.detail && performance.now() < blockClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
         }
-      );
+      }, { ...options, capture: true });
 
-      select(0);
+      root.addEventListener('shopify:block:select', event => {
+        const el = event.target.closest('[data-scent-editorial-control]');
+        if (!el) return;
+        if (mobile.matches) setCategory(categories.findIndex(panel => panel.contains(el)), el);
+        else select(controls.indexOf(el));
+      }, options);
+
+      function syncBreakpoint() {
+        if (mobile.matches) {
+          const note = controls[selected];
+          const activeCategory = note ? categories.findIndex(panel => panel.contains(note)) : -1;
+          if (activeCategory < 0) setCategory(firstCategory, categoryNotes[firstCategory][0], true);
+          else setCategory(activeCategory, note, true);
+          return;
+        }
+
+        categories.forEach(panel => {
+          panel.inert = false;
+          ['role', 'aria-labelledby', 'aria-hidden', 'tabindex'].forEach(attr => panel.removeAttribute(attr));
+        });
+        select(selected >= 0 ? selected : controls.length ? 0 : -1, true);
+      }
+
+      mobile.addEventListener('change', syncBreakpoint, options);
+      document.addEventListener('shopify:section:unload', event => {
+        if (event.target !== root && !event.target.contains(root)) return;
+        lifecycle.abort();
+        imageRequest++;
+        delete root.dataset.scentEditorialInit;
+      }, options);
+      syncBreakpoint();
 
       /* Keep the shorter column sticky without changing its dimensions. */
       const visual = root.querySelector('.oud-scent-editorial__visual');
