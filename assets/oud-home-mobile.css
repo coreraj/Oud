@@ -15,8 +15,7 @@
     --oud-mobile-caption: 13px;
   }
 
-  body.template-index #MainContent :is(h1, h2, h3, h4, h5, h6),
-  #MainContent .oud-nature .p-card__title {
+  body.template-index #MainContent :is(h1, h2, h3, h4, h5, h6) {
     line-height: 1.2;
     letter-spacing: -.02em;
     word-spacing: normal;
@@ -68,13 +67,6 @@
     font-size: var(--oud-mobile-caption) !important;
   }
 
-  #MainContent .oud-nature .p-card__meta,
-  #MainContent .oud-nature .p-card__tag,
-  #MainContent .oud-nature .p-card__status {
-    font-size: var(--oud-mobile-caption);
-    line-height: 1.4;
-  }
-
   #MainContent .oud-hero .oud-hero__content {
     align-items: flex-end;
     padding: 24px 16px;
@@ -106,8 +98,7 @@
     object-fit: contain;
   }
 
-  #MainContent .oud-tp .oud-tp__cart,
-  #MainContent .oud-nature .p-card__cta {
+  #MainContent .oud-tp .oud-tp__cart {
     min-height: 48px;
     padding-block: 10px;
     background: #142c21;
@@ -121,7 +112,6 @@
     text-decoration: none;
   }
 
-  #MainContent .oud-nature .p-card__cta:focus-visible,
   #MainContent .oud-tp .oud-tp__cart:focus-visible,
   #MainContent .oud-hero .oud-hero__cta:focus-visible {
     outline: 2px solid currentColor;
@@ -143,18 +133,7 @@
     max-height: 360px;
   }
 
-  #MainContent .oud-nature .p-card__title {
-    font-size: var(--oud-mobile-h3);
-    white-space: normal;
-  }
 
-  #MainContent .oud-nature .p-card__price-row {
-    flex-wrap: wrap;
-  }
-
-  #MainContent .oud-nature .p-card__cta {
-    margin-top: auto;
-  }
 }
 
 @media (max-width: 479px) {
