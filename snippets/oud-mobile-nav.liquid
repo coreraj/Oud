@@ -1,5 +1,42 @@
-<div class="oud-mobile-nav-space"{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
-  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' %} inert{% endif %}>
+{% liquid
+  assign carousel = false
+  if request.page_type == 'index' and settings.oud_sticky_enabled != false
+    assign carousel = true
+  endif
+  assign trial = settings.oud_sticky_product
+  assign show_atc = false
+  if carousel and settings.oud_sticky_atc != false and trial != blank and trial.selected_or_first_available_variant != blank
+    assign show_atc = true
+  endif
+%}
+{% if carousel %}
+  {{ 'oud-sticky-carousel.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'oud-sticky-carousel.js' | asset_url }}" defer></script>
+  {% assign glass_opacity = settings.oud_sticky_opacity | default: 84 | divided_by: 100.0 %}
+  <div class="oud-sticky-space">
+    <div class="oud-sticky" data-oud-sticky
+      data-threshold="{{ settings.oud_sticky_threshold | default: 180 }}"
+      data-trigger="{{ settings.oud_sticky_trigger | strip | escape }}"
+      style="--sticky-glass:{{ settings.oud_sticky_glass | default: '#f8f7f0' | color_modify: 'alpha', glass_opacity }};
+        --sticky-blur:{{ settings.oud_sticky_blur | default: 22 }}px;
+        --sticky-radius:{{ settings.oud_sticky_outer_radius | default: 18 }}px;
+        --sticky-padding:{{ settings.oud_sticky_padding | default: 10 }}px;
+        --sticky-duration:{{ settings.oud_sticky_duration | default: 325 }}ms;
+        --sticky-button-bg:{{ settings.oud_sticky_button_bg | default: '#214a35' }};
+        --sticky-button-color:{{ settings.oud_sticky_button_color | default: '#ffffff' }};
+        --sticky-button-height:{{ settings.oud_sticky_height | default: 62 }}px;
+        --sticky-button-radius:{{ settings.oud_sticky_radius | default: 8 }}px;
+        --sticky-label-size:{{ settings.oud_sticky_label_size | default: 17 }}px;
+        --sticky-shipping-size:{{ settings.oud_sticky_shipping_size | default: 11 }}px;
+        --sticky-price-size:{{ settings.oud_sticky_price_size | default: 19 }}px;"
+      role="region" aria-label="Shop shortcuts" tabindex="-1" inert hidden>
+      <div class="oud-sticky__viewport">
+        <div class="oud-sticky__track">
+          <div class="oud-sticky__slide" data-sticky-slide>
+{% else %}
+  <div class="oud-mobile-nav-space"{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
+{% endif %}
+  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' and carousel == false %} inert{% endif %}>
     <a class="oud-mobile-nav__item" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
@@ -32,8 +69,29 @@
       <span>Cart</span>
     </a>
   </nav>
-</div>
-{% if request.page_type == 'index' %}
+{% if carousel %}
+          </div>
+          {% if show_atc %}
+            {% render 'oud-sticky-trial', trial: trial %}
+          {% endif %}
+        </div>
+      </div>
+      {% if show_atc %}
+        <div class="oud-sticky__controls">
+          {% unless settings.oud_sticky_pagination == false %}
+            <button type="button" data-sticky-page="0" aria-label="Show navigation" aria-pressed="true"></button>
+            <button type="button" data-sticky-page="1" aria-label="Show Trial Kit" aria-pressed="false"></button>
+          {% endunless %}
+          <button type="button" class="oud-sticky__switch" data-sticky-switch aria-label="Show Trial Kit">›</button>
+        </div>
+        <div class="oud-sticky__status" data-sticky-status role="status"></div>
+      {% endif %}
+    </div>
+  </div>
+{% else %}
+  </div>
+{% endif %}
+{% if request.page_type == 'index' and carousel == false %}
   <script>
     (() => {
       const mobile = window.matchMedia('(max-width: 767px)');

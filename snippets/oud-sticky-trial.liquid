@@ -1,0 +1,36 @@
+{% liquid
+  assign variant = trial.selected_or_first_available_variant
+  assign button_label = settings.oud_sticky_label | default: 'ADD TO CART'
+  assign variant_image = variant.featured_image | default: trial.featured_image
+%}
+<div class="oud-sticky__slide" data-sticky-slide inert aria-hidden="true">
+  <div class="oud-sticky__purchase">
+    <button type="button" class="oud-sticky__add" data-sticky-add
+      data-label="{{ button_label | escape }}"
+      {% if variant_image %}data-oud-fly-image="{{ variant_image | image_url: width: 160 | escape }}"{% endif %}
+      {% unless variant.available %}disabled{% endunless %}>
+      <span class="oud-sticky__copy">
+        <strong data-sticky-label>{% if variant.available %}{{ button_label | escape }}{% else %}Sold out{% endif %}</strong>
+        {% if settings.oud_sticky_shipping != blank %}
+          <span>{{ settings.oud_sticky_shipping | escape }}</span>
+        {% endif %}
+      </span>
+      <strong class="oud-sticky__price" data-sticky-price>{{ variant.price | money_without_trailing_zeros | strip_html | escape }}</strong>
+    </button>
+
+    <select class="oud-sticky__variants" data-sticky-variant aria-label="Trial Kit variant"
+      {% if trial.has_only_default_variant %}hidden{% endif %}>
+      {% for option in trial.variants %}
+        {% assign option_image = option.featured_image | default: trial.featured_image %}
+        <option value="{{ option.id }}"
+          data-price="{{ option.price | money_without_trailing_zeros | strip_html | escape }}"
+          data-available="{{ option.available }}"
+          data-quantity="{{ option.quantity_rule.min | default: 1 }}"
+          {% if option_image %}data-image="{{ option_image | image_url: width: 160 | escape }}"{% endif %}
+          {% if option.id == variant.id %}selected{% endif %}>
+          {{ option.title | escape }}{% unless option.available %} — Sold out{% endunless %}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
