@@ -1,5 +1,5 @@
 {%- liquid
-  assign card_notes = card_notes | default: product.metafields.custom.fragrance_notes.value
+  assign card_notes = product.metafields.custom.fragrance_notes_separate_with.value | default: card_notes | default: product.metafields.custom.fragrance_notes.value
   assign rating_value = rating_value | default: product.metafields.reviews.rating.value.rating
   assign rating_count = rating_count | default: product.metafields.reviews.rating_count.value
   assign has_notes = false

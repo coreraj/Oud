@@ -1,8 +1,11 @@
-{%- assign tags_limit = tags_limit | default: 6 -%}
-{%- if custom_tags != blank or product.tags.size > 0 -%}
+{%- liquid
+  assign tags_limit = tags_limit | default: 6
+  assign card_tags = product.metafields.custom.tags_separate_with.value | default: custom_tags
+-%}
+{%- if card_tags != blank or product.tags.size > 0 -%}
   <div class="p-card__tags">
-    {% if custom_tags != blank %}
-      {% assign tag_items = custom_tags | split: '|' %}
+    {% if card_tags != blank %}
+      {% assign tag_items = card_tags | split: '|' %}
       {% for tag in tag_items limit: tags_limit -%}
         <span class="p-card__tag">{{ tag | strip | escape }}</span>
       {%- endfor %}
