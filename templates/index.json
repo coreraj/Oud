@@ -277,12 +277,6 @@
             "image": "shopify://shop_images/8195625c-7df2-4e1b-9589-5bbca5e367e0.jpg"
           }
         },
-        "gallery_BxwWCX": {
-          "type": "gallery",
-          "settings": {
-            "image": "shopify://shop_images/1_1.webp"
-          }
-        },
         "gallery_PjkXqm": {
           "type": "gallery",
           "settings": {
@@ -373,7 +367,6 @@
         "tag_link_3RABGF",
         "tag_link_HDCWjm",
         "gallery_nEXRLb",
-        "gallery_BxwWCX",
         "gallery_PjkXqm",
         "rating_t4FVrC",
         "title_cejBkD",
