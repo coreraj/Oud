@@ -1,0 +1,441 @@
+{%- liquid
+  assign sid = 'oud-keyhole-' | append: section.id
+  assign has_desktop_video = false
+  assign has_mobile_video = false
+  assign has_fallback_url = false
+  if section.settings.video != blank
+    assign has_desktop_video = true
+  endif
+  if section.settings.mobile_video != blank
+    assign has_mobile_video = true
+  endif
+  if section.settings.video_url != blank
+    assign has_fallback_url = true
+  endif
+  assign has_any_video = false
+  if has_desktop_video or has_mobile_video or has_fallback_url
+    assign has_any_video = true
+  endif
+-%}
+
+{%- if section.settings.enabled and has_any_video -%}
+  <div
+    id="{{ sid }}"
+    class="oki-overlay"
+    data-oud-keyhole
+    data-once="{{ section.settings.show_once_per_session }}"
+    {% if request.design_mode %}data-design-mode{% endif %}
+    role="dialog"
+    aria-modal="true"
+    aria-label="Intro video"
+    hidden
+  >
+    <div class="oki-media">
+      {%- if has_desktop_video -%}
+        {{
+          section.settings.video
+          | video_tag:
+            autoplay: false,
+            loop: false,
+            muted: true,
+            controls: false,
+            playsinline: true,
+            preload: 'auto',
+            class: 'oki-video oki-video--desktop',
+            data-oki-video: 'desktop'
+        }}
+      {%- elsif has_fallback_url -%}
+        <video
+          class="oki-video oki-video--desktop"
+          data-oki-video="desktop"
+          muted
+          playsinline
+          preload="auto"
+          src="{{ section.settings.video_url | strip | escape }}"
+        ></video>
+      {%- endif -%}
+
+      {%- if has_mobile_video -%}
+        {{
+          section.settings.mobile_video
+          | video_tag:
+            autoplay: false,
+            loop: false,
+            muted: true,
+            controls: false,
+            playsinline: true,
+            preload: 'auto',
+            class: 'oki-video oki-video--mobile',
+            data-oki-video: 'mobile'
+        }}
+      {%- endif -%}
+    </div>
+
+    <div class="oki-chrome">
+      <div class="oki-top">
+        <div class="oki-brand">
+          {%- if section.settings.logo != blank -%}
+            {{
+              section.settings.logo
+              | image_url: width: 400
+              | image_tag:
+                loading: 'eager',
+                widths: '120,200,320,400',
+                alt: shop.name,
+                class: 'oki-logo'
+            }}
+          {%- else -%}
+            <span class="oki-wordmark">{{ shop.name | escape }}</span>
+          {%- endif -%}
+        </div>
+
+        <button type="button" class="oki-skip" data-oki-skip aria-label="Skip intro video">
+          Skip <span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <button type="button" class="oki-prompt" data-oki-prompt>
+        <span>{{ section.settings.prompt_text | default: 'SCROLL TO BEGIN' | escape }}</span>
+        <span class="oki-prompt-arrow" aria-hidden="true">↓</span>
+      </button>
+    </div>
+  </div>
+
+  <style>
+    html.oki-locked,
+    html.oki-locked body {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+
+    #{{ sid }}.oki-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0d1a13;
+      color: #ffffff;
+      opacity: 1;
+      transition: opacity 720ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0s;
+      font-family: "Degular Mono", sans-serif;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #{{ sid }}.oki-overlay[hidden] {
+      display: none !important;
+    }
+
+    #{{ sid }}.oki-overlay.is-fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #{{ sid }} .oki-media {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #{{ sid }} .oki-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #{{ sid }} .oki-video--mobile {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      #{{ sid }} .oki-media:has(.oki-video--mobile) .oki-video--desktop {
+        display: none;
+      }
+
+      #{{ sid }} .oki-media:has(.oki-video--mobile) .oki-video--mobile {
+        display: block;
+      }
+    }
+
+    #{{ sid }} .oki-chrome {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(18px, 3vw, 32px) clamp(18px, 3.5vw, 40px) calc(clamp(26px, 4.5vh, 48px) + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(10, 20, 14, 0.42) 0%, rgba(10, 20, 14, 0) 26%, rgba(10, 20, 14, 0) 70%, rgba(10, 20, 14, 0.5) 100%);
+      pointer-events: none;
+    }
+
+    #{{ sid }} .oki-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    #{{ sid }} .oki-logo {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: clamp(100px, 14vw, 150px);
+      max-height: 48px;
+      object-fit: contain;
+    }
+
+    #{{ sid }} .oki-wordmark {
+      font-family: "Alverata", Georgia, serif;
+      font-size: 20px;
+      letter-spacing: .04em;
+      color: #ffffff;
+    }
+
+    #{{ sid }} .oki-skip {
+      pointer-events: auto;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 999px;
+      background: rgba(16, 37, 27, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    #{{ sid }} .oki-skip:hover {
+      background: rgba(16, 37, 27, 0.78);
+      border-color: rgba(255, 255, 255, 0.8);
+    }
+
+    #{{ sid }} .oki-prompt {
+      pointer-events: auto;
+      appearance: none;
+      align-self: center;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      transition: opacity 360ms ease, transform 360ms ease;
+    }
+
+    #{{ sid }}.is-playing .oki-prompt {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+
+    #{{ sid }} .oki-prompt-arrow {
+      font-size: 16px;
+      line-height: 1;
+      animation: okiBounce-{{ section.id | replace: '-', '' | replace: '_', '' }} 1.8s ease-in-out infinite;
+    }
+
+    @keyframes okiBounce-{{ section.id | replace: '-', '' | replace: '_', '' }} {
+      0%, 100% { transform: translateY(0); opacity: .7; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #{{ sid }}.oki-overlay,
+      #{{ sid }} .oki-prompt { transition: none; }
+      #{{ sid }} .oki-prompt-arrow { animation: none; }
+    }
+  </style>
+
+  <script>
+    (() => {
+      const root = document.getElementById({{ sid | json }});
+      if (!root || root.dataset.okiInit === 'true') return;
+      root.dataset.okiInit = 'true';
+
+      const storageKey = 'oud_keyhole_intro_seen';
+      const showOnce = root.dataset.once === 'true';
+      const isDesignMode = root.hasAttribute('data-design-mode');
+      if (isDesignMode) return;
+      if (showOnce) {
+        try {
+          if (sessionStorage.getItem(storageKey) === '1') return;
+        } catch {}
+      }
+
+      const desktopVideo = root.querySelector('[data-oki-video="desktop"]');
+      const mobileVideo = root.querySelector('[data-oki-video="mobile"]');
+      const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+      const activeVideo = () => (isMobile() && mobileVideo ? mobileVideo : (desktopVideo || mobileVideo));
+      const video = activeVideo();
+      if (!video) return;
+
+      const skipBtn = root.querySelector('[data-oki-skip]');
+      const promptBtn = root.querySelector('[data-oki-prompt]');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let started = false;
+      let dismissed = false;
+      let touchStartY = null;
+
+      root.hidden = false;
+      document.documentElement.classList.add('oki-locked');
+
+      try {
+        video.muted = true;
+        video.pause();
+        video.currentTime = 0;
+      } catch {}
+
+      function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        if (showOnce) {
+          try { sessionStorage.setItem(storageKey, '1'); } catch {}
+        }
+        root.classList.add('is-fading');
+        document.documentElement.classList.remove('oki-locked');
+        window.removeEventListener('wheel', onWheel);
+        window.removeEventListener('touchstart', onTouchStart);
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('keydown', onKeyDown);
+        const finish = () => {
+          root.hidden = true;
+          try { video.pause(); } catch {}
+        };
+        if (reducedMotion) finish();
+        else setTimeout(finish, 740);
+      }
+
+      function begin() {
+        if (started || dismissed) return;
+        started = true;
+        if (reducedMotion) {
+          dismiss();
+          return;
+        }
+        root.classList.add('is-playing');
+        video.addEventListener('ended', dismiss, { once: true });
+        video.addEventListener('error', dismiss, { once: true });
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => dismiss());
+        }
+      }
+
+      function onWheel(event) {
+        if (dismissed) return;
+        event.preventDefault();
+        if (event.deltaY > 0) begin();
+      }
+
+      function onTouchStart(event) {
+        if (dismissed || !event.touches.length) return;
+        touchStartY = event.touches[0].clientY;
+      }
+
+      function onTouchMove(event) {
+        if (dismissed || touchStartY === null || !event.touches.length) return;
+        const delta = touchStartY - event.touches[0].clientY;
+        if (Math.abs(delta) > 18) {
+          event.preventDefault();
+          if (delta > 0) begin();
+        }
+      }
+
+      function onKeyDown(event) {
+        if (dismissed) return;
+        if (event.key === 'Escape') {
+          dismiss();
+        } else if (event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === ' ') {
+          event.preventDefault();
+          begin();
+        }
+      }
+
+      skipBtn?.addEventListener('click', event => {
+        event.stopPropagation();
+        dismiss();
+      });
+      promptBtn?.addEventListener('click', event => {
+        event.stopPropagation();
+        begin();
+      });
+      root.addEventListener('click', () => begin());
+      window.addEventListener('wheel', onWheel, { passive: false });
+      window.addEventListener('touchstart', onTouchStart, { passive: true });
+      window.addEventListener('touchmove', onTouchMove, { passive: false });
+      window.addEventListener('keydown', onKeyDown);
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "OUD Keyhole Intro Video",
+  "tag": "section",
+  "class": "oud-keyhole-intro-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable intro video overlay",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_once_per_session",
+      "label": "Show once per browser session",
+      "default": true
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Desktop video"
+    },
+    {
+      "type": "video",
+      "id": "mobile_video",
+      "label": "Mobile video (optional)"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Direct MP4 fallback URL (optional)",
+      "info": "Used only if no Shopify Desktop video is selected."
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Top-left brand logo"
+    },
+    {
+      "type": "text",
+      "id": "prompt_text",
+      "label": "Scroll prompt text",
+      "default": "SCROLL TO BEGIN"
+    }
+  ],
+  "presets": [
+    {
+      "name": "OUD Keyhole Intro Video"
+    }
+  ]
+}
+{% endschema %}

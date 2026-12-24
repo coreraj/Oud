@@ -1,19 +1,17 @@
 {% liquid
-  assign sticky_mode = 'navigation'
+  assign sticky_mode = blank
   assign sticky_product = blank
   if request.page_type == 'index' and settings.oud_sticky_enabled != false and settings.oud_sticky_atc != false
     assign sticky_mode = 'home'
     assign sticky_product = settings.oud_sticky_product
-  elsif request.page_type == 'product' and settings.oud_sticky_enabled != false and settings.oud_sticky_pdp_atc != false
+  elsif request.page_type == 'product' and template.suffix == 'trial-pack' and settings.oud_sticky_enabled != false and settings.oud_sticky_pdp_atc != false
     assign sticky_mode = 'product'
     assign sticky_product = product
   endif
 %}
-{% unless settings.oud_bottom_nav_enabled == false %}
-<script src="{{ 'oud-sticky-carousel.js' | asset_url }}" defer></script>
-{% if sticky_mode != 'navigation' %}
+{% if sticky_mode != blank %}
+  <script src="{{ 'oud-sticky-carousel.js' | asset_url }}" defer></script>
   {{ 'oud-sticky-carousel.css' | asset_url | stylesheet_tag }}
-  {% assign glass_opacity = settings.oud_sticky_opacity | default: 84 | divided_by: 100.0 %}
   <div class="oud-sticky-space">
     <div class="oud-sticky" data-oud-sticky
       data-sticky-mode="{{ sticky_mode }}"
@@ -22,75 +20,22 @@
       data-product-configured="{% if sticky_product != blank %}true{% else %}false{% endif %}"
       data-currency="{{ cart.currency.iso_code | default: shop.currency | escape }}"
       {% if request.design_mode %}data-design-mode{% endif %}
-      style="--sticky-glass:{{ settings.oud_sticky_glass | default: '#f8f7f0' | color_modify: 'alpha', glass_opacity }};
-        --sticky-blur:{{ settings.oud_sticky_blur | default: 22 }}px;
-        --sticky-radius:{{ settings.oud_sticky_outer_radius | default: 18 }}px;
-        --sticky-padding:{{ settings.oud_sticky_padding | default: 10 }}px;
-        --sticky-duration:{{ settings.oud_sticky_duration | default: 325 }}ms;
-        --sticky-button-bg:{{ settings.oud_sticky_button_bg | default: '#214a35' }};
-        --sticky-button-color:{{ settings.oud_sticky_button_color | default: '#ffffff' }};
-        --sticky-button-height:{{ settings.oud_sticky_height | default: 62 }}px;
-        --sticky-button-radius:{{ settings.oud_sticky_radius | default: 8 }}px;
-        --sticky-label-size:{{ settings.oud_sticky_label_size | default: 17 }}px;
-        --sticky-shipping-size:{{ settings.oud_sticky_shipping_size | default: 11 }}px;
-        --sticky-price-size:{{ settings.oud_sticky_price_size | default: 19 }}px;"
-      role="region" aria-label="Shop shortcuts" tabindex="-1" inert hidden>
+      style="--sticky-glass: rgba(248, 247, 240, 0.36);
+        --sticky-blur: 14px;
+        --sticky-radius: 12px;
+        --sticky-padding: 5px;
+        --sticky-duration: {{ settings.oud_sticky_duration | default: 325 }}ms;
+        --sticky-button-bg: {{ settings.oud_sticky_button_bg | default: '#214a35' }};
+        --sticky-button-color: {{ settings.oud_sticky_button_color | default: '#ffffff' }};
+        --sticky-button-height: 48px;
+        --sticky-button-radius: {{ settings.oud_sticky_radius | default: 8 }}px;
+        --sticky-label-size: 15px;
+        --sticky-price-size: 16px;"
+      role="region" aria-label="Quick add to cart" tabindex="-1" inert hidden>
       <div class="oud-sticky__viewport">
-        <div class="oud-sticky__track">
-          <div class="oud-sticky__slide" data-sticky-slide>
-{% else %}
-  <div class="oud-mobile-nav-space" data-oud-navigation{% if request.page_type == 'index' %} data-oud-nav-threshold="{{ settings.oud_mobile_nav_scroll_threshold | default: 180 }}"{% endif %}>
-{% endif %}
-
-  <nav class="oud-mobile-nav" aria-label="Mobile navigation"{% if request.page_type == 'index' and sticky_mode == 'navigation' %} inert{% endif %}>
-    <a class="oud-mobile-nav__item" href="{{ routes.root_url }}"{% if request.page_type == 'index' %} aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/>
-      </svg>
-      <span>Home</span>
-    </a>
-    <a class="oud-mobile-nav__item" href="{{ routes.collections_url }}"{% if request.page_type == 'list-collections' %} aria-current="page"{% elsif request.page_type == 'collection' %} aria-current="true"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect x="4" y="4" width="6" height="6" rx="1"/>
-        <rect x="14" y="4" width="6" height="6" rx="1"/>
-        <rect x="4" y="14" width="6" height="6" rx="1"/>
-        <rect x="14" y="14" width="6" height="6" rx="1"/>
-      </svg>
-      <span>Categories</span>
-    </a>
-    <a class="oud-mobile-nav__item" href="{{ routes.account_url }}"{% if request.page_type contains 'customers/' %} aria-current="true"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="8" r="3.5"/>
-        <path d="M5 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1"/>
-      </svg>
-      <span>Account</span>
-    </a>
-    <a class="oud-mobile-nav__item oth-action" href="{{ routes.cart_url }}" data-oc-open aria-haspopup="dialog" aria-controls="CartDrawer" aria-label="Cart, {{ cart.item_count }} items"{% if request.page_type == 'cart' %} aria-current="page"{% endif %}>
-      <span class="oud-mobile-nav__icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M5 8h14l1 12H4L5 8Zm4 2V7a3 3 0 0 1 6 0v3"/>
-        </svg>
-        <span class="oud-mobile-nav__count oth-count">{{ cart.item_count }}</span>
-      </span>
-      <span>Cart</span>
-    </a>
-  </nav>
-{% if sticky_mode != 'navigation' %}
-          </div>
-          {% render 'oud-sticky-trial', sticky_product: sticky_product, sticky_mode: sticky_mode %}
-        </div>
-      </div>
-      <div class="oud-sticky__controls">
-        {% unless settings.oud_sticky_pagination == false %}
-          <button type="button" data-sticky-page="0" aria-label="Show navigation" aria-pressed="true"></button>
-          <button type="button" data-sticky-page="1" aria-label="Show Add to Cart" aria-pressed="false"></button>
-        {% endunless %}
-        <button type="button" class="oud-sticky__switch" data-sticky-switch aria-label="Show Add to Cart">›</button>
+        {% render 'oud-sticky-trial', sticky_product: sticky_product, sticky_mode: sticky_mode %}
       </div>
       <div class="oud-sticky__status" data-sticky-status role="status"></div>
     </div>
   </div>
-{% else %}
-  </div>
 {% endif %}
-{% endunless %}

@@ -6,7 +6,7 @@
   {% for option in sticky_product.variants %}
     {% assign option_image = option.featured_image | default: sticky_product.featured_image %}
     <option value="{{ option.id }}"
-      data-price="{{ option.price | money_without_trailing_zeros | strip_html | escape }}"
+      data-price="{{ option.price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | escape }}"
       data-available="{{ option.available }}"
       data-quantity="{{ option.quantity_rule.min | default: 1 }}"
       {% if option_image %}data-image="{{ option_image | image_url: width: 160 | escape }}"{% endif %}
@@ -18,7 +18,7 @@
 {% if options_only %}
   {{ options }}
 {% else %}
-  <div class="oud-sticky__slide" data-sticky-slide inert aria-hidden="true">
+  <div class="oud-sticky__slide" data-sticky-slide>
     <div class="oud-sticky__purchase">
       <button type="button" class="oud-sticky__add" data-sticky-add
         data-label="{{ button_label | escape }}"
@@ -29,12 +29,9 @@
             {% elsif variant.available %}{{ button_label | escape }}
             {% else %}Sold out{% endif %}
           </strong>
-          {% if settings.oud_sticky_shipping != blank %}
-            <span>{{ settings.oud_sticky_shipping | escape }}</span>
-          {% endif %}
         </span>
         <strong class="oud-sticky__price" data-sticky-price>
-          {% if variant != blank %}{{ variant.price | money_without_trailing_zeros | strip_html | escape }}{% endif %}
+          {% if variant != blank %}{{ variant.price | money_without_trailing_zeros | strip_html | replace: 'Rs.', '₹' | replace: 'Rs', '₹' | remove: ' ' | remove: '&nbsp;' | escape }}{% endif %}
         </strong>
       </button>
       <select class="oud-sticky__variants" data-sticky-variant aria-label="Product variant"

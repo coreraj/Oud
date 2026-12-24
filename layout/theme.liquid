@@ -54,6 +54,7 @@
     {% unless settings.oud_fly_enabled == false %}
       {{ 'oud-fly-to-cart.css' | asset_url | stylesheet_tag }}
       <script id="OudFlyCartScript" src="{{ 'oud-fly-to-cart.js' | asset_url }}" defer
+        data-icon="{{ 'oud-about-oud-icon.png' | asset_url }}"
         data-duration="{{ settings.oud_fly_duration }}" data-size="{{ settings.oud_fly_size }}"
         data-open="{{ settings.oud_fly_open | default: true, allow_false: true }}"
         data-bounce="{{ settings.oud_fly_bounce | default: true, allow_false: true }}"></script>

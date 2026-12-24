@@ -9,6 +9,17 @@
  */
 {
   "sections": {
+    "oud_keyhole_intro_main": {
+      "type": "oud-keyhole-intro",
+      "name": "OUD Keyhole Intro Video",
+      "settings": {
+        "enabled": true,
+        "show_once_per_session": true,
+        "video_url": "",
+        "logo": "shopify://shop_images/ChatGPT_Image_Sep_14_2026_01_40_43_PM_3.png",
+        "prompt_text": "SCROLL TO BEGIN"
+      }
+    },
     "282a0160-505d-43ff-b601-043a5a327bc1": {
       "type": "collections-list",
       "blocks": {
@@ -930,6 +941,7 @@
     }
   },
   "order": [
+    "oud_keyhole_intro_main",
     "282a0160-505d-43ff-b601-043a5a327bc1",
     "oud_forest_hero_slider_qfJx9x",
     "icon_text_marquee_bcqPVL",

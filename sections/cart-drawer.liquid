@@ -30,7 +30,10 @@
       {% endif %}
       <div data-oc-items></div>
       <div class="oudcart__empty" data-oc-empty hidden>
-        <p>{{ section.settings.empty_text | escape }}</p>
+        <div class="oudcart__empty-emblem">
+          <img src="{{ 'oud-about-oud-icon.png' | asset_url }}" alt="" aria-hidden="true" width="406" height="726" loading="lazy">
+          <p>{{ section.settings.empty_text | default: 'Your cart is empty' | escape }}</p>
+        </div>
         <form method="dialog"><button type="submit">Continue shopping</button></form>
       </div>
       {% if section.settings.show_recommendations and section.settings.recommendations != blank %}
@@ -77,7 +80,7 @@
     {"type": "checkbox", "id": "oud_texture_independent", "label": "Keep independent background", "info": "Preserve this section\u2019s own background when the OUD global texture is enabled.", "default": false},
 {"type":"header","content":"Content"},
 {"type":"text","id":"title","label":"Drawer title","default":"Your cart"},
-{"type":"text","id":"empty_text","label":"Empty cart message","default":"Your cart is currently empty."},
+{"type":"text","id":"empty_text","label":"Empty cart message","default":"Your cart is empty"},
 {"type":"text","id":"checkout_text","label":"Checkout button label","default":"CHECKOUT"},
 {"type":"checkbox","id":"show_shipping_note","label":"Show shipping note","default":true},
 {"type":"text","id":"shipping_note","label":"Shipping note","default":"Shipping and any applicable taxes calculated at checkout."},

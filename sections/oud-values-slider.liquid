@@ -167,8 +167,11 @@
   }
   @media(max-width:900px){#{{ sid }} .oud-values__features{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 25px}#{{ sid }} .oud-values__feature h3{margin-bottom:10px}}
   @media (max-width: 749px) {
-    #{{ sid }} .oud-values__slider { height: var(--ov-mobile-height); }
+    #{{ sid }} .oud-values__slider { height: auto; aspect-ratio: 4 / 5; min-height: var(--ov-mobile-height); }
     #{{ sid }} .oud-values__dots { bottom: 12px; }
+    {% if section.settings.hide_features_mobile != false %}
+    #{{ sid }} .oud-values__features { display: none; }
+    {% endif %}
     #{{ sid }} .oud-values__features {
       grid-template-columns: minmax(0, 1fr);
       padding-top: 24px;
@@ -306,6 +309,12 @@
       "step": 10,
       "unit": "px",
       "default": 200
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_features_mobile",
+      "label": "Hide text columns on mobile",
+      "default": true
     },
     {
       "type": "range",

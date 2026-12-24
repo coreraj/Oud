@@ -6,7 +6,7 @@
 {%- liquid
   assign sid = section.id | replace: '_', '' | downcase
   assign home_sticky = false
-  if request.page_type == 'index' and section.settings.sticky
+  if section.settings.sticky
     assign home_sticky = true
   endif
   assign brand_name = section.settings.brand_text | default: shop.name
@@ -75,16 +75,17 @@
   @media (max-width: {{ section.settings.mobile_breakpoint }}px) {
     #oth-{{ sid }} .oth-shell {
       height: var(--oth-mheight);
-      padding-inline: 12px;
-      grid-template-columns: minmax(88px, 1fr) minmax(0, {{ section.settings.mobile_logo_width }}px) minmax(88px, 1fr);
-      gap: 6px;
+      padding-inline: 10px;
+      grid-template-columns: 76px minmax(0, 1fr) 76px;
+      gap: 4px;
     }
     #oth-{{ sid }} .oth-nav, #oth-{{ sid }} .oth-action--desktop, #oth-{{ sid }} .oth-locale { display: none; }
     #oth-{{ sid }} .oth-menu-button { display: inline-flex; justify-self: start; }
-    #oth-{{ sid }} .oth-actions { gap: 0; }
-    #oth-{{ sid }} .oth-action { min-width: 44px; min-height: 44px; }
+    #oth-{{ sid }} .oth-actions { gap: 2px; }
+    #oth-{{ sid }} .oth-action { min-width: 38px; min-height: 38px; }
     #oth-{{ sid }} .oth-count { right: 0; top: 0; }
-    #oth-{{ sid }} .oth-brand img { max-width: 100%; max-height: calc(var(--oth-mheight) - 12px); transform: scale(1.12); }
+    #oth-{{ sid }} .oth-brand { width: 100%; overflow: visible; }
+    #oth-{{ sid }} .oth-brand img { max-width: min(100%, {{ section.settings.mobile_logo_width }}px); max-height: calc(var(--oth-mheight) - 4px); transform: scale(1.28); transform-origin: center; }
     #oth-{{ sid }} .oth-brand-text { font-size: {{ section.settings.mobile_wordmark_size }}px; }
     #oth-{{ sid }} .oth-menu-button svg { overflow: visible; }
     #oth-{{ sid }} .oth-menu-button path {
@@ -259,7 +260,7 @@
     <div class="oth-actions">
       {% comment %} search {% endcomment %}
       {% if section.settings.show_search -%}
-        <button type="button" class="oth-action" data-oth-search aria-label="Open product search" aria-haspopup="dialog" aria-controls="oth-search-{{ sid }}" aria-expanded="false">
+        <button type="button" class="oth-action oth-action--desktop" data-oth-search aria-label="Open product search" aria-haspopup="dialog" aria-controls="oth-search-{{ sid }}" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>
           </svg>
@@ -267,7 +268,7 @@
       {%- endif %}
       {% comment %} Account {% endcomment %}
       {% if section.settings.show_account -%}
-        <a class="oth-action oth-action--desktop" href="{{ routes.account_url }}" aria-label="Account">
+        <a class="oth-action" href="{{ routes.account_url }}" aria-label="Account">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="8" r="3.2"/><path d="M5.8 20c.3-4.2 2.6-6.2 6.2-6.2s5.9 2 6.2 6.2"/>
           </svg>
@@ -743,7 +744,7 @@
     {
       "type": "checkbox",
       "id": "sticky",
-      "label": "Sticky header on homepage only",
+      "label": "Sticky header on all pages",
       "default": true
     },
     {

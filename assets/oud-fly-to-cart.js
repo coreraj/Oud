@@ -1,5 +1,6 @@
 (() => {
   const script = document.getElementById('OudFlyCartScript');
+  const iconSource = script?.dataset.icon || '';
   const duration = Number(script.dataset.duration) || 700;
   const size = Number(script.dataset.size) || 56;
   const autoOpen = script.dataset.open === 'true';
@@ -76,7 +77,7 @@
     const image = surface?.querySelector(
       '.p-card__media img, .hdt-card-product__media--main, hdt-variant-preview-img img, [data-main-image], .hdt-product__media-item.is-selected img'
     ) || surface?.querySelector('img');
-    const source = trigger.dataset.oudFlyImage || image?.currentSrc || image?.src;
+    const source = iconSource || trigger.dataset.oudFlyImage || image?.currentSrc || image?.src;
     const task = { trigger, finished: Promise.resolve(null), cancel() {} };
     if (!source || reducedMotion.matches || document.hidden || document.querySelector('#CartDrawer[open]')) return task;
 
@@ -151,8 +152,10 @@
   }
 
   async function complete(task, item) {
-    const actual = item?.featured_image?.url || item?.image;
-    if (actual && task.image?.isConnected && actual !== task.image.src) task.image.src = actual;
+    if (!iconSource) {
+      const actual = item?.featured_image?.url || item?.image;
+      if (actual && task.image?.isConnected && actual !== task.image.src) task.image.src = actual;
+    }
     const arrival = await task.finished;
     if (!arrival?.icon?.animate || !bounceEnabled || reducedMotion.matches || !visibleCenter(arrival.icon)) return;
     bouncing.get(arrival.icon)?.cancel();

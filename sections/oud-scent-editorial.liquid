@@ -76,18 +76,15 @@
     {% assign note_groups = 'top,heart,bottom' | split: ',' %}
     {% assign note_blocks = section.blocks | where: 'type', 'note' %}
     {% assign group_labels = 'Top notes,Heart notes,Bottom notes' | split: ',' %}
-    {% assign group_subtitles = 'The first impression,The heart of the fragrance,The lasting impression' | split: ',' %}
     {% assign first_note_id = blank %}
     {% assign first_group_index = 0 %}
     {% capture note_groups_markup %}
       {% for group in note_groups %}
         {% assign group_index = forloop.index0 %}
-        {% assign note_number = 0 %}
         {% capture group_items %}
           {% for block in note_blocks %}
             {% assign note_group = block.settings.note_group | default: 'heart' %}
             {% if note_group == group %}
-              {% assign note_number = note_number | plus: 1 %}
               {% if first_note_id == blank %}
                 {% assign first_note_id = block.id %}
                 {% assign first_group_index = group_index %}
@@ -100,7 +97,6 @@
                   aria-pressed="{% if block.id == first_note_id %}true{% else %}false{% endif %}"
                   {{ block.shopify_attributes }}
                 >
-                  <span class="oud-scent-editorial__mobile oud-scent-editorial__number" aria-hidden="true">{% if note_number < 10 %}0{% endif %}{{ note_number }}</span>
                   <span class="oud-scent-editorial__ingredient">{{ block.settings.title | escape }}</span>
                 </button>
               </li>
@@ -114,7 +110,6 @@
           class="oud-scent-editorial__group{% if group_items == blank %} oud-scent-editorial__mobile{% endif %}"
           data-scent-category
         >
-          <p class="oud-scent-editorial__mobile oud-scent-editorial__category-subtitle">{{ group_subtitles[group_index] }}</p>
           {% if group_items != blank %}
             <h3 id="{{ group_heading_id }}" class="oud-scent-editorial__group-title">
               {{ group | capitalize }} Note
@@ -387,15 +382,23 @@
   #{{ sid }} .oud-scent-editorial__visual {
     grid-area: visual;
     position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: min(68vh, 520px);
+    justify-self: center;
     aspect-ratio: var(--scent-editorial-img-ratio);
-    border-radius: var(--scent-editorial-radius);
+    padding: 6px 6px 14px 6px;
+    border-radius: 0;
     overflow: hidden;
-    background: rgba(30, 40, 28, .08);
+    background: #347751;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
   }
 
   #{{ sid }} .oud-scent-editorial__visual-panel {
     position: absolute;
-    inset: 0;
+    inset: 6px 6px 14px 6px;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+    overflow: hidden;
     opacity: 0;
     visibility: hidden;
     transform: scale(1.02);
@@ -484,9 +487,10 @@
 
   #{{ sid }} .oud-scent-editorial__item {
     appearance: none;
-    background: none;
+    background: transparent;
     border: 0;
-    padding: 0;
+    border-radius: 4px;
+    padding: 3px 8px;
     margin: 0;
 
     font:
@@ -495,18 +499,26 @@
       "Degular Mono";
 
     letter-spacing: .08em;
-    color: var(--scent-editorial-inactive);
+    color: var(--scent-editorial-ink);
+    opacity: 0.44;
     text-align: right;
     cursor: pointer;
     text-transform: uppercase;
-    transition: color .25s ease;
+    transition: opacity .25s ease, color .25s ease, background .25s ease;
     max-width: 100%;
     overflow-wrap: anywhere;
   }
 
-  #{{ sid }} .oud-scent-editorial__item:hover,
+  #{{ sid }} .oud-scent-editorial__item:hover {
+    opacity: 0.85;
+  }
+
   #{{ sid }} .oud-scent-editorial__item.is-active {
-    color: var(--scent-editorial-accent);
+    opacity: 1;
+    font-weight: 600;
+    color: #10251b;
+    background: rgba(52, 119, 81, 0.15);
+    border-radius: 4px;
   }
 
   #{{ sid }} .oud-scent-editorial__item:focus-visible {
@@ -735,7 +747,6 @@
       text-align: center;
     }
 
-    #{{ sid }} .oud-scent-editorial__category-subtitle,
     #{{ sid }} .oud-scent-editorial__category-empty {
       margin: 0 0 12px;
       font-size: min(var(--scent-editorial-body-size), 13px);
@@ -759,37 +770,35 @@
 
     #{{ sid }} .oud-scent-editorial__item {
       display: grid;
-      justify-items: center;
-      gap: 5px;
+      place-items: center;
       width: 100%;
-      min-height: 44px;
-      padding: 4px 0;
+      min-height: 40px;
+      padding: 6px 8px;
       color: var(--scent-editorial-ink);
+      opacity: 0.44;
       font-size: min(var(--scent-editorial-note-size), clamp(12px, 3.15vw, 14px));
       letter-spacing: 0;
       line-height: 1.25;
       text-align: center;
       text-transform: none;
-    }
-
-    #{{ sid }} .oud-scent-editorial__number {
-      color: var(--scent-editorial-muted);
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
+      border-radius: 4px;
     }
 
     #{{ sid }} .oud-scent-editorial__ingredient {
       max-width: 100%;
-      text-underline-offset: 3px;
-      text-decoration-thickness: 1px;
+      text-decoration: none;
     }
 
     #{{ sid }} .oud-scent-editorial__item.is-active {
-      color: var(--scent-editorial-accent);
+      opacity: 1;
+      font-weight: 600;
+      color: #10251b;
+      background: rgba(52, 119, 81, 0.15);
+      border-radius: 4px;
     }
 
     #{{ sid }} .oud-scent-editorial__item.is-active .oud-scent-editorial__ingredient {
-      text-decoration-line: underline;
+      text-decoration: none;
     }
 
     #{{ sid }} .oud-scent-editorial__navigation {

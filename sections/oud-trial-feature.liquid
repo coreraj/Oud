@@ -100,6 +100,9 @@
   <div class="oud-tp__shell">
     <div class="oud-tp__gallery{% if section.settings.sticky_gallery %} oud-tp__gallery--sticky{% endif %}">
       <div class="oud-tp__main-image{% if section.settings.image_display == 'original' %} oud-tp__main-image--original{% endif %}">
+        {% if section.settings.show_redeemable_ribbon != false and section.settings.redeemable_ribbon_text != blank %}
+          <span class="oud-tp__ribbon">{{ section.settings.redeemable_ribbon_text | escape }}</span>
+        {% endif %}
         {% if hero_image != blank %}
           <img
             class="oud-tp__photo"
@@ -380,9 +383,7 @@
           {% endif %}
         {% endfor %}
 
-        {% if buy_block != blank and request.page_type == 'index' and initial_variant_id == blank %}
-          <a class="oud-tp__cart" href="{{ routes.all_products_collection_url }}">Browse fragrances</a>
-        {% elsif buy_block != blank %}
+        {% if buy_block != blank %}
           <button
             class="oud-tp__cart"
             type="submit"
@@ -550,6 +551,25 @@
   #{{ uid }} .oud-tp__main-image--original {
     aspect-ratio: auto;
     max-height: none;
+  }
+
+  #{{ uid }} .oud-tp__ribbon {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    z-index: 3;
+    padding: 6px 14px 6px 12px;
+    background: rgba(20, 44, 33, 0.88);
+    color: #f8f7f0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    border-radius: 0 4px 4px 0;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
   }
 
   #{{ uid }} .oud-tp__photo,
@@ -1448,7 +1468,7 @@
 
           if (flight) {
             document.dispatchEvent(new CustomEvent('oud:cart:added', {
-              detail: { source: 'oud-trial', item: data, flight }
+              detail: { source: 'oud-trial', item: data, flight, open: true }
             }));
           } else {
             window.OudCart?.open();
@@ -1727,6 +1747,18 @@
       "step": 1,
       "default": 0,
       "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_redeemable_ribbon",
+      "label": "Show redeemable ribbon",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "redeemable_ribbon_text",
+      "label": "Redeemable ribbon text",
+      "default": "Fully Redeemable"
     },
     {
       "type": "header",

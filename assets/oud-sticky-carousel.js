@@ -1,16 +1,12 @@
 (() => {
-  const root = document.querySelector('[data-oud-sticky], [data-oud-navigation]');
+  const root = document.querySelector('[data-oud-sticky]');
   if (!root || root.dataset.initialized) return;
   root.dataset.initialized = 'true';
 
-  const mobile = matchMedia('(max-width: 767px)');
   const mode = root.dataset.stickyMode;
-  const nav = root.querySelector('.oud-mobile-nav');
+  if (!mode) return;
+
   const main = document.querySelector('main');
-  const slides = [...root.querySelectorAll('[data-sticky-slide]')];
-  const pages = [...root.querySelectorAll('[data-sticky-page]')];
-  const switchButton = root.querySelector('[data-sticky-switch]');
-  const viewport = root.querySelector('.oud-sticky__viewport');
   const button = root.querySelector('[data-sticky-add]');
   const variants = root.querySelector('[data-sticky-variant]');
   const label = root.querySelector('[data-sticky-label]');
@@ -29,75 +25,42 @@
   const triggerSelector = '[data-oud-trial], ' + purchaseSelector;
   const purchaseButtonSelector = '[data-add], button[name="add"], button[type="submit"]';
   let frame = 0;
-  let slide = 0;
-  let zone;
-  let touch;
-  let blockedClickUntil = 0;
   let adding = false;
 
-  function select(next) {
-    if (!slides[next] || next === slide) return;
-    const hadFocus = slides[slide].contains(document.activeElement);
-    slide = next;
-    root.dataset.slide = String(slide);
-    if (hadFocus) switchButton.focus({ preventScroll: true });
-    slides.forEach((panel, index) => {
-      panel.inert = index !== slide;
-      panel.setAttribute('aria-hidden', String(index !== slide));
-    });
-    pages.forEach((page, index) => page.setAttribute('aria-pressed', String(index === slide)));
-    switchButton.textContent = slide === 0 ? '›' : '‹';
-    switchButton.setAttribute('aria-label', slide === 0 ? 'Show Add to Cart' : 'Show navigation');
-    status.textContent = slide === 1 ? configurationMessage : '';
-  }
+  const shopRoot = () => window.Shopify?.routes?.root || '/';
+  const normalizeCurrency = value => String(value || '').replace(/Rs\.?\s*/g, '₹').replace(/[\s\u00a0\u202f]/g, '');
+  const formatPrice = cents => normalizeCurrency(new Intl.NumberFormat(
+    root.dataset.currency === 'INR' ? 'en-IN' : (document.documentElement.lang || undefined),
+    { style: 'currency', currency: root.dataset.currency || 'INR', minimumFractionDigits: 0 }
+  ).format(cents / 100));
 
   function update() {
     frame = 0;
     const overlayOpen = [...document.querySelectorAll(overlaySelector)].some(element =>
       element.getClientRects().length && getComputedStyle(element).visibility === 'visible'
     );
-    const threshold = root.dataset.threshold ?? root.dataset.oudNavThreshold ?? 0;
-    const revealed = scrollY >= Number(threshold);
-    if (!mode) {
-      root.toggleAttribute('data-nav-visible', mobile.matches && revealed && !overlayOpen);
-      root.toggleAttribute('data-nav-covered', overlayOpen);
-      nav.inert = !mobile.matches || !revealed || overlayOpen;
-      return;
-    }
 
     if (mode === 'product') renderVariant();
-    if (mode === 'home' && mobile.matches && revealed && !variants.options.length) findTrialByTitle(trialSection);
-    if (!overlayOpen) {
-      const bounds = trigger?.getBoundingClientRect();
-      const nextZone = !mobile.matches || !revealed ? 'hidden'
-        : !bounds || bounds.height === 0 || bounds.top >= innerHeight ? 'before'
-        : bounds.bottom <= 0 ? 'after' : 'within';
-      if (zone !== nextZone) {
-        zone = nextZone;
-        select(zone === 'after' ? 1 : 0);
-      }
-    }
+    if (mode === 'home' && !variants.options.length) findTrialByTitle(trialSection);
 
-    const visible = mobile.matches && revealed && !overlayOpen;
+    const bounds = trigger?.getBoundingClientRect();
+    const pastTrigger = Boolean(bounds && bounds.height > 0 && bounds.bottom <= 0);
+    const visible = pastTrigger && !overlayOpen;
+
     root.toggleAttribute('data-visible', visible);
     root.inert = !visible;
-    if (mobile.matches) {
-      const clearance = Math.ceil(root.offsetHeight + parseFloat(getComputedStyle(root).bottom)) + 'px';
-      const space = root.parentElement;
-      if (space.style.getPropertyValue('--sticky-clearance') !== clearance) {
-        space.style.setProperty('--sticky-clearance', clearance);
-      }
+    status.textContent = visible ? configurationMessage : '';
+
+    const clearance = Math.ceil(root.offsetHeight + parseFloat(getComputedStyle(root).bottom)) + 'px';
+    const space = root.parentElement;
+    if (space && space.style.getPropertyValue('--sticky-clearance') !== clearance) {
+      space.style.setProperty('--sticky-clearance', clearance);
     }
   }
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
-
-  const shopRoot = () => window.Shopify?.routes?.root || '/';
-  const formatPrice = cents => new Intl.NumberFormat(document.documentElement.lang || undefined, {
-    style: 'currency', currency: root.dataset.currency, minimumFractionDigits: 0
-  }).format(cents / 100);
 
   function selectedPurchase() {
     if (mode !== 'product' || !purchaseForm) {
@@ -127,7 +90,7 @@
   function renderVariant() {
     const { variant, blocked } = selectedPurchase();
     const available = variant?.available === 'true';
-    const amount = variant?.price || '';
+    const amount = normalizeCurrency(variant?.price || '');
     if (price.textContent !== amount) price.textContent = amount;
     const text = adding ? 'Adding…'
       : !variant ? (purchaseForm ? 'Choose options' : 'Currently unavailable')
@@ -177,7 +140,6 @@
       variants.value = options.find(option => option.dataset.available === 'true')?.value || options[0].value;
       variants.hidden = options.length < 2;
       configurationMessage = '';
-      if (slide === 1) status.textContent = '';
       syncTrialVariant();
     } catch {
       // Keep the unavailable state when the storefront cannot resolve a unique product.
@@ -203,7 +165,6 @@
   }
 
   function connectTrigger() {
-    if (!mode) return;
     if (trigger) resize.unobserve(trigger);
     if (mode === 'product') {
       const purchase = findPurchaseForm();
@@ -241,7 +202,6 @@
           configurationMessage = 'Add a Trial Kit section to the homepage or set its section ID.';
         }
       }
-      if (slide === 1) status.textContent = configurationMessage;
       syncTrialVariant();
     }
     if (trigger) resize.observe(trigger);
@@ -251,10 +211,6 @@
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
   window.addEventListener('pageshow', schedule);
-  mobile.addEventListener('change', () => {
-    if (mode === 'product') connectTrigger();
-    schedule();
-  });
   document.addEventListener('shopify:section:load', connectTrigger);
   document.addEventListener('shopify:section:unload', () => requestAnimationFrame(connectTrigger));
   document.addEventListener('shopify:section:reorder', connectTrigger);
@@ -262,7 +218,7 @@
     const relevantNodes = (record, selector) => [...record.addedNodes, ...record.removedNodes].some(
       node => node.matches?.(selector) || node.querySelector?.(selector)
     );
-    if (mode && records.some(record => record.type === 'childList' &&
+    if (records.some(record => record.type === 'childList' &&
       main?.contains(record.target) && (relevantNodes(record, triggerSelector)
         || (purchaseForm?.contains(record.target) && relevantNodes(record, purchaseButtonSelector))))) {
       connectTrigger();
@@ -279,8 +235,6 @@
   });
 
   if (button) {
-    pages.forEach(page => page.addEventListener('click', () => select(Number(page.dataset.stickyPage))));
-    switchButton.addEventListener('click', () => select(1 - slide));
     document.addEventListener('click', event => {
       if (mode === 'product' && purchaseForm?.parentElement?.contains(event.target)) schedule();
       if (mode === 'home' && trialSection?.contains(event.target) && event.target.closest('[data-variant]')) syncTrialVariant();
@@ -299,37 +253,9 @@
       renderVariant();
     });
 
-    viewport.addEventListener('touchstart', event => {
-      const point = event.touches[0];
-      touch = event.touches.length === 1 && !event.target.closest('select')
-        ? { x: point.clientX, y: point.clientY, id: point.identifier }
-        : null;
-    }, { passive: true });
-
-    viewport.addEventListener('touchend', event => {
-      const point = [...event.changedTouches].find(entry => entry.identifier === touch?.id);
-      if (!point) return;
-      const x = point.clientX - touch.x;
-      const y = point.clientY - touch.y;
-      touch = null;
-      if (Math.abs(x) < 32 || Math.abs(x) < Math.abs(y) * 1.35) return;
-      if (event.cancelable) event.preventDefault();
-      blockedClickUntil = performance.now() + 350;
-      const forward = getComputedStyle(root).direction === 'rtl' ? x > 0 : x < 0;
-      select(forward ? 1 : 0);
-    });
-
-    viewport.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
-    viewport.addEventListener('click', event => {
-      if (event.detail && performance.now() < blockedClickUntil) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    }, true);
-
     button.addEventListener('click', async () => {
       const { id, variant, quantity, blocked } = selectedPurchase();
-      if (adding || root.inert || slide !== 1 || blocked || variant?.available !== 'true') return;
+      if (adding || root.inert || blocked || variant?.available !== 'true') return;
       if (purchaseForm && !purchaseForm.checkValidity()) {
         status.textContent = 'Complete the product options before adding to cart.';
         return;
@@ -379,11 +305,9 @@
     });
   }
 
-  if (mode) {
-    root.hidden = false;
-    root.parentElement.setAttribute('data-ready', '');
-    connectTrigger();
-    resize.observe(root);
-  }
+  root.hidden = false;
+  root.parentElement.setAttribute('data-ready', '');
+  connectTrigger();
+  resize.observe(root);
   update();
 })();
