@@ -384,7 +384,7 @@
       "settings": {
         "oud_texture_independent": false,
         "mode": "manual",
-        "product": "",
+        "product": "tester-kit",
         "manual_title": "The Explorer set",
         "manual_description": "<p>Explore the collection and discover the scent that feels like you.</p>",
         "manual_price": 500,
