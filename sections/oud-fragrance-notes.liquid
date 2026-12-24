@@ -210,28 +210,49 @@
       transform: none;
       transition: opacity .35s ease, visibility .35s ease;
     }
+    #{{ sid }} .oud-notes__visual-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(0deg, rgba(8, 20, 12, 0.92) 0%, rgba(8, 20, 12, 0.52) 45%, rgba(8, 20, 12, 0.08) 82%, rgba(8, 20, 12, 0) 100%);
+    }
+    #{{ sid }} .oud-notes__corner {
+      width: 18px;
+      height: 18px;
+    }
+    #{{ sid }} .oud-notes__corner--tr { top: 8px; right: 8px; }
+    #{{ sid }} .oud-notes__corner--bl { bottom: 8px; left: 8px; }
     #{{ sid }} .oud-notes__mobile-overlay {
       display: block;
       position: absolute;
       inset: auto 0 0 0;
       z-index: 2;
-      padding: 40px 18px 18px;
-      background: linear-gradient(0deg, rgba(16, 37, 27, 0.88), rgba(16, 37, 27, 0.22));
-      color: #ffffff;
-      font-size: 13px;
-      line-height: 1.55;
+      padding: 24px 22px 26px 24px;
+      background: transparent;
+      color: #f9fff3;
       text-align: left;
     }
     #{{ sid }} .oud-notes__mobile-overlay h3 {
-      margin: 0 0 6px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 500;
-      color: #ffffff;
+      margin: 0 0 14px;
+      font-family: "Alverata", Georgia, serif;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+      word-spacing: normal;
+      color: #f9fff3;
     }
     #{{ sid }} .oud-notes__mobile-overlay p {
-      margin: 0 0 6px;
-      color: rgba(255, 255, 255, 0.94);
+      margin: 0 0 10px;
+      font-family: "Degular Mono", monospace;
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.7;
+      letter-spacing: 0;
+      color: rgba(249, 255, 243, 0.95);
     }
     #{{ sid }} .oud-notes__mobile-overlay > :last-child {
       margin-bottom: 0;
