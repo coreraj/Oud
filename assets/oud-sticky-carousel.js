@@ -174,7 +174,7 @@
       purchaseForm = purchase?.form;
       purchaseButton = purchase?.button;
       trialSection = main?.querySelector('[data-oud-trial]');
-      trigger = trialSection?.closest('.shopify-section') || trialSection || purchaseButton;
+      trigger = purchaseButton || trialSection?.querySelector(purchaseButtonSelector) || trialSection;
       variants.hidden = Boolean(purchaseForm) || variants.options.length < 2;
       renderVariant();
     } else {
@@ -183,10 +183,11 @@
       trialSection = main?.querySelector('[data-oud-trial]');
       const configuredTrigger = id && (document.getElementById(id) || document.getElementById('shopify-section-' + id)
         || [...(main?.querySelectorAll('.shopify-section[id]') || [])].find(section => section.id.endsWith('__' + id)));
-      trigger = configuredTrigger || trialSection?.closest('.shopify-section') || trialSection;
       if (configuredTrigger) {
-        trialSection = trigger.closest('[data-oud-trial]') || trigger.querySelector('[data-oud-trial]');
+        trialSection = configuredTrigger.closest('[data-oud-trial]') || configuredTrigger.querySelector('[data-oud-trial]');
       }
+      const trialAddButton = trialSection?.querySelector(purchaseButtonSelector);
+      trigger = trialAddButton || configuredTrigger || trialSection?.closest('.shopify-section') || trialSection;
       if (root.dataset.productConfigured !== 'true') {
         const source = trialSection?.querySelector('[data-sticky-product-source]');
         if (previousTrial !== trialSection || source !== trialOptions) {
