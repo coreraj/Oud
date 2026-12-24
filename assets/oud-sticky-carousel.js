@@ -44,7 +44,9 @@
     if (mode === 'home' && !variants.options.length) findTrialByTitle(trialSection);
 
     const bounds = trigger?.getBoundingClientRect();
-    const pastTrigger = Boolean(bounds && bounds.height > 0 && bounds.bottom <= 0);
+    const stickyHeader = document.querySelector('header.oth-fixed');
+    const headerBottom = stickyHeader ? Math.max(0, stickyHeader.getBoundingClientRect().bottom) : 0;
+    const pastTrigger = Boolean(bounds && bounds.height > 0 && bounds.bottom <= headerBottom);
     const visible = pastTrigger && !overlayOpen;
 
     root.toggleAttribute('data-visible', visible);
@@ -171,7 +173,8 @@
       if (purchaseForm !== purchase?.form) variantEvent = undefined;
       purchaseForm = purchase?.form;
       purchaseButton = purchase?.button;
-      trigger = purchaseButton;
+      trialSection = main?.querySelector('[data-oud-trial]');
+      trigger = trialSection?.closest('.shopify-section') || trialSection || purchaseButton;
       variants.hidden = Boolean(purchaseForm) || variants.options.length < 2;
       renderVariant();
     } else {
