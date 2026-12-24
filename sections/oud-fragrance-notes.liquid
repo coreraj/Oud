@@ -88,9 +88,9 @@
               {%- endif %}
               <div class="oud-notes__mobile-overlay">
                 {% if block.settings.content_heading != blank %}
-                  <h3>{{ block.settings.content_heading | escape }}</h3>
+                  <h3 data-oud-type="title">{{ block.settings.content_heading | escape }}</h3>
                 {% endif %}
-                {{ block.settings.description }}
+                <div class="oud-notes__mobile-rich" data-oud-type="body">{{ block.settings.description }}</div>
               </div>
             </div>
         {% endfor %}
@@ -203,8 +203,16 @@
       gap: 18px;
     }
     #{{ sid }} .oud-notes__layout .oud-notes__visual {
-      aspect-ratio: 1 / 1;
+      aspect-ratio: auto;
+      min-height: 390px;
       max-height: none;
+      border-radius: 0;
+      background: #10251b;
+    }
+    #{{ sid }} .oud-notes__image,
+    #{{ sid }} .oud-notes__placeholder {
+      object-fit: cover;
+      object-position: 50% 42%;
     }
     #{{ sid }} .oud-notes__visual-panel {
       transform: none;
@@ -216,11 +224,11 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: linear-gradient(0deg, rgba(8, 20, 12, 0.92) 0%, rgba(8, 20, 12, 0.52) 45%, rgba(8, 20, 12, 0.08) 82%, rgba(8, 20, 12, 0) 100%);
+      background: linear-gradient(0deg, rgba(8, 20, 12, .92), rgba(8, 20, 12, .1) 83%);
     }
     #{{ sid }} .oud-notes__corner {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
     }
     #{{ sid }} .oud-notes__corner--tr { top: 8px; right: 8px; }
     #{{ sid }} .oud-notes__corner--bl { bottom: 8px; left: 8px; }
@@ -229,32 +237,32 @@
       position: absolute;
       inset: auto 0 0 0;
       z-index: 2;
-      padding: 24px 22px 26px 24px;
+      max-width: 520px;
+      padding: 22px 22px 24px 24px;
       background: transparent;
       color: #f9fff3;
       text-align: left;
     }
     #{{ sid }} .oud-notes__mobile-overlay h3 {
-      margin: 0 0 14px;
-      font-family: "Alverata", Georgia, serif;
+      margin: 12px 0 15px;
       font-size: 20px;
-      font-weight: 400;
       line-height: 1.06;
       letter-spacing: -0.06em;
       text-transform: uppercase;
       word-spacing: normal;
-      color: #f9fff3;
+      color: inherit;
     }
-    #{{ sid }} .oud-notes__mobile-overlay p {
-      margin: 0 0 10px;
-      font-family: "Degular Mono", monospace;
+    #{{ sid }} .oud-notes__mobile-rich,
+    #{{ sid }} .oud-notes__mobile-rich p {
       font-size: 13px;
-      font-weight: 400;
       line-height: 1.7;
       letter-spacing: 0;
-      color: rgba(249, 255, 243, 0.95);
+      color: inherit;
     }
-    #{{ sid }} .oud-notes__mobile-overlay > :last-child {
+    #{{ sid }} .oud-notes__mobile-rich p {
+      margin: 0 0 18px;
+    }
+    #{{ sid }} .oud-notes__mobile-rich p:last-child {
       margin-bottom: 0;
     }
     #{{ sid }} .oud-notes__list {
