@@ -765,74 +765,160 @@
   }
 
   @media (max-width: 749px) {
-    #{{ ff_id }} .sas-ff__left {
-      padding: 34px 18px;
+    #{{ ff_id }} {
+      background: transparent;
     }
 
-    #{{ ff_id }} .sas-ff__desc {
+    #{{ ff_id }} .sas-ff__left {
+      padding: 28px 16px 20px;
+    }
+
+    #{{ ff_id }} .sas-ff__intro {
+      text-align: center;
       max-width: 100%;
     }
 
+    #{{ ff_id }} .sas-ff__title {
+      font-size: 28px;
+      line-height: 1.08;
+    }
+
+    #{{ ff_id }} .sas-ff__desc {
+      margin: 8px auto 0;
+      max-width: 34ch;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
     #{{ ff_id }} .sas-ff__rows {
-      gap: 16px;
-      margin-top: 26px;
+      gap: 14px;
+      margin-top: 20px;
     }
 
     #{{ ff_id }} .sas-ff__row {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px 10px;
+      padding: 12px 12px 8px;
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid rgba(33, 74, 53, 0.14);
+      border-radius: 6px;
     }
 
-    #{{ ff_id }} .sas-ff-track {
-      order: 2;
-      margin: -2px 10px 0;
-      height: 46px;
+    #{{ ff_id }} .sas-ff-card--left {
+      order: 1;
     }
 
     #{{ ff_id }} .sas-ff-card--right {
-      order: 3;
+      order: 2;
+      text-align: right;
+    }
+
+    #{{ ff_id }} .sas-ff-card--right .sas-ff-card__inner {
+      flex-direction: row-reverse;
+    }
+
+    #{{ ff_id }} .sas-ff-card--right .sas-ff-card__content {
+      align-items: flex-end;
+      padding: 6px 10px 6px 8px;
     }
 
     #{{ ff_id }} .sas-ff-card {
-      min-height: 58px;
+      min-height: 46px;
+      border-radius: 4px;
+      box-shadow: 0 3px 10px rgba(24, 38, 22, 0.1);
     }
 
     #{{ ff_id }} .sas-ff-card__inner {
-      min-height: 58px;
+      min-height: 46px;
     }
 
     #{{ ff_id }} .sas-ff-card__media {
-      flex-basis: 50px;
-      width: 50px;
-      min-width: 50px;
+      flex-basis: 42px;
+      width: 42px;
+      min-width: 42px;
     }
 
     #{{ ff_id }} .sas-ff-card__content {
-      padding: 8px 10px 8px 12px;
+      padding: 6px 8px 6px 10px;
     }
 
     #{{ ff_id }} .sas-ff-card__title {
-      font-size: 20px;
+      font-size: 16px;
+      line-height: 1.05;
     }
 
     #{{ ff_id }} .sas-ff-card__sub {
-      font-size: 16px;
+      font-size: 11px;
+      margin-top: 2px;
+      opacity: 0.84;
     }
 
-    #{{ ff_id }} .sas-ff-track { --ff-effective-handle: min(var(--ff-handle-width), 38px); }
+    #{{ ff_id }} .sas-ff-track {
+      order: 3;
+      grid-column: 1 / -1;
+      margin: 2px 2px 0;
+      height: 46px;
+      --ff-effective-handle: 36px;
+    }
+
+    #{{ ff_id }} .sas-ff-track__line {
+      height: 6px;
+    }
 
     #{{ ff_id }} .sas-ff-track__knob {
-      width: min(var(--ff-handle-width), 38px);
-      height: min(var(--ff-handle-height), 52px);
+      width: 36px;
+      height: 48px;
+      touch-action: none;
+    }
+
+    #{{ ff_id }} .sas-ff-track__knob img {
+      transform: translateY(-4px);
+    }
+
+    #{{ ff_id }} .sas-ff__right {
+      margin: 0 16px 28px;
+      min-height: 310px;
+      height: 320px;
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(16, 37, 27, 0.16);
+    }
+
+    #{{ ff_id }} .sas-ff-result__overlay {
+      background: linear-gradient(0deg, rgba(12, 28, 20, 0.92) 0%, rgba(12, 28, 20, 0.42) 48%, rgba(12, 28, 20, 0.06) 100%);
     }
 
     #{{ ff_id }} .sas-ff-result__content {
-      max-width: 92%;
-      padding: 22px 18px;
+      left: 0;
+      right: 0;
+      max-width: 100%;
+      padding: 20px 18px 18px;
+    }
+
+    #{{ ff_id }} .sas-ff-result__content::before {
+      content: "YOUR MATCH";
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(159, 212, 170, 0.22);
+      border: 1px solid rgba(159, 212, 170, 0.48);
+      color: #d6feb9;
+      font-family: "Degular Mono", monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
     }
 
     #{{ ff_id }} .sas-ff-result__title {
-      font-size: clamp(34px, 9vw, 48px);
+      font-size: 28px;
+      line-height: 1.05;
+    }
+
+    #{{ ff_id }} .sas-ff-result__meta {
+      margin-top: 10px;
+      gap: 6px 14px;
+      font-size: 10px;
     }
   }
 
