@@ -110,47 +110,47 @@
     #{{ announcement_id }} .oud-announcement__track { animation: none; }
   }
   @media (max-width: 767px) {
-    body.template-index #{{ announcement_id }}[data-oud-announcement] {
+    #{{ announcement_id }}[data-oud-announcement] {
       height: auto;
       min-height: 32px;
       color: #ffe66b;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__glass {
+    #{{ announcement_id }} .oud-announcement__glass {
       background: rgb(12 32 23 / 90%);
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__inner {
+    #{{ announcement_id }} .oud-announcement__inner {
       min-height: 32px;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__slides {
+    #{{ announcement_id }} .oud-announcement__slides {
       height: auto;
       padding: 0;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__slide {
+    #{{ announcement_id }} .oud-announcement__slide {
       padding: 6px 4px;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__message {
-      font-size: var(--oud-mobile-ui);
+    #{{ announcement_id }} .oud-announcement__message {
+      font-size: var(--oud-mobile-ui, 14px);
       line-height: 1.4;
       letter-spacing: normal;
       word-spacing: normal;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__close {
+    #{{ announcement_id }} .oud-announcement__close {
       display: none;
     }
 
-    body.template-index #{{ announcement_id }} .oud-announcement__slides:focus-visible {
+    #{{ announcement_id }} .oud-announcement__slides:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: -3px;
     }
   }
   @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-    body.template-index #{{ announcement_id }} .oud-announcement__slides {
+    #{{ announcement_id }} .oud-announcement__slides {
       overflow-x: auto;
     }
   }
@@ -170,13 +170,11 @@
       const viewport = root.querySelector('.oud-announcement__slides');
       if (!track || !group || !viewport) return;
       cleanClones(root);
-      if ({{ request.page_type | json }} === 'index') {
-        if (window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: reduce)').matches) {
-          if (viewport.scrollWidth > viewport.clientWidth) viewport.tabIndex = 0;
-          return;
-        }
-        viewport.removeAttribute('tabindex');
+      if (window.matchMedia('(max-width: 767px) and (prefers-reduced-motion: reduce)').matches) {
+        if (viewport.scrollWidth > viewport.clientWidth) viewport.tabIndex = 0;
+        return;
       }
+      viewport.removeAttribute('tabindex');
       const originals = Array.from(group.children);
       if (!originals.length) return;
       const addCopy = (element, parent, className) => {
