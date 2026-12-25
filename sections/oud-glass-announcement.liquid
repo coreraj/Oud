@@ -3,77 +3,6 @@
 %}
 
 {% if section.blocks.size > 0 %}
-  <div
-    id="{{ announcement_id }}"
-    class="oud-announcement"
-    data-oud-announcement
-    data-marquee-speed="{{ section.settings.marquee_speed | default: 45 }}"
-    data-pause-hover="{{ section.settings.pause_hover }}"
-    data-dismiss="{{ section.settings.dismissible }}"
-    style="
-      --oud-height: {{ section.settings.bar_height }}px;
-      --oud-mobile-height: {{ section.settings.mobile_height }}px;
-      --oud-yellow: {{ section.settings.text_color }};
-      --oud-close: {{ section.settings.close_color }};
-      --oud-base: {{ section.settings.background_color }};
-      --oud-glass: {{ section.settings.glass_color | color_to_rgb | replace: 'rgb(', 'rgba(' | replace: ')', '' }}, {{ section.settings.glass_opacity | divided_by: 100.0 }});
-      --oud-blur: {{ section.settings.blur }}px;
-      --oud-font-size: {{ section.settings.font_size }}px;
-      --oud-mobile-font-size: {{ section.settings.mobile_font_size }}px;
-      --oud-close-size: {{ section.settings.close_size }}px;
-      --oud-content-max: {{ section.settings.content_width }}px;
-      --oud-transition: {{ section.settings.transition_duration }}ms;
-      --oud-radius: {{ section.settings.border_radius }}px;
-      --oud-letter-spacing: {{ section.settings.letter_spacing | divided_by: 100.0 }}px;
-    "
-  >
-    <div
-      class="oud-announcement__background"
-      aria-hidden="true"
-      {% if section.settings.background_image != blank %}
-        style="background-image: url('{{ section.settings.background_image | image_url: width: 2400 }}'); background-position: {{ section.settings.background_image.presentation.focal_point | default: 'center' }};"
-      {% endif %}
-    ></div>
-    <div class="oud-announcement__glass" aria-hidden="true"></div>
-    <div class="oud-announcement__inner">
-      <div class="oud-announcement__slides" role="region" aria-label="Store announcements">
-        <div class="oud-announcement__track" data-oud-track>
-          <div class="oud-announcement__group" data-oud-group>
-            {% for block in section.blocks %}
-              {% if block.type == 'message' %}
-                <div class="oud-announcement__slide" data-oud-slide {{ block.shopify_attributes }}>
-                  {% if block.settings.link != blank %}
-                    <a class="oud-announcement__message" href="{{ block.settings.link }}">
-                  {% else %}
-                    <div class="oud-announcement__message">
-                  {% endif %}
-                    {% if block.settings.emphasis != blank %}<strong>{{ block.settings.emphasis | escape }}</strong>{% endif %}
-                    {% if block.settings.text != blank %}<span>{{ block.settings.text | escape }}</span>{% endif %}
-                  {% if block.settings.link != blank %}</a>{% else %}</div>{% endif %}
-                </div>
-              {% endif %}
-            {% endfor %}
-          </div>
-        </div>
-      </div>
-      {% if section.settings.dismissible %}
-        <button type="button" class="oud-announcement__close" aria-label="Close announcement" data-oud-close>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M5 5 19 19M19 5 5 19"/>
-          </svg>
-        </button>
-      {% endif %}
-    </div>
-  </div>
-{% endif %}
-
 <style>
   #{{ announcement_id }} { position: relative; isolation: isolate; height: var(--oud-height); min-height: 0; overflow: hidden; border-radius: var(--oud-radius); background: var(--oud-base); color: var(--oud-yellow); font-family: "Degular Mono"; }
   #{{ announcement_id }} .oud-announcement__background { position: absolute; inset: 0; z-index: -2; background-size: cover; background-repeat: no-repeat; background-position: center; }
@@ -155,6 +84,76 @@
     }
   }
 </style>
+  <div
+    id="{{ announcement_id }}"
+    class="oud-announcement"
+    data-oud-announcement
+    data-marquee-speed="{{ section.settings.marquee_speed | default: 45 }}"
+    data-pause-hover="{{ section.settings.pause_hover }}"
+    data-dismiss="{{ section.settings.dismissible }}"
+    style="
+      --oud-height: {{ section.settings.bar_height }}px;
+      --oud-mobile-height: {{ section.settings.mobile_height }}px;
+      --oud-yellow: {{ section.settings.text_color }};
+      --oud-close: {{ section.settings.close_color }};
+      --oud-base: {{ section.settings.background_color }};
+      --oud-glass: {{ section.settings.glass_color | color_to_rgb | replace: 'rgb(', 'rgba(' | replace: ')', '' }}, {{ section.settings.glass_opacity | divided_by: 100.0 }});
+      --oud-blur: {{ section.settings.blur }}px;
+      --oud-font-size: {{ section.settings.font_size }}px;
+      --oud-mobile-font-size: {{ section.settings.mobile_font_size }}px;
+      --oud-close-size: {{ section.settings.close_size }}px;
+      --oud-content-max: {{ section.settings.content_width }}px;
+      --oud-transition: {{ section.settings.transition_duration }}ms;
+      --oud-radius: {{ section.settings.border_radius }}px;
+      --oud-letter-spacing: {{ section.settings.letter_spacing | divided_by: 100.0 }}px;
+    "
+  >
+    <div
+      class="oud-announcement__background"
+      aria-hidden="true"
+      {% if section.settings.background_image != blank %}
+        style="background-image: url('{{ section.settings.background_image | image_url: width: 2400 }}'); background-position: {{ section.settings.background_image.presentation.focal_point | default: 'center' }};"
+      {% endif %}
+    ></div>
+    <div class="oud-announcement__glass" aria-hidden="true"></div>
+    <div class="oud-announcement__inner">
+      <div class="oud-announcement__slides" role="region" aria-label="Store announcements">
+        <div class="oud-announcement__track" data-oud-track>
+          <div class="oud-announcement__group" data-oud-group>
+            {% for block in section.blocks %}
+              {% if block.type == 'message' %}
+                <div class="oud-announcement__slide" data-oud-slide {{ block.shopify_attributes }}>
+                  {% if block.settings.link != blank %}
+                    <a class="oud-announcement__message" href="{{ block.settings.link }}">
+                  {% else %}
+                    <div class="oud-announcement__message">
+                  {% endif %}
+                    {% if block.settings.emphasis != blank %}<strong>{{ block.settings.emphasis | escape }}</strong>{% endif %}
+                    {% if block.settings.text != blank %}<span>{{ block.settings.text | escape }}</span>{% endif %}
+                  {% if block.settings.link != blank %}</a>{% else %}</div>{% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% if section.settings.dismissible %}
+        <button type="button" class="oud-announcement__close" aria-label="Close announcement" data-oud-close>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5 19 19M19 5 5 19"/>
+          </svg>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
 
 <script>
   (() => {
